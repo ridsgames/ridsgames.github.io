@@ -77,7 +77,7 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
 <div id="gol" hidden data-i18n="goal">GOL!</div>
 <div id="menu" class="ov">
   <h1 data-i18n="title">Çivi Futbolu</h1>
-  <p data-i18n="help">Paranın üstüne bas, tutup sürükle ve fırlat. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
+  <p data-i18n="help">Paraya bas, sapan gibi geriye çek ve bırak; ne kadar çekersen o kadar sert gider. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
   <button id="p2" data-i18n="p2">2 Oyuncu</button>
   <p data-i18n="vsCpu">Bilgisayara karşı:</p>
   <button class="lv" data-i18n="easy">Kolay</button>
@@ -100,8 +100,8 @@ const NH = 8, HR = 5, GH = 12;       // eğik bakış: çivi boyu, çivi başı 
 // Ayar düğmeleri: oyunun hissi bunlarla değişir
 const DECEL = 320;                   // tahtanın sürtünmesi
 const E_NAIL = 0.55, E_WALL = 0.5;   // çividen / kenardan sekme
-const FLING = 0.8, MAX_V = 1100, MIN_V = 80; // fırlatma gücü
-const CARRY = 50;                    // parayı tutup taşıyabileceğin mesafe
+const MAX_V = 1100, MIN_V = 120;     // fırlatma gücü: en hafif ve en sert atış
+const PULL = 120, DEAD = 12;         // sapan: en çok bu kadar geri çekilir; daha az çekilip bırakılırsa atış sayılmaz
 // Bilgisayarın nişan (radyan) ve güç hatası: kolay, orta, zor. Ölçülen gol oranı, sahada rastgele bir yerden atışta ~%10, ~%17, ~%25
 const AI_ERR = [[.7, .2], [.1, .04], [.01, .005]];
 const DT = 1 / 240, WIN = 5;
@@ -171,10 +171,10 @@ let mode, level = 2, score = [0, 0], turn = 0, coin, state = 'menu', hold = null
 const LANG = /^tr/i.test(new URLSearchParams(location.search).get('lang') || navigator.language || 'tr') ? 'tr' : 'en';
 const I18N_EN = {
   title: 'Nail Football', red: 'Red', blue: 'Blue', cpu: 'Computer', goal: 'GOAL!', menu: 'Menu', fs: 'Full screen',
-  help: 'Press on the coin, hold and drag, then flick it. Red shoots at the top goal, Blue at the bottom one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
-  helpSide: 'Press on the coin, hold and drag, then flick it. Red shoots at the right goal, Blue at the left one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
+  help: 'Press the coin, pull it back like a slingshot and let go; the further you pull, the harder it goes. Red shoots at the top goal, Blue at the bottom one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
+  helpSide: 'Press the coin, pull it back like a slingshot and let go; the further you pull, the harder it goes. Red shoots at the right goal, Blue at the left one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
   p2: '2 Players', vsCpu: 'Against the computer:', easy: 'Easy', medium: 'Medium', hard: 'Hard', again: 'Play Again',
-  think: 'thinking…', turn: 'Turn', aim: 'press the coin, drag, flick',
+  think: 'thinking…', turn: 'Turn', aim: 'press the coin, pull back, let go',
   cpuWins: 'Computer wins', youWin: 'You win!', wins: 'wins!'
 };
 function t(key, trText) { return LANG === 'en' ? I18N_EN[key] : trText; }
@@ -211,7 +211,7 @@ let yan = false, TR = [1, 0, 0, 1, 0, 0], sb = 36;                     // sb: ka
 const HELP_TR = $('menu').querySelector('[data-i18n="help"]').textContent;
 function helpText() {
   $('menu').querySelector('[data-i18n="help"]').textContent = yan
-    ? t('helpSide', 'Paranın üstüne bas, tutup sürükle ve fırlat. Kırmızı sağdaki, Mavi soldaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.')
+    ? t('helpSide', 'Paraya bas, sapan gibi geriye çek ve bırak; ne kadar çekersen o kadar sert gider. Kırmızı sağdaki, Mavi soldaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.')
     : t('help', HELP_TR);
 }
 function shoot(vx, vy) { coin.vx = vx; coin.vy = vy; state = 'moving'; }
@@ -240,45 +240,32 @@ function aiShoot() {
   shoot(Math.cos(a) * sp, Math.sin(a) * sp);
 }
 
-// Dokunma / fare: paraya bas, tutup sürükle, bırak. Hız = parmağın son ~50 ms'deki hızı: fırlatışın hızlanan sonu ölçülür,
-// yavaş başlangıcı ortalamayı düşürmez. Tarayıcının birleştirdiği ara örnekler de alınır
+// Dokunma / fare: sapan gibi. Paraya bas, geriye çek, bırak: para çektiğin yönün tersine, çekme uzunluğuyla orantılı hızda gider
 function pos(e) {
   const r = cv.getBoundingClientRect(), sx = (e.clientX - r.left) / scale, sy = (e.clientY - r.top) / scale;
-  return yan ? { x: sy, y: H + sb - sx, t: e.timeStamp } : { x: sx, y: sy - sb, t: e.timeStamp };
+  return yan ? { x: sy, y: H + sb - sx } : { x: sx, y: sy - sb };
+}
+// çekiş: atış yönü (birim), güç 0-1 ve parmağın çekme sınırıyla kırpılmış yeri
+function pull(h) {
+  const dx = coin.x - h.x, dy = coin.y - h.y, d = Math.hypot(dx, dy), k = Math.min(d, PULL) / (d || 1);
+  return { d, ux: d ? dx / d : 0, uy: d ? dy / d : 0, p: Math.max(0, Math.min(1, (d - DEAD) / (PULL - DEAD))), fx: coin.x - dx * k, fy: coin.y - dy * k };
 }
 cv.onpointerdown = e => {
   if (state !== 'aim' || (mode === 'ai' && turn) || hold) return;
   const p = pos(e);
   if (Math.hypot(p.x - coin.x, p.y - coin.y) > CR * 2.2) return;
   cv.setPointerCapture(e.pointerId);
-  hold = { ax: coin.x, ay: coin.y, ox: p.x - coin.x, oy: p.y - coin.y, pts: [p] };
+  hold = p;
 };
-cv.onpointermove = e => {
+cv.onpointermove = e => { if (hold) hold = pos(e); };
+cv.onpointercancel = () => { hold = null; };
+cv.onpointerup = () => {
   if (!hold) return;
-  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for (const ev of evs.length ? evs : [e]) hold.pts.push(pos(ev));
-  const p = hold.pts[hold.pts.length - 1];
-  const dx = p.x - hold.ox - hold.ax, dy = p.y - hold.oy - hold.ay;
-  if (Math.hypot(dx, dy) > CARRY) return release(p.t);   // para elden çıktı
-  const c = { x: hold.ax + dx, y: hold.ay + dy, vx: 0, vy: 0 };
-  if (step(c)) return release(p.t);                      // elle kaleye sokulmaz
-  coin.x = c.x; coin.y = c.y;
+  const q = pull(hold); hold = null;
+  if (q.d < DEAD) return;                                // çekmeden bırakıldı, atış sayılmaz
+  const v = MIN_V + (MAX_V - MIN_V) * q.p;
+  shoot(q.ux * v, q.uy * v);
 };
-cv.onpointerup = cv.onpointercancel = e => hold && release(e.timeStamp);
-function release(now) {
-  const h = hold, k = h.pts.findIndex(q => now - q.t < 50);              // pencerede tek örnek varsa bir öncekiyle ölçülür
-  const pts = k < 0 ? [] : h.pts.slice(Math.max(0, Math.min(k, h.pts.length - 2)));
-  hold = null;
-  let vx = 0, vy = 0;
-  if (pts.length > 1) {
-    const a = pts[0], b = pts[pts.length - 1], dt = (b.t - a.t) / 1000;
-    if (dt > 0) { vx = (b.x - a.x) / dt * FLING; vy = (b.y - a.y) / dt * FLING; }
-  }
-  const s = Math.hypot(vx, vy);
-  if (s < MIN_V) { coin.x = h.ax; coin.y = h.ay; return; } // yavaş bırakıldı, atış sayılmaz
-  if (s > MAX_V) { vx *= MAX_V / s; vy *= MAX_V / s; }
-  shoot(vx, vy);
-}
 
 function tik(vol, f, d) {
   if (!ac) return;
@@ -420,7 +407,7 @@ function drawBoards(now) {
   for (const i of [0, 1]) {
     const c = TEAM[i], on = state === 'aim' && turn === i, gol = state === 'goal' && golBy === i, cpu = mode === 'ai' && i === 1;
     const name = up(names()[i]), sc = String(score[i]), arrow = yan ? (i ? '←' : '→') : i ? '↓' : '↑';
-    const label = !on ? '' : cpu ? t('think', 'düşünüyor…') : up(t('turn', 'Sıra')), hint = t('aim', 'paraya bas, sürükle, fırlat');
+    const label = !on ? '' : cpu ? t('think', 'düşünüyor…') : up(t('turn', 'Sıra')), hint = t('aim', 'paraya bas, geri çek, bırak');
     let x, y, w, h;                                                      // tabela: şeridin içinde, yatayda köşe düğmelerine yer bırakır
     if (yan) { const m = Math.max(4, d * .08); x = (i ? cw - d : 0) + m; w = d - 2 * m; y = 50; h = ch - 100; }
     else { const m = Math.max(3, d * .1); x = (L + 6) * scale; w = cw - 2 * x; y = (i ? 0 : ch - d) + m; h = d - 2 * m; }
@@ -485,9 +472,21 @@ function draw(t) {
   ctx.setTransform(...TR);
   if (coin) {
     const { x, y } = coin;
-    if (hold) {
-      ctx.setLineDash([4, 5]); ctx.strokeStyle = '#fff8'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(hold.ax, hold.ay, CARRY, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (hold) {                                                          // sapan: lastik, yön oku ve renkli güç halkası
+      const q = pull(hold), col = `hsl(${120 - 120 * q.p} 90% 55%)`;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0006'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(q.fx, q.fy); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(q.fx, q.fy, 5, 0, 7); ctx.fill();
+      if (q.d >= DEAD) {
+        const a0 = CR + 8, a1 = a0 + 30 + 110 * q.p, nx = -q.uy, ny = q.ux, ex = x + q.ux * a1, ey = y + q.uy * a1;
+        ctx.setLineDash([7, 6]); ctx.strokeStyle = col; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x + q.ux * a0, y + q.uy * a0); ctx.lineTo(ex - q.ux * 10, ey - q.uy * 10); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - q.ux * 16 + nx * 10, ey - q.uy * 16 + ny * 10); ctx.lineTo(ex - q.ux * 16 - nx * 10, ey - q.uy * 16 - ny * 10); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = '#0007'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, CR + 7, 0, 7); ctx.stroke();
+      if (q.p > 0) { ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, CR + 7, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * q.p); ctx.stroke(); }
+      ctx.lineCap = 'butt';
     } else if (state === 'aim') {
       ctx.globalAlpha = .55 + .4 * Math.sin(t / 200); ctx.strokeStyle = turn ? '#5aa8ff' : '#ff6a5c'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(x, y, CR + 6, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
