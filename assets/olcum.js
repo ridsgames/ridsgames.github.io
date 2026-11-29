@@ -4,7 +4,7 @@
 //    ilk kez "<sayfa>/sure/<dk>", sayfaya dönülüp yeniden çıkılırsa eklenen süre "<sayfa>/ek/<dk>".
 //    <dk> dilimin üst sınırıdır (DILIM); 90 dakikadan uzunsa 120. Panel, dilim ortalarıyla toplam süreyi hesaplar.
 //  - Ziyaret: sekmede açılan ilk sayfa "site/giris" sayar (sekme kapanınca sıfırlanır).
-//  - Hata: yakalanmayan hatalar "<sayfa>/hata" olarak, ileti başlıkta; sayfa başına en fazla 3.
+//  - Hata: yakalanmayan hatalar "<sayfa>/hata" olarak, ileti başlıkta; sayfa başına en fazla 3. Ağ hatasına başarısız isteğin adresi eklenir.
 //  - Kampanya: adres utm_campaign/campaign taşıyorsa etiket sekmede saklanır (rids_kampanya, sekme kapanınca silinir).
 //    O sekmedeki giriş, oyun başlatma/bitirme ve süre olayları ayrıca "kampanya/<etiket>/<olay>" olarak da sayılır.
 (function () {
@@ -86,9 +86,22 @@
   }, true);
 
   // hatalar
+  // ağ hatası iletisi ("Load failed", "Failed to fetch") kaynağı söylemez: son başarısız isteğin adresi eklenir
+  // (aynı sitedeyse yalnız yol, başka sitedeyse alan adı + yol; sorgu dizesi hiç eklenmez)
+  let sonAg = null;
+  const kisaAdres = (u) => { try { const x = new URL(u, location.href); return (x.origin === location.origin ? '' : x.host) + x.pathname; } catch (e) { return ''; } };
+  if (typeof window.fetch === 'function') {
+    const asil = window.fetch;
+    window.fetch = function (u) {
+      return asil.apply(window, arguments).catch((e) => { sonAg = { u: kisaAdres(u && u.url ? u.url : u), t: Date.now() }; throw e; });
+    };
+  }
+  const AG = /load failed|failed to fetch|networkerror|network ?error|abort|timed? ?out/i;
   let errs = 0;
   function onErr(msg) {
-    const m = String(msg || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    let m = String(msg || '').replace(/\s+/g, ' ').trim();
+    if (m && sonAg && sonAg.u && Date.now() - sonAg.t < 30000 && AG.test(m)) m = m.slice(0, 60) + ' @ ' + sonAg.u;
+    m = m.slice(0, 120);
     if (!m || /^Script error\.?$/i.test(m) || errs >= 3) return;
     errs++; send(`${page}/hata`, `${name}: ${m}`);
   }
