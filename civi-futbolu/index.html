@@ -108,20 +108,17 @@ const PULL = 40, DEAD = 6;           // sapan: bu kadar geri çekince tam güç 
 const AI_ERR = [[.7, .2], [.1, .04], [.01, .005]];
 const DT = 1 / 240, WIN = 5;
 
-// Çiviler: iki yarı aynı. Kaleden ortaya: kaleci (küçük ceza sahasında), defans (ceza sahasının ortasında), ceza sahasının
-// hemen önünden ortaya doğru 5, 4, 5, 3 çivilik sıralar ve orta noktanın hemen önünde forvet. Orta nokta boş; sıralar eşit
-// aralıklı, uzun sahada aralık açılır, sayı değişmez.
+// Çiviler: iki yarı aynı. Kaleden ortaya: kaleci (küçük ceza sahasında), sonra 5, 4, 5, 3 çivilik sıralar. 5'li sıra ceza
+// sahasının ortasında (kale çizgisinden 55 birim), 3'lü sıra orta noktanın hemen önünde (30 birim); aradakiler eşit aralıklı,
+// uzun sahada aralık açılır. Orta nokta boş, para iki 3'lü sıranın arasından başlar.
 // Her kalede iki kalın direk ve filenin arka köşelerinde iki çivi
-const COLS = [[], [90, 200, 310], [52, 126, 200, 274, 348], [89, 163, 237, 311], [52, 126, 200, 274, 348]], KALECI = 22, DEFANS = 55;
+const SIRA = [[52, 126, 200, 274, 348], [89, 163, 237, 311], [52, 126, 200, 274, 348], [90, 200, 310]], KALECI = 22, ILK = 55, SON = 30;
 const nails = [];
 function setNails() {
   nails.length = 0;
-  const n = COLS.length - 1, step = (H / 2 - TOP - 106) / n;              // portrede 42 birim
-  for (let k = -n; k <= n; k++)
-    for (const x of COLS[Math.abs(k)]) nails.push({ x, y: H / 2 + step * k, r: NR, h: NH });
-  const fv = Math.max(step / 2, CR + NR + 4);                             // forvet: orta nokta ile 3'lü sıranın arası, başlangıçta para sığsın
-  for (const d of [KALECI, DEFANS]) nails.push({ x: W / 2, y: TOP + d, r: NR, h: NH }, { x: W / 2, y: BOT - d, r: NR, h: NH });
-  nails.push({ x: W / 2, y: H / 2 - fv, r: NR, h: NH }, { x: W / 2, y: H / 2 + fv, r: NR, h: NH });
+  const step = (H / 2 - SON - TOP - ILK) / (SIRA.length - 1);
+  SIRA.forEach((xs, j) => { const d = ILK + step * j; for (const x of xs) nails.push({ x, y: TOP + d, r: NR, h: NH }, { x, y: BOT - d, r: NR, h: NH }); });
+  nails.push({ x: W / 2, y: TOP + KALECI, r: NR, h: NH }, { x: W / 2, y: BOT - KALECI, r: NR, h: NH }); // kaleciler
   for (const [y, d] of [[TOP, -1], [BOT, 1]]) for (const x of [GL, GR]) nails.push({ x, y, r: PR, h: GH, post: d }, { x, y: y + d * GD, r: NR, h: GH });
 }
 setNails();
