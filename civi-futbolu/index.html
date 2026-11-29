@@ -102,7 +102,7 @@ const NH = 8, HR = 5, GH = 12;       // eğik bakış: çivi boyu, çivi başı 
 // Ayar düğmeleri: oyunun hissi bunlarla değişir
 const DECEL = 320;                   // tahtanın sürtünmesi
 const E_NAIL = 0.55, E_WALL = 0.5;   // çividen / kenardan sekme
-const MAX_V = 2200, MIN_V = 240;     // fırlatma gücü: en hafif ve en sert atış
+const MAX_V = 1650, MIN_V = 180;     // fırlatma gücü: en hafif ve en sert atış
 const PULL = 40, DEAD = 6;           // sapan: bu kadar geri çekince tam güç (köşede de parmak ekrandan taşmasın diye kısa); daha az çekilip bırakılırsa atış sayılmaz
 // Bilgisayarın nişan (radyan) ve güç hatası: kolay, orta, zor. Ölçülen gol oranı (eski çivi dizilimiyle), sahada rastgele bir yerden atışta ~%10, ~%17, ~%25
 const AI_ERR = [[.7, .2], [.1, .04], [.01, .005]];
@@ -152,7 +152,7 @@ function step(c) {
 // Bilgisayarın arayışı (alt kaleye atar): her yön ve güçte itişi simüle eder, sonucu gol olasılığı cinsinden puanlar.
 // Gol 1, kendi kalesine -1; gol yoksa Kırmızı paranın durduğu yerden oynar, Mavi kalesine yakınsa eksi. En iyi adayları
 // kendi nişan ve güç hatasıyla birkaç kez daha dener, ortalaması en yüksek olanı seçer: hatası büyükse riskli vuruştan kaçar
-const AI_SP = [600, 900, 1200, 1500, 1800, 2100];
+const AI_SP = [450, 675, 900, 1125, 1350, 1575];
 function best(p, [ea, es] = [0, 0]) {
   const val = (a, sp) => {
     const c = { x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp };
