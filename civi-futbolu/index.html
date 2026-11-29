@@ -24,7 +24,7 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
   /* Yatay telefonda menü tek ekrana sığsın */
   @media (max-height: 460px) { .ov { gap: 8px; } h1 { font-size: 28px; } .ov p { max-width: 520px; font-size: 13px; } .ov button { font-size: 16px; padding: 7px 20px; } }
   [hidden] { display: none !important; }
-  /* Üst çubuk: logo ana sayfaya döner (diğer oyunlardaki gibi), sağda tam ekran düğmesi; tam ekranda logo gizlenir */
+  /* Üst çubuk: ev düğmesi ana sayfaya döner (diğer oyunlardaki gibi), sağda tam ekran düğmesi */
   .home-bar { flex: none; width: 100%; position: relative; z-index: 30; background: rgba(2, 6, 23, .85); border-bottom: 1px solid rgba(30, 41, 59, .8); }
   .home-bar .in { max-width: 72rem; height: 52px; margin: 0 auto; padding: 0 12px; display: flex; align-items: center; }
   .home-bar a { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -34,14 +34,12 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
   .home-bar button { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, .4); background: linear-gradient(180deg, rgba(15, 23, 42, .9), rgba(10, 15, 29, .95)); color: #e2e8f0; font-size: 16px; font-weight: 600; }
   #menuBtn { margin-left: auto; } #fsBtn { margin-left: 8px; }
   body:has(.ov:not([hidden])) #menuBtn { visibility: hidden; }          /* menü açıkken menü düğmesi gereksiz */
-  :root:fullscreen #homeLink { display: none; }
-  :root:-webkit-full-screen #homeLink { display: none; }
   /* Yatay telefon: saha yan çevrilir (kaleler sağda ve solda) ve ekranı boydan boya kaplar; skor tabelaları kalelerin
      arkasındaki şeritte durur. Logo, menü ve tam ekran düğmeleri ekranın köşelerine, tabelaların üstüne ve altına iner */
   @media (orientation: landscape) and (max-height: 500px) {
     .home-bar { position: fixed; inset: 0; background: none; border: 0; pointer-events: none; }
     .home-bar .in { height: 100%; max-width: none; padding: 0; }
-    .home-bar a, .home-bar button { position: absolute; pointer-events: auto; }
+    .home-bar a, .home-bar button { position: absolute; pointer-events: auto; opacity: .75; } /* sahanın köşesine biner, altındaki para görünsün */
     #homeLink { top: 8px; left: 6px; }
     .home-bar img { height: clamp(20px, 3.4vw, 30px); }
     .home-bar .gname { display: none; }
@@ -57,7 +55,8 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
 </style>
 <!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
-<script src="../assets/kabuk.js"></script>
+<!-- Telefonda ilk dokunuşta tam ekran ve yatay; sağ üstteki düğme ekranı çevirir -->
+<script src="../assets/kabuk.js" data-land="1"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="civi-futbolu" data-name="Çivi Futbolu"></script>
@@ -91,7 +90,8 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
 </div>
 <script>
 // Gerçek ölçüler: 20×32 cm'lik tahta (sokakta yaygın 20×30 sunta), 1 mm = 2 birim. Para kırmızı çerçeveden seker
-const W = 400, H = 640, L = 16, R = 384, TOP = 46, BOT = 594; // tahta ve yeşil saha sınırları
+const W = 400, L = 16, R = 384, TOP = 46;                       // tahta ve yeşil saha sınırları
+let H = 640, BOT = H - TOP;          // tahtanın boyu: dikeyde 640; yatay telefonda saha ekranı dolduracak kadar uzar (setLen)
 const GL = 140, GR = 260, GD = 34;   // kale ağzı 6 cm (direkler x), file derinliği 17 mm
 // Para: 50 kuruş (23,85 mm). 1 mm 2 birim olduğundan yarıçap birim = çap mm
 const CR = 23.85;
@@ -101,17 +101,25 @@ const NH = 8, HR = 5, GH = 12;       // eğik bakış: çivi boyu, çivi başı 
 const DECEL = 320;                   // tahtanın sürtünmesi
 const E_NAIL = 0.55, E_WALL = 0.5;   // çividen / kenardan sekme
 const MAX_V = 1100, MIN_V = 120;     // fırlatma gücü: en hafif ve en sert atış
-const PULL = 70, DEAD = 8;           // sapan: bu kadar geri çekince tam güç; daha az çekilip bırakılırsa atış sayılmaz
-// Bilgisayarın nişan (radyan) ve güç hatası: kolay, orta, zor. Ölçülen gol oranı, sahada rastgele bir yerden atışta ~%10, ~%17, ~%25
+const PULL = 40, DEAD = 6;           // sapan: bu kadar geri çekince tam güç (köşede de parmak ekrandan taşmasın diye kısa); daha az çekilip bırakılırsa atış sayılmaz
+// Bilgisayarın nişan (radyan) ve güç hatası: kolay, orta, zor. Ölçülen gol oranı (eski çivi dizilimiyle), sahada rastgele bir yerden atışta ~%10, ~%17, ~%25
 const AI_ERR = [[.7, .2], [.1, .04], [.01, .005]];
 const DT = 1 / 240, WIN = 5;
 
-// Çiviler: şaşırtmalı sıralar (4 ve 3 çivi, 48 birim arayla), her kalede iki kalın direk ve filenin arka köşelerinde iki çivi.
-// Sıradaki çiviler 4,5 cm arayla (paranın ~1,9 katı), çapraz geçit 3 cm
+// Çiviler: iki yarı aynı, kaleden ortaya 1 5 4 5 3: kale ağzında kaleci, sonra ceza sahasının hemen önünden ortaya doğru
+// 5, 4, 5, 3 çivilik sıralar. Orta nokta boş; sıralar eşit aralıklı, uzun sahada aralık açılır, sayı değişmez.
+// Her kalede iki kalın direk ve filenin arka köşelerinde iki çivi
+const COLS = [[], [90, 200, 310], [52, 126, 200, 274, 348], [89, 163, 237, 311], [52, 126, 200, 274, 348]], KALECI = 22;
 const nails = [];
-for (let k = -5; k <= 5; k++)
-  for (const x of k % 2 ? [110, 200, 290] : [65, 155, 245, 335]) nails.push({ x, y: H / 2 + 48 * k, r: NR, h: NH });
-for (const [y, d] of [[TOP, -1], [BOT, 1]]) for (const x of [GL, GR]) nails.push({ x, y, r: PR, h: GH, post: d }, { x, y: y + d * GD, r: NR, h: GH });
+function setNails() {
+  nails.length = 0;
+  const n = COLS.length - 1, step = (H / 2 - TOP - 106) / n;              // portrede 42 birim
+  for (let k = -n; k <= n; k++)
+    for (const x of COLS[Math.abs(k)]) nails.push({ x, y: H / 2 + step * k, r: NR, h: NH });
+  nails.push({ x: W / 2, y: TOP + KALECI, r: NR, h: NH }, { x: W / 2, y: BOT - KALECI, r: NR, h: NH }); // kaleciler, kale ağzının ortasında
+  for (const [y, d] of [[TOP, -1], [BOT, 1]]) for (const x of [GL, GR]) nails.push({ x, y, r: PR, h: GH, post: d }, { x, y: y + d * GD, r: NR, h: GH });
+}
+setNails();
 
 let hitV = 0;
 // Fizik adımı; gol olursa 'top' (kırmızının golü) ya da 'bottom' (mavinin golü) döner
@@ -297,11 +305,13 @@ function drawGoal(g, [y0, d, col, net]) {
   g.strokeStyle = col; g.lineWidth = 1.5; goalPath(g, y0, d, up); g.stroke();
 }
 
+const FR = () => yan ? [0, -sb, W, H + 2 * sb] : [0, 0, W, H];       // tahtanın ekrandaki dış sınırı
 function drawBoard(g, p) {
-  g.fillStyle = '#b3201c'; g.fillRect(0, 0, W, H);                      // kırmızı çerçeve
-  if (tex.cerceve.naturalWidth) g.drawImage(tex.cerceve, 0, 0, W, H);
-  g.fillStyle = '#2a000030'; g.fillRect(0, 0, W, H);                    // dokudaki parlamayı bastır
-  g.strokeStyle = '#5a0d0b'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2);
+  const fr = FR();                                                       // kırmızı çerçeve (yatayda ekranın iki ucuna kadar)
+  g.fillStyle = '#b3201c'; g.fillRect(...fr);
+  if (tex.cerceve.naturalWidth) g.drawImage(tex.cerceve, ...fr);
+  g.fillStyle = '#2a000030'; g.fillRect(...fr);                         // dokudaki parlamayı bastır
+  if (!yan) { g.strokeStyle = '#5a0d0b'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2); }
   g.save(); g.beginPath();                                               // yeşil boyalı tahta ve kale cepleri
   g.rect(L, TOP, R - L, BOT - TOP); g.rect(GL, TOP - GD, GR - GL, GD); g.rect(GL, BOT, GR - GL, GD);
   g.clip();
@@ -394,11 +404,6 @@ function fit(txt, w, max, wt) {                                          // yaz�
   const m = ctx.measureText(txt).width, f = m > w ? max * w / m : max;
   ctx.font = `${wt} ${f}px system-ui, sans-serif`; return f;
 }
-function lines(txt, w) {                                                 // kelime kelime satırlara böl
-  const out = [''];
-  for (const k of txt.split(' ')) { const n = out[out.length - 1] ? out[out.length - 1] + ' ' + k : k; if (out[out.length - 1] && ctx.measureText(n).width > w) out.push(k); else out[out.length - 1] = n; }
-  return out;
-}
 function drawBoards(now) {
   const D = K / scale, cw = cv.width / D, ch = cv.height / D, d = sb * scale, up = (s) => s.toLocaleUpperCase(LANG);
   ctx.setTransform(D, 0, 0, D, 0, 0); ctx.textBaseline = 'middle';
@@ -406,8 +411,8 @@ function drawBoards(now) {
     const c = TEAM[i], on = state === 'aim' && turn === i, gol = state === 'goal' && golBy === i, cpu = mode === 'ai' && i === 1;
     const name = up(names()[i]), sc = String(score[i]), arrow = yan ? (i ? '←' : '→') : i ? '↓' : '↑';
     const label = !on ? '' : cpu ? t('think', 'düşünüyor…') : up(t('turn', 'Sıra')), hint = t('aim', 'istediğin yere bas, geri çek, bırak');
-    let x, y, w, h;                                                      // tabela: şeridin içinde, yatayda köşe düğmelerine yer bırakır
-    if (yan) { const m = Math.max(4, d * .08); x = (i ? cw - d : 0) + m; w = d - 2 * m; y = 50; h = ch - 100; }
+    let x, y, w, h;                                                      // tabela: dikeyde kale arkasındaki şeritte; yatayda tahtanın ucunda, kale direğinin hemen üstünde
+    if (yan) { const m = 4, e = TOP * scale; w = e - 2 * m; h = Math.min(56, w * 1.5); x = i ? cw - e + m : m; y = (GL - 14) * scale - h; }
     else { const m = Math.max(3, d * .1); x = (L + 6) * scale; w = cw - 2 * x; y = (i ? 0 : ch - d) + m; h = d - 2 * m; }
     ctx.save();
     if (on || gol) { ctx.shadowColor = c; ctx.shadowBlur = gol ? 18 : 6 + 5 * Math.sin(now / 200); }
@@ -416,7 +421,11 @@ function drawBoards(now) {
     ctx.fillStyle = bg; ctx.fill(); ctx.restore();
     ctx.lineWidth = on || gol ? 2 : 1; ctx.strokeStyle = on || gol ? c : c + '66'; ctx.stroke();
     const led = gol && (now / 140 | 0) % 2 ? '#ffffff' : '#ffd36b';     // skor: sarı led, golde yanıp söner
-    if (!yan) {                                                          // dikey: geniş ve basık tabela, ad solda, skor sağda
+    if (yan) {                                                           // yatay: dar şeritte yalnız skor; sırası gelenin çerçevesi parlar
+      ctx.textAlign = 'center'; ctx.font = `900 ${Math.min(w * .9, h * .7)}px system-ui, sans-serif`; ctx.fillStyle = led;
+      ctx.fillText(sc, x + w / 2, y + h / 2 + 1); continue;
+    }
+    {                                                                    // geniş ve basık tabela, ad solda, skor sağda
       const p = Math.min(14, h * .3), two = h >= 46, sf = Math.min(h * (two ? .74 : .8), 46);
       ctx.textAlign = 'right'; ctx.font = `900 ${sf}px system-ui, sans-serif`; ctx.fillStyle = led;
       ctx.fillText(sc, x + w - p, y + h / 2 + sf * .04);
@@ -436,31 +445,6 @@ function drawBoards(now) {
       }
       continue;
     }
-    // yatay: dar ve uzun tabela, ad üstte, skor ortada, sıra altta
-    const p = Math.max(4, Math.min(10, w * .1)), iw = w - 2 * p, cx = x + w / 2, sf = Math.min(iw * .95, 60, h * .3);
-    ctx.textAlign = 'center'; ctx.font = `900 ${sf}px system-ui, sans-serif`; ctx.fillStyle = led;
-    ctx.fillText(sc, cx, y + h / 2);
-    ctx.fillStyle = c;
-    const top = y + p, bot = y + h / 2 - sf * .65, nf = Math.min(18, iw * .3);
-    const dik = names().every(n => fit(up(n), iw, nf, 800) >= 10);      // iki tabela aynı yönde yazsın
-    if (dik) { fit(name, iw, nf, 800); ctx.fillText(name, cx, (top + bot) / 2); }
-    else {                                                               // ad dik sığmazsa şerit boyunca yazılır
-      fit(name, bot - top, Math.min(15, iw * .6), 800);
-      ctx.save(); ctx.translate(cx, (top + bot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(name, 0, 0); ctx.restore();
-    }
-    if (!label) continue;
-    let ly = y + h / 2 + sf * .65;
-    ctx.fillStyle = '#e8eef7';
-    if (cpu) {                                                           // dar şeritte "düşünüyor" yerine yanıp sönen noktalar
-      const dar = fit(label, iw, 12, 700) < 9;
-      if (dar) ctx.font = `900 ${Math.min(iw * .4, 18)}px system-ui, sans-serif`;
-      ctx.fillText(dar ? '•'.repeat(1 + (now / 400 | 0) % 3) : label, cx, ly + 12); continue;
-    }
-    const lf = fit(label, iw, 13, 800); ly += lf; ctx.fillText(label, cx, ly);
-    const af = Math.min(iw * .55, 26); ctx.font = `900 ${af}px system-ui, sans-serif`; ctx.fillStyle = c; ly += lf * .5 + af * .6; ctx.fillText(arrow, cx, ly);
-    if (iw < 70) continue;                                               // geniş şeritte nasıl atılacağı da yazar
-    ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = '#e8eef7b0'; ly += af * .5 + 6;
-    for (const ln of lines(hint, iw)) { ly += 14; if (ly > y + h - p) break; ctx.fillText(ln, cx, ly); }
   }
 }
 
@@ -487,12 +471,23 @@ function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pins, 0, 0);        // çiviler paranın önünde durur
 }
 
+function setLen(h) {                                                     // saha boyu değişince çiviler, kale ve para yeni boya taşınır
+  if (h === H) return;
+  const b0 = BOT; H = h; BOT = H - TOP; GOALS[1][0] = BOT; setNails();
+  if (!coin) return;
+  coin.y = coin.y > b0 ? coin.y + BOT - b0 : coin.y < TOP ? coin.y : TOP + (coin.y - TOP) * (BOT - TOP) / (b0 - TOP);
+  for (const n of nails) {                                               // sıkışan para çivinin dışına itilir
+    const dx = coin.x - n.x, dy = coin.y - n.y, d = Math.hypot(dx, dy), m = CR + n.r + .5;
+    if (d < m) { const k = d ? m / d : 0; coin.x = d ? n.x + dx * k : coin.x; coin.y = d ? n.y + dy * k : n.y + m; }
+  }
+}
 function resize() {
   const r = $('wrap').getBoundingClientRect(), cs = getComputedStyle($('wrap'));
   if (yan !== yatayMq.matches) { yan = yatayMq.matches; helpText(); }
   // Saha enine tam sığar; boyuna artan yer kale arkasındaki tabela şeritlerine gider (en az mn, en çok mx birim)
   const aw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const en = yan ? ah : aw, boy = yan ? aw : ah, [mn, mx] = yan ? [60, 130] : [36, 84];
+  const en = yan ? ah : aw, boy = yan ? aw : ah, [mn, mx] = yan ? [0, 0] : [36, 84];
+  setLen(yan && en > 0 ? Math.max(640, Math.floor(boy * W / en)) : 640); // yatayda saha ekranın boyunca uzar, kaleler ekranın iki ucunda
   const s = Math.min(en / W, boy / (H + 2 * mn));
   if (s <= 0) return;                                                    // sayfa henüz boyutsuz (gizli sekme)
   scale = s; sb = Math.min(mx, (boy / s - H) / 2); K = scale * (devicePixelRatio || 1);
@@ -503,8 +498,8 @@ function resize() {
   const g = board.getContext('2d'), p = pins.getContext('2d'), rad = 10 / scale;
   g.setTransform(...TR); p.setTransform(...TR);
   g.save(); g.shadowColor = '#0009'; g.shadowBlur = 24 * K / scale; g.shadowOffsetY = 6 * K / scale; // tahtanın gölgesi
-  rr(g, 0, 0, W, H, rad); g.fill(); g.restore();
-  g.save(); rr(g, 0, 0, W, H, rad); g.clip(); drawBoard(g, p); g.restore();
+  rr(g, ...FR(), yan ? 0 : rad); g.fill(); g.restore();
+  g.save(); rr(g, ...FR(), yan ? 0 : rad); g.clip(); drawBoard(g, p); g.restore();
   coinImg = makeCoin();
 }
 const tex = {}, logo = new Image();                                      // Antigravity'nin ürettiği dokular, para logosu
