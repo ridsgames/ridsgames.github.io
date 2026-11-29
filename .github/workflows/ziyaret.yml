@@ -1,7 +1,7 @@
 name: Son ziyaretler
 on:
   schedule:
-    - cron: '23 * * * *' # saatte bir (GoatCounter dışa aktarmayı saatte bir kabul ediyor)
+    - cron: '3,13,23,33,43,53 * * * *' # 10 dakikada bir: GitHub zamanlanmış işleri geciktirip atlıyor; GoatCounter saatte bir aktarıma izin verir, erken çalışmalar 429 alıp çıkar
   workflow_dispatch:
 permissions:
   contents: write
