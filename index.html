@@ -60,8 +60,10 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 /* Arka plan: ince çizgili çini, yavaşça kayar */
 .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 50% 0%, var(--vig), transparent 70%); }
-.pat { position: absolute; top: -420px; left: -420px; right: 0; bottom: -420px; background: var(--pat) 0 0 / 420px 420px repeat; opacity: var(--pat-op); animation: drift 300s linear infinite; will-change: transform; }
+.pat { position: absolute; top: -420px; left: -420px; right: 0; bottom: 0; background: var(--pat) 0 0 / 420px 420px repeat; opacity: var(--pat-op); animation: drift 300s linear infinite; will-change: transform; }
 @keyframes drift { to { transform: translate(420px, 420px); } }
+/* telefonda kayan desen ekranın birkaç katı büyüklükte ayrı bir katman istiyordu; kaydırırken üst kısım boş kalabiliyordu: desen durur */
+@media (pointer: coarse) { .pat { top: 0; left: 0; animation: none; will-change: auto; } }
 .rozet { position: absolute; z-index: -1; left: 50%; top: -150px; width: 600px; height: 600px; margin-left: -300px; color: var(--rz); opacity: var(--rz-op); animation: spin 240s linear infinite; pointer-events: none; transition: color .5s; }
 .rozet .t { stroke: var(--rz-t); }
 @media (min-width: 900px) { .rozet { left: auto; right: -90px; margin-left: 0; top: -200px; width: 700px; height: 700px; } }
