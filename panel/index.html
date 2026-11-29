@@ -162,6 +162,11 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .note { --cut: 10px; font-size: 14px; color: var(--steel); background: rgba(255, 181, 71, .1); border-left: 3px solid var(--play); padding: 10px 14px; margin-bottom: 14px; }
 
 /* Anahtar girişi */
+.gh { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+.gh .hint { grid-column: 1 / -1; margin: 0; }
+.gh input { --cut: 8px; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--night-2); color: #fff; font: 15px var(--body); }
+.gh input:focus { outline: 2px solid var(--water); outline-offset: 0; }
+.gh .btn { height: 44px; padding: 0 16px; font-size: 15px; }
 .key { --cut: 18px; max-width: 560px; margin: 24px auto; padding: 26px 24px 24px; background: linear-gradient(160deg, var(--plate-2), var(--plate)); }
 .key h1 { font-size: 30px; margin-bottom: 8px; }
 .key p { margin: 0 0 16px; color: var(--steel-dim); }
@@ -282,6 +287,11 @@ a.btn { display: inline-flex; align-items: center; padding: 0 22px; text-decorat
     <div class="card cut">
       <div class="card-head"><h2>Son 10 ziyaret</h2><span class="sub-h" id="vSub">saatte bir güncellenir</span></div>
       <ol class="visits" id="visits"></ol>
+      <form id="ghForm" class="gh" hidden>
+        <p class="hint">GitHub zamanlanmış işi geciktirip atlıyor. Bir GitHub anahtarı girersen panel, veri bir saatten eskiyse güncellemeyi kendisi başlatır. Anahtar yalnızca bu tarayıcıda saklanır.</p>
+        <input id="ghInput" class="cut" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub anahtarı" aria-label="GitHub anahtarı" required>
+        <button class="btn cut" type="submit">Kaydet</button>
+      </form>
     </div>
 
     <div class="lists">
@@ -868,13 +878,42 @@ function drawVisits(rows, warn) {
       + `${steps.length > shown.length ? `<span class="st tm">+${steps.length - shown.length}</span>` : ''}</div></li>`;
   }).join('');
 }
+// GitHub'ın zamanlayıcısı güvenilmez: anahtar varsa panel veri bir saatten eskiyken işi kendisi başlatır (en fazla 10 dakikada bir).
+// Anahtar: yalnızca bu depo, yalnızca Actions okuma-yazma izni. Taze veri, önbelleği 5 dakika olan raw yerine API'den okunur.
+const GH = 'https://api.github.com/repos/ridsgames/ridsgames.github.io';
+let gh = store.get('rids_panel_gh'), vTimer = 0;
+const ghHead = () => ({ Authorization: 'Bearer ' + gh, Accept: 'application/vnd.github+json' });
+function showGh(m) { $('ghForm').hidden = !!gh; if (m) $('ghForm').querySelector('.hint').innerHTML = m; }
+async function fetchVisits() {
+  if (gh) {
+    try {
+      const r = await fetch(GH + '/contents/ziyaret.json?ref=veri', { headers: { ...ghHead(), Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+      if (r.ok || r.status === 404) return r;
+      if (r.status === 401) { store.del('rids_panel_gh'); gh = null; showGh('GitHub anahtarı geçersiz ya da süresi dolmuş. Yeni anahtar gir.'); }
+    } catch (e) {}
+  }
+  return fetch(VURL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+}
+async function kickVisits(at) {
+  if (!gh || Date.now() - at < 3600e3) return;
+  const last = +store.get('rids_panel_gh_kick') || 0;
+  if (Date.now() - last < 600e3) return;
+  store.set('rids_panel_gh_kick', String(Date.now()));
+  try {
+    const r = await fetch(GH + '/actions/workflows/ziyaret.yml/dispatches', { method: 'POST', headers: ghHead(), body: JSON.stringify({ ref: 'main' }) });
+    if (r.status === 401 || r.status === 403 || r.status === 404) { store.del('rids_panel_gh'); gh = null; showGh('GitHub anahtarı işi başlatamadı. Anahtarın yalnızca bu depoya ve <b>Actions: Read and write</b> iznine sahip olduğundan emin olup yeniden gir.'); return; }
+    if (!r.ok) return;
+    $('vSub').textContent = 'güncelleniyor…';
+    clearTimeout(vTimer); vTimer = setTimeout(loadVisits, 50000);
+  } catch (e) {}
+}
 let vLoad = 0;
 async function loadVisits() {
   const id = ++vLoad, box = $('visits'), msg = (t) => { if (id === vLoad) box.innerHTML = `<li class="empty">${t}</li>`; };
   if (!box.children.length) msg('Yükleniyor…');
   let f, d;
   try {
-    const r = await fetch(VURL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+    const r = await fetchVisits();
     if (r.status === 404) return msg('Henüz veri yok. GitHub\'daki "Son ziyaretler" işi ilk kez çalışınca (saatte bir) burada görünür.');
     if (!r.ok) throw new Error();
     f = await r.json();
@@ -883,6 +922,7 @@ async function loadVisits() {
   catch (e) { return msg('Veri bu tarayıcıdaki anahtarla açılamadı. Paneldeki anahtar, GitHub\'daki <b>GOATCOUNTER_KEY</b> ile aynı olmalı.'); }
   if (id !== vLoad) return;
   $('vSub').textContent = 'saatte bir güncellenir · son: ' + when(Date.parse(f.at) / 1000);
+  showGh(); kickVisits(Date.parse(f.at));
   drawVisits(d.rows || [], d.err === 'izin' ? 'GOATCOUNTER_KEY anahtarında <b>Export</b> izni yok, yeni ziyaretler gelmiyor. GoatCounter\'da API sayfasından bu izni ver.' : '');
 }
 
@@ -967,6 +1007,12 @@ $('keyForm').addEventListener('submit', (e) => {
   if (location.hash) history.replaceState(null, '', location.pathname);
   showDash();
 });
+$('ghForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('ghInput').value.trim(); if (!v) return;
+  gh = v; store.set('rids_panel_gh', v); store.del('rids_panel_gh_kick'); $('ghInput').value = '';
+  showGh(); loadVisits();
+});
 $('ranges').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-d]'); if (!b) return;
   days = +b.dataset.d; store.set('rids_panel_days', days);
@@ -975,7 +1021,7 @@ $('ranges').addEventListener('click', (e) => {
 });
 $('refresh').addEventListener('click', () => { load(); loadVisits(); });
 $('forget').addEventListener('click', () => {
-  store.del('rids_panel_key'); for (const d of [1, 7, 30, 90]) store.del('rids_panel_cache_' + d);
+  store.del('rids_panel_key'); store.del('rids_panel_gh'); gh = null; for (const d of [1, 7, 30, 90]) store.del('rids_panel_cache_' + d);
   $('visits').innerHTML = ''; key = null; showKey();
 });
 let lastW = innerWidth;
