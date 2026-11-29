@@ -235,10 +235,14 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 </div>
 
 <!-- Yeni oyun -->
-<div class="ov" id="setupOv" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Çin Daması</h2>
-    <p class="sub" id="setupSub"></p>
+<div class="ov sOv" id="setupOv" hidden>
+  <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="grab"></div>
+    <div class="shead">
+      <div><h2 id="setupTitle">Çin Daması</h2><p class="sub" id="setupSub"></p></div>
+      <button class="qbtn" type="button" id="sRules" aria-label="Nasıl oynanır?">?</button>
+    </div>
+    <div class="opts"><div>
     <div class="sec">
       <div class="lbl" id="plLbl"></div>
       <div class="seg" id="plSeg"><button type="button" data-n="2"></button><button type="button" data-n="3"></button><button type="button" data-n="4"></button><button type="button" data-n="6"></button></div>
@@ -252,14 +256,36 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
       <div class="seg" id="lvSeg"><button type="button" data-l="kolay"></button><button type="button" data-l="orta"></button><button type="button" data-l="zor"></button></div>
     </div>
     <div class="note" id="setNote"></div>
-
-    <div class="btns">
-      <button class="big" id="startBtn" type="button">Başla</button>
-      <button class="big alt" id="backBtn" type="button">Oyuna dön</button>
-    </div>
+    </div></div>
+    <button class="play pulse" id="startBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="startLbl">Oyna</span></button>
+    <button class="newg" id="backBtn" type="button">Oyuna dön</button>
+    <div class="sum"><span id="sSum"></span><button class="chg" type="button" id="sChg" aria-expanded="false"><span id="sChgL">Değiştir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
   </div>
 </div>
 
+<script id="sheetJs">
+(() => {
+  const $ = (id) => document.getElementById(id), H = document.documentElement, tr = () => H.lang !== 'en';
+  const kick = () => requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+  const txt = (b) => { let s = ''; const w = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) s += c.textContent + ' '; else if (c.nodeType === 1 && !c.classList.contains('em') && !c.hidden) w(c); } }; w(b); return s.replace(/\s+/g, ' ').trim(); };
+  window.sheetOpen = (v) => { $('sSheet').classList.toggle('open', v); $('sChg').setAttribute('aria-expanded', v); $('sChgL').textContent = v ? (tr() ? 'Kapat' : 'Close') : (tr() ? 'Değiştir' : 'Change'); };
+  window.sheetSum = () => {
+    const out = [];
+    for (const sec of $('sSheet').querySelectorAll('.opts .sec')) {
+      if (sec.hidden) continue;
+      for (const seg of sec.querySelectorAll('.seg, .catSeg')) { if (seg.hidden) continue; const b = seg.querySelector('button[aria-pressed="true"]'); let t = b && txt(b); const l = sec.querySelector('.lbl'); if (t && /^\d+$/.test(t) && l && l.textContent) t = l.textContent.trim() + ' ' + t; if (t) out.push(t); }
+    }
+    $('sSum').textContent = out.join(' · ');
+    $('startLbl').textContent = tr() ? 'Oyna' : 'Play';
+    $('sRules').setAttribute('aria-label', tr() ? 'Nasıl oynanır?' : 'How to play?');
+    sheetOpen($('sSheet').classList.contains('open'));
+  };
+  window.sheetUp = (expand) => { sheetOpen(expand === true); sheetSum(); if (!H.classList.contains('sOpen')) { H.classList.add('sOpen'); kick(); } };
+  window.sheetDown = () => { if (H.classList.contains('sOpen')) { H.classList.remove('sOpen'); kick(); } };
+  $('sRules').addEventListener('click', () => { $('rulesOv').hidden = false; });
+  $('sChg').addEventListener('click', () => sheetOpen(!$('sSheet').classList.contains('open')));
+})();
+</script>
 <!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
@@ -339,7 +365,7 @@ function toast(s, color) {
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1700);
 }
 const OVS = ['setOv', 'scoreOv', 'setupOv', 'rulesOv', 'winOv'];
-function closeAll() { for (const id of OVS) $(id).hidden = true; }
+function closeAll() { for (const id of OVS) $(id).hidden = true; sheetDown(); }
 const anyOpen = () => OVS.some((id) => !$(id).hidden);
 const segPress = (id, attr, val) => document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', b.dataset[attr] === String(val)));
 function showEnd(o) { // o: { ico, title, sub, score, lost, stats: [[ad, değer]] }
@@ -642,11 +668,11 @@ svg.addEventListener('click', (e) => {
 $('undoBtn').addEventListener('click', undo);
 $('hintBtn').addEventListener('click', hint);
 
-function renderSetup() {
+function renderSetup() { queueMicrotask(sheetSum);
   segPress('plSeg', 'n', String(setup.n)); segPress('vsSeg', 'v', setup.vs); segPress('lvSeg', 'l', setup.level);
   $('lvSec').hidden = setup.vs !== 'cpu'; $('setNote').textContent = T().note[setup.vs];
 }
-function openSetup() { renderSetup(); closeAll(); $('setupOv').hidden = false; $('backBtn').hidden = !G || G.over; $('startBtn').focus({ preventScroll: true }); }
+function openSetup(expand) { renderSetup(); closeAll(); $('setupOv').hidden = false; sheetUp(expand); $('backBtn').hidden = !G || G.over;  }
 function gameLang() {
   const t = T();
   $('plLbl').textContent = t.plLbl; $('vsLbl').textContent = t.vsLbl; $('lvLbl').textContent = t.lvLbl;
@@ -680,7 +706,7 @@ function applyLang() {
   const c = COMMON[lang];
   $('setBtn').setAttribute('aria-label', c.settings); $('scoreBtn').setAttribute('aria-label', c.scoreT); $('scoreLbl').textContent = c.scoreT; $('scoreTitle').textContent = c.scoreT; $('scoreOk').textContent = t.ok; $('setClose').textContent = t.back;
   $('setOv').querySelector('.sheet').setAttribute('aria-label', c.settings); applySound(); $('setupTitle').textContent = t.game; $('setupSub').textContent = t.setupSub;
-  $('startBtn').textContent = t.start; $('backBtn').textContent = t.back;
+  $('backBtn').textContent = t.back;
   $('rulesTitle').textContent = t.rulesTitle; $('rulesSub').textContent = t.rulesSub; $('rulesOk').textContent = t.ok;
   $('rulesList').innerHTML = t.ruleList.map(([i, s]) => `<li><span>${i}</span><span>${s}</span></li>`).join('');
   $('againBtn').textContent = t.again; $('viewBtn').textContent = t.view; $('toMenuBtn').textContent = t.toMenu;
@@ -715,7 +741,7 @@ $('rulesOk').addEventListener('click', () => { $('rulesOv').hidden = true; });
 $('rulesOv').addEventListener('click', (e) => { if (e.target.id === 'rulesOv') $('rulesOv').hidden = true; });
 $('againBtn').addEventListener('click', () => { Sfx.unlock(); again(); });
 $('viewBtn').addEventListener('click', closeAll);
-$('toMenuBtn').addEventListener('click', openSetup);
+$('toMenuBtn').addEventListener('click', () => openSetup(true));
 $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; applySound(); store.set('sound', soundOn ? 1 : 0); if (soundOn) Sfx.unlock(); });
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fsBtn').hidden = true;
 $('fsBtn').addEventListener('click', () => {
@@ -879,5 +905,92 @@ applySound(); applyLang(); boot();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 </script>
+<style id="sheetCss">
+/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
+#setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
+@keyframes sUp { from { transform: translateY(100%); } }
+#setupOv .grab { width: 40px; height: 5px; border-radius: 3px; background: #e3d3b0; margin: 0 auto 12px; }
+#setupOv .shead { display: flex; align-items: flex-start; gap: 12px; }
+#setupOv .shead h2 { margin: 0; font-size: 28px; font-weight: 900; color: #3a210c; text-align: left; letter-spacing: -.01em; }
+#setupOv .shead .sub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
+#setupOv .qbtn { margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e3d3b0; background: #f3e8d2; font-size: 19px; font-weight: 800; color: #7a5a3a; }
+#setupOv .play { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 16px; border: 0; border-radius: 18px; background: #e8b04a; color: #2a1606; box-shadow: 0 5px 0 #a8741f; font-size: 25px; font-weight: 900; transition: translate .12s, box-shadow .12s; }
+#setupOv .play:active { translate: 0 3px; box-shadow: 0 2px 0 #a8741f; }
+#setupOv .play svg { width: 22px; height: 22px; fill: currentColor; }
+#setupOv .play.pulse { animation: sPulse 2.6s ease-in-out 1s infinite; }
+@keyframes sPulse { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035; } 90% { scale: .99; } }
+#setupOv .newg { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2px solid #e3d3b0; border-radius: 14px; background: none; font-size: 16.5px; font-weight: 800; color: #3a210c; }
+#setupOv .sum { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14.5px; font-weight: 700; color: #7a5a3a; }
+#setupOv .sum span { flex: 1; min-width: 0; }
+#setupOv .chg { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 2px; font-size: 14.5px; font-weight: 900; color: #a15c0b; }
+#setupOv .chg svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: rotate .3s; }
+#setupOv .open .chg svg { rotate: 180deg; }
+#setupOv .opts { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.3, 1, .4, 1); }
+#setupOv .open .opts { grid-template-rows: 1fr; }
+#setupOv .opts > div { overflow: hidden; }
+#setupOv .sec { margin: 0; padding: 14px 0 0; border: 0; }
+#setupOv .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a5a3a; margin-bottom: 7px; }
+#setupOv .seg { background: #f1e5cc; border: 0; border-radius: 14px; padding: 4px; gap: 5px; }
+#setupOv .seg button { height: 40px; border-radius: 10px; color: #7a5a3a; font-size: 14.5px; font-weight: 800; }
+#setupOv .seg button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+#setupOv .seg.tall button { height: 54px; }
+#setupOv .note { margin-top: 6px; font-size: 12.5px; color: #7a5a3a; min-height: 0; }
+@media (orientation: landscape) {
+  #setupOv.sOv { justify-content: flex-end; align-items: stretch; }
+  #setupOv .sheet { width: min(400px, 50vw); max-width: none; max-height: none; height: 100%; border-radius: 24px 0 0 24px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); padding-right: max(18px, env(safe-area-inset-right)); animation-name: sLeft; box-shadow: -10px 0 30px rgba(0, 0, 0, .35); }
+  #setupOv .grab { display: none; }
+  @keyframes sLeft { from { transform: translateX(100%); } }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #setupOv .shead h2 { font-size: 23px; } #setupOv .shead .sub { font-size: 12.5px; }
+  #setupOv .play { min-height: 52px; margin-top: 12px; font-size: 22px; }
+  #setupOv .sum { margin-top: 10px; } #setupOv .sec { padding-top: 10px; } #setupOv .seg button { height: 36px; } #setupOv .seg.tall button { height: 46px; }
+}
+#setupOv [hidden] { display: none !important; }
+#setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
+@media (orientation: landscape) {
+  html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
+  #setupOv .sheet { display: flex; flex-direction: column; overflow: hidden; }
+  #setupOv .opts { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  #setupOv .sheet > :not(.opts) { flex: none; }
+}
+/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
+#setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
+#setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
+#setOv { align-items: flex-end; padding: 0; }
+#setOv .sheet { max-width: 560px; max-height: 92dvh; border-radius: 26px 26px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
+@keyframes cUp { from { transform: translateY(100%); } }
+@keyframes cLeft { from { transform: translateX(100%); } }
+#setOv .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }
+#setOv .homeIco { background: #f1e5cc !important; border-color: #e3d3b0 !important; color: #a15c0b !important; box-shadow: none !important; }
+#setOv .mi { background: #fff; border: 1px solid #ecdfc2; color: #3a210c; box-shadow: 0 1px 0 #ecdfc2; }
+#setOv .mi:hover { border-color: #d9b878; color: #3a210c; }
+#setOv .mi.lang { color: #c4ab84; } #setOv .mi.lang span { color: #a15c0b !important; }
+#setOv .big, #scoreOv .big, #rulesOv .big, #winOv .big { background: #e8b04a; border: 0; color: #2a1606; box-shadow: 0 4px 0 #a8741f; }
+#setOv .big:active, #scoreOv .big:active, #rulesOv .big:active, #winOv .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8741f; }
+#setOv .big.alt, #scoreOv .big.alt, #rulesOv .big.alt, #winOv .big.alt { background: transparent; border: 2px solid #e3d3b0; color: #3a210c; box-shadow: none; }
+#scoreOv .sub, #rulesOv .sub, #winOv .sub, #scoreOv .scoreBody th, #scoreOv .scoreBody .sn { color: #7a5a3a; }
+#rulesOv .rules { color: #4a2e14; } #rulesOv .rules b { color: #2a1606; }
+#winOv .score { color: #a15c0b; } #winOv .score.lost { color: #b91c1c; }
+#winOv .rank li { background: #f1e5cc; color: #3a210c; }
+#scoreOv .scoreBody td { background: #f1e5cc; color: #3a210c; } #scoreOv .scoreBody td:first-child { color: #2a1606; } #scoreOv .scoreBody td:last-child { color: #a15c0b; }
+#scoreOv .scoreBody tr.me td { background: #fde7b0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #setOv { align-items: stretch; justify-content: flex-end; }
+  #setOv .sheet { width: min(440px, 60vw); max-width: none; max-height: none; height: 100%; border-radius: 26px 0 0 26px; justify-content: center; padding: max(12px, env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 16px; animation-name: cLeft; }
+  #setOv .mi.lang { grid-column: 1 / -1; }
+}
+
+#setupOv input, #setupOv select, #setupOv textarea { background: #fff; border: 1.5px solid #e3d3b0; color: #3a210c; }
+#setupOv input::placeholder { color: #b39a78; }
+#setupOv .seg small { opacity: .8; }
+@media (orientation: landscape) { html.sOpen #rgHome { top: max(6px, env(safe-area-inset-top)) !important; left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; } }
+#setupOv .catSeg button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
+#setupOv .catSeg button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+
+#setupOv .chips button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
+#setupOv .chips button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+</style>
 </body>
 </html>
