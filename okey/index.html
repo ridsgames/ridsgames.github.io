@@ -592,7 +592,7 @@ const STR = {
     colors: ['Sarı', 'Mavi', 'Kırmızı', 'Siyah'],
     drawMe: 'Desteden çek ya da soldakinin attığı taşı al', playMe: 'Bir taş at', playFirst: 'İlk el sende: bir taş at',
     play101: 'Per indir, işle ya da bir taş at', open101: 'Elini açmak için per seç', thinking: (n) => `${n} oynuyor…`,
-    sortRun: 'Seri diz', sortPair: 'Çift diz', seriB: 'Seri aç', ciftB: 'Çift aç', isleB: 'İşle', undoB: 'Geri topla', undoPenB: 'Geri topla (+101)', penUndo: 'Açtığını ya da işlediğin taşları geri topladın: +101 ceza', noRackPer: 'Istakada dizili geçerli per yok: perleri aralarında boşluk bırakarak diz', noRackPair: 'Istakada dizili çift yok: çiftleri yan yana, aralarında boşluk bırakarak diz', perAfterCift: 'Çift açan seri indiremez', nothingAdd: 'İşlenecek taş yok', needL: 'Açılış', pairsL: (n) => `${n} çift`, finishB: 'Bitir', showB: 'Göstergeyi göster', perB: 'Per yap', openB: 'Aç', cancelB: 'Vazgeç', findB: 'Per bul', backB: 'Geri koy (+101)', penBack: 'Yerden aldığın taşı geri koydun: +101 ceza', addMax: 'Çift açan bir turda en çok 2 taş işleyebilir', noPairAdd: 'Çift ancak çift açan birine işlenebilir', voidHand: 'Herkes çift açtı: el sayılmıyor, yeniden dağıtılıyor', okeyHand: 'okey',
+    sortRun: 'Seri diz', sortPair: 'Çift diz', seriB: 'Seri aç', ciftB: 'Çift aç', isleB: 'İşle', undoB: 'Geri topla', undoPenB: 'Geri topla (+101)', penUndo: 'Açtığını ya da işlediğin taşları geri topladın: +101 ceza', noRackPer: 'Istakada dizili geçerli per yok: perleri aralarında boşluk bırakarak diz', noRackPair: 'Istakada dizili çift yok: çiftleri yan yana, aralarında boşluk bırakarak diz', perAfterCift: 'Çift açan seri indiremez', nothingAdd: 'İşlenecek taş yok', needL: 'Açılış', pairsL: (n) => `${n} çift`, finishB: 'Bitir', showB: 'Göstergeyi göster', perB: 'Per yap', openB: 'Aç', cancelB: 'Vazgeç', findB: 'Per bul', backB: 'Geri koy', penBack: 'Yerden aldığın taşı geri koydun: +101 ceza', addMax: 'Çift açan bir turda en çok 2 taş işleyebilir', noPairAdd: 'Çift ancak çift açan birine işlenebilir', voidHand: 'Herkes çift açtı: el sayılmıyor, yeniden dağıtılıyor', okeyHand: 'okey',
     rotHint: 'Daha büyük taşlar için yan çevir', pickOne: 'Önce bir taş seç', notFinish: 'Bu taşı atınca el bitmiyor', badMeld: 'Seçtiğin taşlar per değil', notOpened: 'Önce elini açmalısın',
     needUse: 'Yerden aldığın taşı bu tur kullanmalısın', keepOne: 'Bitirmek için elinde atacak bir taş kalmalı', total: (n, k) => `Toplam ${n} / ${k}`, pairsN: (n, k) => `${n} çift / ${k}`, lowOpen: (n, k) => `Açmak için ${k} gerekli, şu an ${n}. Tek seferde bütün taşlarını açıp bitirirsen baraj gerekmez`,
     mixPairs: 'Çiftler ve perler birlikte açılamaz', cantAdd: 'Bu taş o pere işlenmez', shown: (n) => `${n} göstergeyi gösterdi: diğerleri 1 puan kaybetti`, showedMe: 'Göstergeyi gösterdin: rakipler 1 puan kaybetti',
@@ -609,7 +609,7 @@ const STR = {
       ['🔄', 'Sıra sağa döner. Sıran gelince desteden çek ya da solundakinin attığı taşı al, sonra sağına bir taş at.'],
       ['🀄', '<b>Okey:</b> Elindeki 14 taşı perlere ya da 7 çifte ayırıp 15. taşı atan biter. Herkes 20 puanla başlar; biten dışındakiler 2 puan, okey atarak ya da çiftle bitince 4 puan kaybeder. İlk turda göstergeyi gösteren, diğerlerine 1 puan kaybettirir.'],
       ['<i class="t101">101</i>', '<b>101:</b> Elini açmak için toplamı en az 101 olan perler ya da en az 5 çift indir; ikisi birlikte açılmaz, 12-13-1 per sayılmaz, göstergenin görevi yoktur. Açtıktan sonra yeni per indirebilir, masadaki perlere taş işleyebilirsin. Çift açan seri indiremez, başkasının serisine bir turda en çok 2 taş işler; çift açan biri varsa diğerleri ona çift işleyebilir.'],
-      ['🔁', '<b>Yerden taş:</b> Soldakinin attığı taşı alırsan o tur kullanmalısın; elini açmadıysan onunla açmalısın. Alıp geri koymak 101 ceza. Açtıktan sonra yerdeki okeyin yerine geçen gerçek taşı koyarak okeyi alabilirsin.'],
+      ['🔁', '<b>Yerden taş:</b> Soldakinin attığı taşı alırsan o tur kullanmalısın; elini açmadıysan onunla açmalısın. Vazgeçersen geri koyabilirsin, ceza yok. Açtıktan sonra yerdeki okeyin yerine geçen gerçek taşı koyarak okeyi alabilirsin.'],
       ['🏁', '<b>Bitiş:</b> Son taşını yana atarak ya da göstergenin üstüne bırakarak bitirirsin; bitirmek için elinde atacak bir taş kalmalı. Kimse açmadan tek seferde bütün taşlarını açıp bitirirsen elden bitmiş olursun, bunun için 101 gerekmez.'],
       ['⚙️', '<b>Masa seçenekleri (101):</b> <b>Katlamalı</b> masada her açan, kendinden önce açanın toplamından en az 1 fazla açmak zorundadır (101 ile açıldıysa sonraki 102); çiftte bir çift fazla gerekir (5, 6, 7…). <b>Yardımlı</b> masada Seri diz / Çift diz düğmeleri vardır, açtıktan sonra işlenebilen taşlar kendiliğinden işlenir, işlenebilen taşların üstünde yeşil + işareti, okeyde yıldız olur; <b>yardımsız</b> masada bunların hiçbiri yoktur ve açtığını ya da birden çok işlediğin taşı <b>Geri topla</b> ile almak 101 cezadır (işlediğin tek taşı cezasız geri alırsın).'],
       ['⚠️', '<b>Cezalar:</b> Yerdeki bir pere işlenebilecek taşı atan ve okeyi atan 101 ceza yazar. Elinde okey kalan 101 ceza daha yazar.'],
@@ -629,7 +629,7 @@ const STR = {
     colors: ['Yellow', 'Blue', 'Red', 'Black'],
     drawMe: 'Draw from the deck or take the tile your left neighbour discarded', playMe: 'Discard a tile', playFirst: 'You start: discard a tile',
     play101: 'Lay melds, lay off tiles or discard', open101: 'Pick melds to open your hand', thinking: (n) => `${n} is playing…`,
-    sortRun: 'Sort runs', sortPair: 'Sort pairs', seriB: 'Lay melds', ciftB: 'Lay pairs', isleB: 'Lay off', undoB: 'Take back', undoPenB: 'Take back (+101)', penUndo: 'You took back your opening or lay-offs: +101 penalty', noRackPer: 'No valid meld arranged on your rack: leave a gap between melds', noRackPair: 'No pairs arranged on your rack: put pairs side by side with a gap between them', perAfterCift: 'A pairs opener cannot lay runs or sets', nothingAdd: 'Nothing to lay off', needL: 'To open', pairsL: (n) => `${n} pairs`, finishB: 'Go out', showB: 'Show indicator', perB: 'Make meld', openB: 'Open', cancelB: 'Cancel', findB: 'Find melds', backB: 'Put back (+101)', penBack: 'You put back the tile you took: +101', addMax: 'A pairs opener may lay off at most 2 tiles a turn', noPairAdd: 'Pairs can only go to a player who opened with pairs', voidHand: 'Everyone opened with pairs: the hand is void and redealt', okeyHand: 'okey',
+    sortRun: 'Sort runs', sortPair: 'Sort pairs', seriB: 'Lay melds', ciftB: 'Lay pairs', isleB: 'Lay off', undoB: 'Take back', undoPenB: 'Take back (+101)', penUndo: 'You took back your opening or lay-offs: +101 penalty', noRackPer: 'No valid meld arranged on your rack: leave a gap between melds', noRackPair: 'No pairs arranged on your rack: put pairs side by side with a gap between them', perAfterCift: 'A pairs opener cannot lay runs or sets', nothingAdd: 'Nothing to lay off', needL: 'To open', pairsL: (n) => `${n} pairs`, finishB: 'Go out', showB: 'Show indicator', perB: 'Make meld', openB: 'Open', cancelB: 'Cancel', findB: 'Find melds', backB: 'Put back', penBack: 'You put back the tile you took: +101', addMax: 'A pairs opener may lay off at most 2 tiles a turn', noPairAdd: 'Pairs can only go to a player who opened with pairs', voidHand: 'Everyone opened with pairs: the hand is void and redealt', okeyHand: 'okey',
     rotHint: 'Turn sideways for bigger tiles', pickOne: 'Select a tile first', notFinish: 'Discarding this tile does not finish your hand', badMeld: 'Those tiles are not a meld', notOpened: 'Open your hand first',
     needUse: 'You must use the tile you took this turn', keepOne: 'Keep one tile to discard', total: (n, k) => `Total ${n} / ${k}`, pairsN: (n, k) => `${n} pairs / ${k}`, lowOpen: (n, k) => `You need ${k} to open, you have ${n}. Laying everything down and going out at once needs no minimum`,
     mixPairs: 'Pairs and melds cannot be opened together', cantAdd: 'That tile does not fit this meld', shown: (n) => `${n} showed the indicator: others lose 1 point`, showedMe: 'You showed the indicator: rivals lose 1 point',
@@ -646,7 +646,7 @@ const STR = {
       ['🔄', 'Play moves to the right. Draw from the deck or take your left neighbour’s discard, then discard to your right.'],
       ['🀄', '<b>Okey:</b> Split 14 tiles into melds or 7 pairs and discard the 15th to win. Everyone starts with 20; the others lose 2, or 4 if you go out with the okey or with pairs. Showing the indicator on your first turn costs the others 1.'],
       ['<i class="t101">101</i>', '<b>101:</b> Open with melds totalling at least 101 or with 5 pairs, never both; 12-13-1 is not a run and the indicator has no role. Then lay new melds and add tiles to melds on the table. A pairs opener cannot lay runs and may add at most 2 tiles a turn to others’ melds; others may lay pairs onto a pairs opener.'],
-      ['🔁', '<b>Discards:</b> If you take your left neighbour’s discard you must open with it that turn (or use it if already open). Taking it and putting it back costs 101. Once open, put the real tile in place of an okey on the table to take the okey.'],
+      ['🔁', '<b>Discards:</b> If you take your left neighbour’s discard you must open with it that turn (or use it if already open). You can put it back if you change your mind, no penalty. Once open, put the real tile in place of an okey on the table to take the okey.'],
       ['🏁', '<b>Going out:</b> Discard your last tile or drop it on the indicator; you need one tile left to go out. Laying everything down and going out before anyone else opens counts as going out in one go and needs no 101.'],
       ['⚙️', '<b>Table options (101):</b> At a <b>raising</b> table each opener must beat the previous opening by at least 1 (after 101 the next needs 102); with pairs one more pair is needed (5, 6, 7…). <b>Help on</b> gives Sort runs / Sort pairs, lays off fitting tiles automatically after you open, puts a green + on tiles that fit a meld and shows the okey with a star; <b>help off</b> gives none of these, and using <b>Take back</b> on an opening or on more than one laid-off tile costs 101 (a single laid-off tile comes back free).'],
       ['⚠️', '<b>Penalties:</b> Discarding a tile that fits a meld on the table, or the okey, costs 101. An okey left in hand costs another 101.'],
@@ -993,7 +993,7 @@ function cpuTurn() {
   if (busy) return; busy = true; render();
   const ep = epoch, p = G.turn, lv = G.level;
   const wait = (ms, fn) => setTimeout(() => { if (ep === epoch && G.turn === p) fn(); else busy = false; }, REDUCED ? 80 : ms);
-  wait(650, () => {
+  wait(900, () => {
     if (canShow(p) && lv !== 'kolay') showInd(p);
     if (G.phase === 'draw') {
       const top = G.piles[leftOf(p)].slice(-1)[0];
@@ -1002,12 +1002,15 @@ function cpuTurn() {
       if (take) takePile(p); else if (!drawDeck(p)) { busy = false; return; }
       save(); render();
     }
-    wait(is101() ? 650 : 550, () => {
+    wait(1100, () => {
       if (!is101()) {
         const h = G.hand[p];
         const fin = h.filter((id) => complete(h.filter((x) => x !== id)));
         if (fin.length) { busy = false; finishOkey(p, fin.find(isJ) !== undefined ? fin.find(isJ) : fin[0]); return; }
-      } else { cpu101Lay(p); if (voidCheck()) { voidHand(); return; } }
+      } else {
+        const n0 = G.hand[p].length; cpu101Lay(p); if (voidCheck()) { voidHand(); return; }
+        if (G.hand[p].length < n0 && G.phase === 'play') { render(); wait(3000, () => { const id = cpuDiscard(p); busy = false; discard(p, id); }); return; }
+      }
       if (G.phase !== 'play') { busy = false; return; }
       const id = cpuDiscard(p); busy = false; discard(p, id);
     });
@@ -1109,7 +1112,7 @@ function humanFinish(id) {
   selSet.clear(); finishOkey(0, id);
 }
 function humanShow() { if (!myTurn() || !canShow(0)) return; showInd(0); save(); render(); }
-function humanPutBack() { if (!myTurn() || G.took < 0 || !G.hand[0].includes(G.took)) return; const id = G.took; G.hand[0].splice(G.hand[0].indexOf(id), 1); G.piles[leftOf(0)].push(id); G.took = -1; G.phase = 'draw'; G.pen[0] = (G.pen[0] || 0) + 101; toast(T().penBack, '#f87171'); Sfx.bad(); selSet.delete(id); syncRack(); save(); render(); }
+function humanPutBack() { if (!myTurn() || G.took < 0 || !G.hand[0].includes(G.took)) return; const id = G.took; G.hand[0].splice(G.hand[0].indexOf(id), 1); G.piles[leftOf(0)].push(id); G.took = -1; G.phase = 'draw'; Sfx.tap(); selSet.delete(id); syncRack(); save(); render(); }
 function humanMeld() {
   if (!myTurn() || G.phase !== 'play' || !is101()) return;
   const ids = [...selSet], cq = cifter(0); const pairMode = G.opened[0] === 'cift' || (ids.length === 2 && ((!G.opened[0] && OPT().cift) || cq != null));
