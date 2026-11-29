@@ -77,7 +77,7 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
 <div id="gol" hidden data-i18n="goal">GOL!</div>
 <div id="menu" class="ov">
   <h1 data-i18n="title">Çivi Futbolu</h1>
-  <p data-i18n="help">Paraya bas, sapan gibi geriye çek ve bırak; ne kadar çekersen o kadar sert gider. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
+  <p data-i18n="help">Sahada istediğin yere bas, sapan gibi geriye çek ve bırak; para çektiğin yönün tersine gider, ne kadar çekersen o kadar sert. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
   <button id="p2" data-i18n="p2">2 Oyuncu</button>
   <p data-i18n="vsCpu">Bilgisayara karşı:</p>
   <button class="lv" data-i18n="easy">Kolay</button>
@@ -166,15 +166,15 @@ function best(p, [ea, es] = [0, 0]) {
 
 const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d'), board = document.createElement('canvas'), pins = document.createElement('canvas');
-let mode, level = 2, score = [0, 0], turn = 0, coin, state = 'menu', hold = null, aiTimer, ac, scale = 1, K = 1, coinImg;
+let mode, level = 2, score = [0, 0], turn = 0, coin, state = 'menu', hold = null, bas = null, aiTimer, ac, scale = 1, K = 1, coinImg;
 // Dil: ?lang=en|tr adresten, yoksa tarayıcı dili (tr dışı her dil İngilizce). Türkçe metinler HTML'de durur.
 const LANG = /^tr/i.test(new URLSearchParams(location.search).get('lang') || navigator.language || 'tr') ? 'tr' : 'en';
 const I18N_EN = {
   title: 'Nail Football', red: 'Red', blue: 'Blue', cpu: 'Computer', goal: 'GOAL!', menu: 'Menu', fs: 'Full screen',
-  help: 'Press the coin, pull it back like a slingshot and let go; the further you pull, the harder it goes. Red shoots at the top goal, Blue at the bottom one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
-  helpSide: 'Press the coin, pull it back like a slingshot and let go; the further you pull, the harder it goes. Red shoots at the right goal, Blue at the left one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
+  help: 'Press anywhere on the field, pull back like a slingshot and let go; the coin flies the opposite way, the further you pull, the harder it goes. Red shoots at the top goal, Blue at the bottom one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
+  helpSide: 'Press anywhere on the field, pull back like a slingshot and let go; the coin flies the opposite way, the further you pull, the harder it goes. Red shoots at the right goal, Blue at the left one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
   p2: '2 Players', vsCpu: 'Against the computer:', easy: 'Easy', medium: 'Medium', hard: 'Hard', again: 'Play Again',
-  think: 'thinking…', turn: 'Turn', aim: 'press the coin, pull back, let go',
+  think: 'thinking…', turn: 'Turn', aim: 'press anywhere, pull back, let go',
   cpuWins: 'Computer wins', youWin: 'You win!', wins: 'wins!'
 };
 function t(key, trText) { return LANG === 'en' ? I18N_EN[key] : trText; }
@@ -211,7 +211,7 @@ let yan = false, TR = [1, 0, 0, 1, 0, 0], sb = 36;                     // sb: ka
 const HELP_TR = $('menu').querySelector('[data-i18n="help"]').textContent;
 function helpText() {
   $('menu').querySelector('[data-i18n="help"]').textContent = yan
-    ? t('helpSide', 'Paraya bas, sapan gibi geriye çek ve bırak; ne kadar çekersen o kadar sert gider. Kırmızı sağdaki, Mavi soldaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.')
+    ? t('helpSide', 'Sahada istediğin yere bas, sapan gibi geriye çek ve bırak; para çektiğin yönün tersine gider, ne kadar çekersen o kadar sert. Kırmızı sağdaki, Mavi soldaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.')
     : t('help', HELP_TR);
 }
 function shoot(vx, vy) { coin.vx = vx; coin.vy = vy; state = 'moving'; }
@@ -240,22 +240,20 @@ function aiShoot() {
   shoot(Math.cos(a) * sp, Math.sin(a) * sp);
 }
 
-// Dokunma / fare: sapan gibi. Paraya bas, geriye çek, bırak: para çektiğin yönün tersine, çekme uzunluğuyla orantılı hızda gider
+// Dokunma / fare: sapan gibi. Sahada herhangi bir yere bas, geriye çek, bırak (köşedeki para için de yer kalsın diye çekiş paraya değil basılan noktaya göre ölçülür): para çektiğin yönün tersine, çekme uzunluğuyla orantılı hızda gider
 function pos(e) {
   const r = cv.getBoundingClientRect(), sx = (e.clientX - r.left) / scale, sy = (e.clientY - r.top) / scale;
   return yan ? { x: sy, y: H + sb - sx } : { x: sx, y: sy - sb };
 }
 // çekiş: atış yönü (birim), güç 0-1 ve parmağın çekme sınırıyla kırpılmış yeri
 function pull(h) {
-  const dx = coin.x - h.x, dy = coin.y - h.y, d = Math.hypot(dx, dy), k = Math.min(d, PULL) / (d || 1);
+  const dx = bas.x - h.x, dy = bas.y - h.y, d = Math.hypot(dx, dy), k = Math.min(d, PULL) / (d || 1);
   return { d, ux: d ? dx / d : 0, uy: d ? dy / d : 0, p: Math.max(0, Math.min(1, (d - DEAD) / (PULL - DEAD))), fx: coin.x - dx * k, fy: coin.y - dy * k };
 }
 cv.onpointerdown = e => {
   if (state !== 'aim' || (mode === 'ai' && turn) || hold) return;
-  const p = pos(e);
-  if (Math.hypot(p.x - coin.x, p.y - coin.y) > CR * 2.2) return;
   cv.setPointerCapture(e.pointerId);
-  hold = p;
+  bas = hold = pos(e);
 };
 cv.onpointermove = e => { if (hold) hold = pos(e); };
 cv.onpointercancel = () => { hold = null; };
@@ -407,7 +405,7 @@ function drawBoards(now) {
   for (const i of [0, 1]) {
     const c = TEAM[i], on = state === 'aim' && turn === i, gol = state === 'goal' && golBy === i, cpu = mode === 'ai' && i === 1;
     const name = up(names()[i]), sc = String(score[i]), arrow = yan ? (i ? '←' : '→') : i ? '↓' : '↑';
-    const label = !on ? '' : cpu ? t('think', 'düşünüyor…') : up(t('turn', 'Sıra')), hint = t('aim', 'paraya bas, geri çek, bırak');
+    const label = !on ? '' : cpu ? t('think', 'düşünüyor…') : up(t('turn', 'Sıra')), hint = t('aim', 'istediğin yere bas, geri çek, bırak');
     let x, y, w, h;                                                      // tabela: şeridin içinde, yatayda köşe düğmelerine yer bırakır
     if (yan) { const m = Math.max(4, d * .08); x = (i ? cw - d : 0) + m; w = d - 2 * m; y = 50; h = ch - 100; }
     else { const m = Math.max(3, d * .1); x = (L + 6) * scale; w = cw - 2 * x; y = (i ? 0 : ch - d) + m; h = d - 2 * m; }
