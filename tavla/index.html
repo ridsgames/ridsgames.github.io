@@ -288,9 +288,8 @@ html.sOpen .fab.home span { max-width: 90px; opacity: 1; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
   html.sOpen .fab.home { gap: 0; padding: 0 10px; } html.sOpen .fab.home span { max-width: 0; opacity: 0; }
-  #setupOv .sheet { display: flex; flex-direction: column; overflow: hidden; }
-  #setupOv .opts { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-  #setupOv .sheet > :not(.opts) { flex: none; }
+  #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+  #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
 #dice { position: absolute; z-index: 2; transform: translate(-50%, -50%); }
 #dice.miss::after { content: '✕'; position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); font: 900 14px/1 Inter, system-ui, sans-serif; color: #b91c1c; }

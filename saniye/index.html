@@ -346,7 +346,7 @@ main > .hud { margin-right: 46px; }
   sh.querySelector('.opts').addEventListener('input', later);
   $('startBtn').closest('.btns').hidden = true;
   $('sPlay').addEventListener('click', () => { if (resumeOn()) res.click(); else st.click(); });
-  $('sNew').addEventListener('click', () => { if (resumeOn()) { fresh = true; sum(); } else if (back) back.click(); });
+  $('sNew').addEventListener('click', () => { if (resumeOn()) { fresh = true; sum(); open(true); } else if (back) back.click(); });
   $('sRules').addEventListener('click', () => { $('rulesOv').hidden = false; });
   $('sChg').addEventListener('click', () => open(!sh.classList.contains('open')));
   addEventListener('DOMContentLoaded', shown);
@@ -1262,9 +1262,9 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  #setupOv .sheet { display: flex; flex-direction: column; overflow: hidden; }
-  #setupOv .opts { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-  #setupOv .sheet > :not(.opts) { flex: none; }
+  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
+  #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+  #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
 /* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
