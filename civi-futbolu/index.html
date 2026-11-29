@@ -109,10 +109,10 @@ const AI_ERR = [[.7, .2], [.1, .04], [.01, .005]];
 const DT = 1 / 240, WIN = 5;
 
 // Çiviler: iki yarı aynı. Kaleden ortaya: kaleci (küçük ceza sahasında), sonra 5, 4, 5, 3 çivilik sıralar. 5'li sıra ceza
-// sahasının ortasında (kale çizgisinden 55 birim), 3'lü sıra orta noktanın hemen önünde (30 birim); aradakiler eşit aralıklı,
+// sahasının ortasında (kale çizgisinden 55 birim), 3'lü sıra orta yuvarlağın çizgisinde (50 birim); aradakiler eşit aralıklı,
 // uzun sahada aralık açılır. Orta nokta boş, para iki 3'lü sıranın arasından başlar.
 // Her kalede iki kalın direk ve filenin arka köşelerinde iki çivi
-const SIRA = [[52, 126, 200, 274, 348], [89, 163, 237, 311], [52, 126, 200, 274, 348], [90, 200, 310]], KALECI = 22, ILK = 55, SON = 30;
+const SIRA = [[52, 126, 200, 274, 348], [89, 163, 237, 311], [52, 126, 200, 274, 348], [90, 200, 310]], KALECI = 22, ILK = 55, SON = 50;
 const nails = [];
 function setNails() {
   nails.length = 0;
