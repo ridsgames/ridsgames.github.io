@@ -324,14 +324,22 @@ footer { display: none; }
 <canvas id="confetti" hidden></canvas>
 
 <!-- Kurulum -->
-<div class="ov" id="setupOv">
-  <div class="card2" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Pis Yedili</h2>
-    <p class="sub" id="setupSub"></p>
+<div class="ov sOv" id="setupOv">
+  <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="grab"></div>
+    <div class="shead">
+      <div><h2 id="setupTitle">Pis Yedili</h2><p class="sub" id="setupSub"></p><p class="resSub" id="sResSub" hidden></p></div>
+      <button class="qbtn" type="button" id="sRules" aria-label="Nasıl oynanır?">?</button>
+    </div>
+    <div class="opts"><div>
     <div class="field"><span id="oppLbl"></span><div class="seg" id="oppSeg"><button type="button" data-v="1"></button><button type="button" data-v="2"></button><button type="button" data-v="3"></button></div></div>
     <div class="field"><span id="lvlLbl"></span><div class="seg" id="lvlSeg"><button type="button" data-v="easy"></button><button type="button" data-v="mid"></button><button type="button" data-v="hard"></button></div></div>
     <div class="field"><span id="tgtLbl"></span><div class="seg" id="tgtSeg"><button type="button" data-v="0"></button><button type="button" data-v="101"></button><button type="button" data-v="201"></button></div></div>
     <div class="field"><span id="deckLbl"></span><div class="seg" id="deckSeg"><button type="button" data-v="red"></button><button type="button" data-v="black"></button></div></div>
+    </div></div>
+    <button class="play pulse" id="sPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="startLbl">Oyna</span></button>
+    <button class="newg" id="sNew" type="button" hidden></button>
+    <div class="sum"><span id="sSum"></span><button class="chg" type="button" id="sChg" aria-expanded="false"><span id="sChgL">Değiştir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
     <div class="btns">
       <button class="big" id="startBtn" type="button"></button>
       <button class="big alt" id="resumeBtn" type="button" hidden></button>
@@ -339,6 +347,58 @@ footer { display: none; }
   </div>
 </div>
 
+<script id="sheetJs">
+(() => {
+  const $ = (id) => document.getElementById(id), H = document.documentElement, tr = () => !(H.lang || 'tr').startsWith('en');
+  const ov = $('setupOv'), sh = $('sSheet'), st = $('startBtn'), res = $('resumeBtn'), back = $('backBtn'), sec = res || back;
+  let fresh = false;
+  const kick = () => requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+  const resumeOn = () => !!(res && !res.hidden && !fresh);
+  const txt = (b) => { let s = ''; const w = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) s += c.textContent + ' '; else if (c.nodeType === 1 && !c.classList.contains('em') && !c.hidden) w(c); } }; w(b); return s.replace(/\s+/g, ' ').trim(); };
+  const hid = (e) => { for (; e && e !== sh; e = e.parentElement) if (e.hidden) return true; return false; };
+  const open = (v) => { sh.classList.toggle('open', v); $('sChg').setAttribute('aria-expanded', v); $('sChgL').textContent = v ? (tr() ? 'Kapat' : 'Close') : (tr() ? 'Değiştir' : 'Change'); };
+  function sum() {
+    const out = [];
+    for (const g of sh.querySelectorAll('.opts .seg, .opts .catSeg, .opts .stepper')) {
+      if (hid(g) || g.closest('#seats') || g.id === 'firstSeg' || (g.classList.contains('seg') && g.parentElement.querySelector(':scope > .stepper'))) continue;
+      let t;
+      if (g.classList.contains('stepper')) { const o = g.querySelector('output'); t = o && o.textContent.trim(); }
+      else { const b = g.querySelector('button[aria-pressed="true"]'); t = b && txt(b); }
+      const box = g.closest('.sec, .field, .row'), l = box && box.querySelector('.lbl, :scope > span');
+      if (t && /^\d+$/.test(t) && l && l.textContent.trim()) t = l.textContent.trim().replace(/[?:]$/, '') + ' ' + t;
+      if (t && !out.includes(t)) out.push(t);
+    }
+    const r = resumeOn();
+    $('sSum').textContent = out.join(' · ');
+    $('startLbl').textContent = r ? (tr() ? 'Devam et' : 'Continue') : (tr() ? 'Oyna' : 'Play');
+    const nb = $('sNew'); nb.hidden = !(r || (back && !back.hidden));
+    nb.textContent = r ? (tr() ? 'Yeni oyun' : 'New game') : back ? back.textContent : '';
+    $('setupSub').hidden = r; $('sResSub').hidden = !r; $('sResSub').textContent = tr() ? 'Yarım kalan oyunun var' : 'You have an unfinished game';
+    $('sChg').hidden = r;
+    $('sRules').setAttribute('aria-label', tr() ? 'Nasıl oynanır?' : 'How to play?');
+    open(!r && sh.classList.contains('open'));
+  }
+  let q = 0; const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(sum); };
+  const shown = () => {
+    if (ov.hidden) { if (H.classList.contains('sOpen')) { H.classList.remove('sOpen'); kick(); } return; }
+    fresh = false; open(window.sheetWant === true); window.sheetWant = false; sum();
+    if (!H.classList.contains('sOpen')) { H.classList.add('sOpen'); kick(); }
+  };
+  new MutationObserver(shown).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(later).observe(sh.querySelector('.opts'), { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'hidden'] });
+  new MutationObserver(later).observe(sh.querySelector('.btns'), { attributes: true, subtree: true, childList: true, characterData: true });
+  new MutationObserver(later).observe(H, { attributes: true, attributeFilter: ['lang'] });
+  sh.querySelector('.opts').addEventListener('click', later);
+  sh.querySelector('.opts').addEventListener('input', later);
+  $('startBtn').closest('.btns').hidden = true;
+  $('sPlay').addEventListener('click', () => { if (resumeOn()) res.click(); else st.click(); });
+  $('sNew').addEventListener('click', () => { if (resumeOn()) { fresh = true; sum(); } else if (back) back.click(); });
+  $('sRules').addEventListener('click', () => { $('rulesOv').hidden = false; });
+  $('sChg').addEventListener('click', () => open(!sh.classList.contains('open')));
+  addEventListener('DOMContentLoaded', shown);
+  shown();
+})();
+</script>
 <!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card2" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
@@ -1072,7 +1132,7 @@ $('rulesOk').addEventListener('click', () => { $('rulesOv').hidden = true; rende
 $('rulesOv').addEventListener('click', (e) => { if (e.target.id === 'rulesOv') { $('rulesOv').hidden = true; render(); } });
 $('nextBtn').addEventListener('click', afterHand);
 $('againBtn').addEventListener('click', () => newGame(G.level, G.n, G.target));
-$('toMenuBtn').addEventListener('click', openSetup);
+$('toMenuBtn').addEventListener('click', () => { window.sheetWant = true; openSetup(); });
 $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; applySound(); try { localStorage.setItem('rids_pis7_sound', soundOn ? '1' : '0'); } catch (e) {} if (soundOn) Sfx.unlock(); });
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fsBtn').hidden = true;
 const LAND = true;
@@ -1277,5 +1337,120 @@ applySound(); applyDeck(); layout(); applyLang(); openSetup();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 </script>
+<style id="sheetCss">
+/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
+#setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
+@keyframes sUp { from { transform: translateY(100%); } }
+#setupOv .grab { width: 40px; height: 5px; border-radius: 3px; background: #e3d3b0; margin: 0 auto 12px; }
+#setupOv .shead { display: flex; align-items: flex-start; gap: 12px; }
+#setupOv .shead h2 { margin: 0; font-size: 28px; font-weight: 900; color: #3a210c; text-align: left; letter-spacing: -.01em; }
+#setupOv .shead .sub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
+#setupOv .qbtn { margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e3d3b0; background: #f3e8d2; font-size: 19px; font-weight: 800; color: #7a5a3a; }
+#setupOv .play { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 16px; border: 0; border-radius: 18px; background: #e8b04a; color: #2a1606; box-shadow: 0 5px 0 #a8741f; font-size: 25px; font-weight: 900; transition: translate .12s, box-shadow .12s; }
+#setupOv .play:active { translate: 0 3px; box-shadow: 0 2px 0 #a8741f; }
+#setupOv .play svg { width: 22px; height: 22px; fill: currentColor; }
+#setupOv .play.pulse { animation: sPulse 2.6s ease-in-out 1s infinite; }
+@keyframes sPulse { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035; } 90% { scale: .99; } }
+#setupOv .newg { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2px solid #e3d3b0; border-radius: 14px; background: none; font-size: 16.5px; font-weight: 800; color: #3a210c; }
+#setupOv .sum { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14.5px; font-weight: 700; color: #7a5a3a; }
+#setupOv .sum span { flex: 1; min-width: 0; }
+#setupOv .chg { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 2px; font-size: 14.5px; font-weight: 900; color: #a15c0b; }
+#setupOv .chg svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: rotate .3s; }
+#setupOv .open .chg svg { rotate: 180deg; }
+#setupOv .opts { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.3, 1, .4, 1); }
+#setupOv .open .opts { grid-template-rows: 1fr; }
+#setupOv .opts > div { overflow: hidden; }
+#setupOv .sec { margin: 0; padding: 14px 0 0; border: 0; }
+#setupOv .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a5a3a; margin-bottom: 7px; }
+#setupOv .seg { background: #f1e5cc; border: 0; border-radius: 14px; padding: 4px; gap: 5px; }
+#setupOv .seg button { height: 40px; border-radius: 10px; color: #7a5a3a; font-size: 14.5px; font-weight: 800; }
+#setupOv .seg button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+#setupOv .seg.tall button { height: 54px; }
+#setupOv .note { margin-top: 6px; font-size: 12.5px; color: #7a5a3a; min-height: 0; }
+@media (orientation: landscape) {
+  #setupOv.sOv { justify-content: flex-end; align-items: stretch; }
+  #setupOv .sheet { width: min(400px, 50vw); max-width: none; max-height: none; height: 100%; border-radius: 24px 0 0 24px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); padding-right: max(18px, env(safe-area-inset-right)); animation-name: sLeft; box-shadow: -10px 0 30px rgba(0, 0, 0, .35); }
+  #setupOv .grab { display: none; }
+  @keyframes sLeft { from { transform: translateX(100%); } }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #setupOv .shead h2 { font-size: 23px; } #setupOv .shead .sub { font-size: 12.5px; }
+  #setupOv .play { min-height: 52px; margin-top: 12px; font-size: 22px; }
+  #setupOv .sum { margin-top: 10px; } #setupOv .sec { padding-top: 10px; } #setupOv .seg button { height: 36px; } #setupOv .seg.tall button { height: 46px; }
+}
+#setupOv [hidden] { display: none !important; }
+#setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
+@media (orientation: landscape) {
+  html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
+  #setupOv .sheet { display: flex; flex-direction: column; overflow: hidden; }
+  #setupOv .opts { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  #setupOv .sheet > :not(.opts) { flex: none; }
+}
+/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
+#setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
+#setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
+#setOv { align-items: flex-end; padding: 0; }
+#setOv .sheet { max-width: 560px; max-height: 92dvh; border-radius: 26px 26px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
+@keyframes cUp { from { transform: translateY(100%); } }
+@keyframes cLeft { from { transform: translateX(100%); } }
+#setOv .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }
+#setOv .homeIco { background: #f1e5cc !important; border-color: #e3d3b0 !important; color: #a15c0b !important; box-shadow: none !important; }
+#setOv .mi { background: #fff; border: 1px solid #ecdfc2; color: #3a210c; box-shadow: 0 1px 0 #ecdfc2; }
+#setOv .mi:hover { border-color: #d9b878; color: #3a210c; }
+#setOv .mi.lang { color: #c4ab84; } #setOv .mi.lang span { color: #a15c0b !important; }
+#setOv .big, #scoreOv .big, #rulesOv .big, #winOv .big { background: #e8b04a; border: 0; color: #2a1606; box-shadow: 0 4px 0 #a8741f; }
+#setOv .big:active, #scoreOv .big:active, #rulesOv .big:active, #winOv .big:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8741f; }
+#setOv .big.alt, #scoreOv .big.alt, #rulesOv .big.alt, #winOv .big.alt { background: transparent; border: 2px solid #e3d3b0; color: #3a210c; box-shadow: none; }
+#scoreOv .sub, #rulesOv .sub, #winOv .sub, #scoreOv .scoreBody th, #scoreOv .scoreBody .sn { color: #7a5a3a; }
+#rulesOv .rules { color: #4a2e14; } #rulesOv .rules b { color: #2a1606; }
+#winOv .score { color: #a15c0b; } #winOv .score.lost { color: #b91c1c; }
+#winOv .rank li { background: #f1e5cc; color: #3a210c; }
+#scoreOv .scoreBody td { background: #f1e5cc; color: #3a210c; } #scoreOv .scoreBody td:first-child { color: #2a1606; } #scoreOv .scoreBody td:last-child { color: #a15c0b; }
+#scoreOv .scoreBody tr.me td { background: #fde7b0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #setOv { align-items: stretch; justify-content: flex-end; }
+  #setOv .sheet { width: min(440px, 60vw); max-width: none; max-height: none; height: 100%; border-radius: 26px 0 0 26px; justify-content: center; padding: max(12px, env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 16px; animation-name: cLeft; }
+  #setOv .mi.lang { grid-column: 1 / -1; }
+}
+
+#setupOv input, #setupOv select, #setupOv textarea { background: #fff; border: 1.5px solid #e3d3b0; color: #3a210c; }
+#setupOv input::placeholder { color: #b39a78; }
+#setupOv .seg small { opacity: .8; }
+@media (orientation: landscape) { html.sOpen #rgHome { top: max(6px, env(safe-area-inset-top)) !important; left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; } }
+#setupOv .catSeg button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
+#setupOv .catSeg button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+
+#setupOv .chips button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
+#setupOv .chips button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }#setupOv .field, #setupOv .row { padding: 14px 0 0; border: 0; color: #7a5a3a; }
+#setupOv .field > span, #setupOv .row > span { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a5a3a; }
+#setupOv .field { gap: 7px; }
+#setupOv .seat { border-top: 1px solid #ecdfc2; color: #3a210c; }
+#setupOv .prow input { background: #fff; border: 1.5px solid #e3d3b0; color: #3a210c; }
+#setupOv .prow button, #setupOv .stepper button, #setupOv .mrow button { background: #f1e5cc; border: 0; color: #7a5a3a; }
+#setupOv .prow .no { color: #7a5a3a; }
+#setupOv .add { border-color: #d9b878; color: #a15c0b; }
+#setupOv .tval output, #setupOv .mrow output { color: #3a210c; } #setupOv .tval small, #setupOv .mrow { color: #7a5a3a; }
+#setupOv .resSub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
+/* ayarlar penceresi (üst çubuk): krem, altta (yatayda sağda) */
+html.rgSet .top { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+html .top .in { max-width: 560px; margin: auto auto 0; border-radius: 26px 26px 0 0; border: 0; background: #fbf5e8; color: #3a210c; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
+html .top .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }
+html .top .homeIco { background: #f1e5cc !important; border-color: #e3d3b0 !important; color: #a15c0b !important; box-shadow: none !important; }
+html .top .pill { background: #fff; border: 1px solid #ecdfc2; color: #3a210c; box-shadow: 0 1px 0 #ecdfc2; }
+html .top .pill:hover { border-color: #d9b878; color: #3a210c; background: #fff; }
+html .top .pill:disabled { opacity: .45; }
+html .top .pill.lang { color: #c4ab84; } html .top .pill.lang span { color: #a15c0b !important; }
+html .top .rgClose { background: transparent; border: 2px solid #e3d3b0; color: #3a210c; }
+@media (orientation: landscape) and (max-height: 520px) {
+  html.rgSet .top { align-items: stretch; justify-content: flex-end; }
+  html .top .in { width: min(440px, 60vw); max-width: none; margin: 0; height: 100%; border-radius: 26px 0 0 26px; justify-content: center; padding: max(12px, env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 16px; animation-name: cLeft; overflow-y: auto; }
+}
+#winOv .final span { background: #f1e5cc; color: #3a210c; } #winOv .final span.win { background: #fde7b0; border-color: #e8b04a; }
+:root .top .in .logo { display: flex; } :root .top .in .tools { margin: 0; }
+html.sOpen .rgFab.fs { display: none; }
+@media (orientation: landscape) { html.sOpen .rgFab.set, html.sOpen .rgFab.sk { right: calc(min(400px, 50vw) + 8px) !important; } }
+
+</style>
 </body>
 </html>

@@ -76,19 +76,34 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
 </header>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="gol" hidden data-i18n="goal">GOL!</div>
-<div id="menu" class="ov">
-  <h1 data-i18n="title">Çivi Futbolu</h1>
-  <p data-i18n="help">Sahada istediğin yere bas, sapan gibi geriye çek ve bırak; para çektiğin yönün tersine gider, ne kadar çekersen o kadar sert. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
-  <button id="p2" data-i18n="p2">2 Oyuncu</button>
-  <p data-i18n="vsCpu">Bilgisayara karşı:</p>
-  <button class="lv" data-i18n="easy">Kolay</button>
-  <button class="lv" data-i18n="medium">Orta</button>
-  <button class="lv" data-i18n="hard">Zor</button>
+<div id="menu" class="ov sOv">
+  <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="grab"></div>
+    <div class="shead">
+      <div><h2 id="setupTitle" data-i18n="title">Çivi Futbolu</h2><p class="sub" data-i18n="tag">Parayı sapan gibi çek, bırak, rakip kaleye sok.</p></div>
+      <button class="qbtn" type="button" id="sRules" aria-label="Nasıl oynanır?" aria-expanded="false">?</button>
+    </div>
+    <p class="help" data-i18n="help" hidden>Sahada istediğin yere bas, sapan gibi geriye çek ve bırak; para çektiğin yönün tersine gider, ne kadar çekersen o kadar sert. Kırmızı yukarıdaki, Mavi aşağıdaki kaleye atar. Sıra her itişte değişir, para durduğu yerden oynanır. 5 gol atan kazanır.</p>
+    <div class="opts"><div>
+    <div class="sec">
+      <div class="lbl" data-i18n="rival">Rakip</div>
+      <div class="seg two" id="modeSeg"><button type="button" data-m="ai" data-i18n="cpu">Bilgisayar</button><button type="button" data-m="2p" data-i18n="p2">2 Oyuncu</button></div>
+    </div>
+    <div class="sec" id="lvSec">
+      <div class="lbl" data-i18n="level">Zorluk</div>
+      <div class="seg" id="lvSeg"><button type="button" class="lv" data-i18n="easy">Kolay</button><button type="button" class="lv" data-i18n="medium">Orta</button><button type="button" class="lv" data-i18n="hard">Zor</button></div>
+    </div>
+    </div></div>
+    <button class="play pulse" id="startBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="startLbl" data-i18n="play">Oyna</span></button>
+    <div class="sum"><span id="sSum"></span><button class="chg" type="button" id="sChg" aria-expanded="false"><span id="sChgL">Değiştir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  </div>
 </div>
 <div id="end" class="ov" hidden>
-  <h1 id="endText"></h1>
-  <button id="again" data-i18n="again">Tekrar Oyna</button>
-  <button id="toMenu" data-i18n="menu">Menü</button>
+  <div class="card">
+    <h1 id="endText"></h1>
+    <button id="again" data-i18n="again">Tekrar Oyna</button>
+    <button id="toMenu" class="alt" data-i18n="menu">Menü</button>
+  </div>
 </div>
 <script>
 // Gerçek ölçüler: 20×32 cm'lik tahta (sokakta yaygın 20×30 sunta), 1 mm = 2 birim. Para kırmızı çerçeveden seker
@@ -176,16 +191,16 @@ function best(p, [ea, es] = [0, 0]) {
 
 const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d'), board = document.createElement('canvas'), pins = document.createElement('canvas');
-let mode, level = 2, score = [0, 0], turn = 0, coin, state = 'menu', hold = null, bas = null, aiTimer, ac, scale = 1, K = 1, coinImg;
+let mode, level = 1, score = [0, 0], turn = 0, coin, state = 'menu', hold = null, bas = null, aiTimer, ac, scale = 1, K = 1, coinImg;
 // Dil: ?lang=en|tr adresten, yoksa tarayıcı dili (tr dışı her dil İngilizce). Türkçe metinler HTML'de durur.
 const LANG = /^tr/i.test(new URLSearchParams(location.search).get('lang') || navigator.language || 'tr') ? 'tr' : 'en';
 const I18N_EN = {
   title: 'Nail Football', red: 'Red', blue: 'Blue', cpu: 'Computer', goal: 'GOAL!', menu: 'Menu', fs: 'Full screen',
   help: 'Press anywhere on the field, pull back like a slingshot and let go; the coin flies the opposite way, the further you pull, the harder it goes. Red shoots at the top goal, Blue at the bottom one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
   helpSide: 'Press anywhere on the field, pull back like a slingshot and let go; the coin flies the opposite way, the further you pull, the harder it goes. Red shoots at the right goal, Blue at the left one. Turns switch after every push, played from where the coin stops. First to 5 goals wins.',
-  p2: '2 Players', vsCpu: 'Against the computer:', easy: 'Easy', medium: 'Medium', hard: 'Hard', again: 'Play Again',
+  cpu: 'Computer', p2: '2 Players', vsCpu: 'Against the computer:', tag: 'Pull the coin back like a slingshot, let go and score.', rival: 'Opponent', level: 'Difficulty', play: 'Play', easy: 'Easy', medium: 'Medium', hard: 'Hard', again: 'Play Again',
   think: 'thinking…', turn: 'Turn', aim: 'press anywhere, pull back, let go',
-  cpuWins: 'Computer wins', youWin: 'You win!', wins: 'wins!'
+  cpuWins: 'Computer wins', change: 'Change', close: 'Close', howto: 'How to play?', youWin: 'You win!', wins: 'wins!'
 };
 function t(key, trText) { return LANG === 'en' ? I18N_EN[key] : trText; }
 if (LANG === 'en') {
@@ -529,8 +544,26 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 
-$('p2').onclick = () => newGame('2p');
-document.querySelectorAll('.lv').forEach((b, i) => b.onclick = () => { level = i; newGame('ai'); });
+// Açılış paneli: rakip ve zorluk seçilir (son seçim hatırlanır), "Oyna" başlatır
+let selMode = 'ai';
+try { const sv = JSON.parse(localStorage.getItem('rids_civi_setup') || 'null'); if (sv) { if (sv.m === 'ai' || sv.m === '2p') selMode = sv.m; if ([0, 1, 2].includes(sv.l)) level = sv.l; } } catch {}
+const LVB = [...document.querySelectorAll('.lv')];
+function sheetOpen(v) { $('sSheet').classList.toggle('open', v); $('sChg').setAttribute('aria-expanded', v); $('sChgL').textContent = v ? t('close', 'Kapat') : t('change', 'Değiştir'); }
+function renderMenu() {
+  document.querySelectorAll('#modeSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === selMode));
+  LVB.forEach((b, i) => b.setAttribute('aria-pressed', i === level));
+  $('lvSec').hidden = selMode !== 'ai';
+  $('sSum').textContent = selMode === 'ai' ? t('cpu', 'Bilgisayar') + ' · ' + LVB[level].textContent : $('modeSeg').children[1].textContent;
+  try { localStorage.setItem('rids_civi_setup', JSON.stringify({ m: selMode, l: level })); } catch {}
+}
+function showMenu(expand) { sheetOpen(expand === true); renderMenu(); $('menu').hidden = false; }
+$('modeSeg').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) { selMode = b.dataset.m; renderMenu(); } };
+LVB.forEach((b, i) => b.onclick = () => { level = i; renderMenu(); });
+$('startBtn').onclick = () => newGame(selMode);
+$('sChg').onclick = () => sheetOpen(!$('sSheet').classList.contains('open'));
+$('sRules').onclick = () => { const h = $('menu').querySelector('.help'); h.hidden = !h.hidden; $('sRules').setAttribute('aria-expanded', !h.hidden); };
+$('sRules').setAttribute('aria-label', t('howto', 'Nasıl oynanır?'));
+showMenu(false);
 $('again').onclick = () => newGame(mode);
 // Tam ekran: desteklemeyen tarayıcıda (iPhone Safari) düğme gizlenir
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fsBtn').hidden = true;
@@ -539,9 +572,9 @@ $('fsBtn').onclick = () => {
   const r = d.fullscreenElement || d.webkitFullscreenElement ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
   if (r && r.catch) r.catch(() => {});
 };
-$('toMenu').onclick = $('menuBtn').onclick = () => {
+$('toMenu').onclick = $('menuBtn').onclick = (e) => {
   clearTimeout(aiTimer); hold = null; state = 'menu';
-  $('end').hidden = true; $('menu').hidden = false;
+  $('end').hidden = true; showMenu(e && e.currentTarget && e.currentTarget.id === 'toMenu');
 };
 </script>
 <!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
@@ -615,7 +648,7 @@ $('toMenu').onclick = $('menuBtn').onclick = () => {
       if (sp[1]) { const b = document.createElement('span'); b.className = (sp[1].className + ' rgRepL').trim(); btn.appendChild(b); }
       lang.parentNode.insertBefore(btn, lang);
     } else {
-      const host = document.getElementById('btn-reset-from-settings'), menu = document.getElementById('menu');
+      const host = document.getElementById('btn-reset-from-settings'), menu = document.getElementById('sSheet') || document.getElementById('menu');
       const s = document.createElement('span'); s.className = 'rgRepL'; btn.append(ICO + ' ', s);
       if (host) { btn.className = host.className; host.parentNode.insertBefore(btn, host); }
       else if (menu) { btn.style.cssText = 'background:none;border:0;box-shadow:none;color:inherit;opacity:.75;font-size:13px;text-decoration:underline;margin-top:10px;min-height:0;padding:4px'; menu.appendChild(btn); }
@@ -628,5 +661,81 @@ $('toMenu').onclick = $('menuBtn').onclick = () => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 </script>
+<style id="sheetCss">
+/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
+#menu.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#menu .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
+@keyframes sUp { from { transform: translateY(100%); } }
+#menu .grab { width: 40px; height: 5px; border-radius: 3px; background: #e3d3b0; margin: 0 auto 12px; }
+#menu .shead { display: flex; align-items: flex-start; gap: 12px; }
+#menu .shead h2 { margin: 0; font-size: 28px; font-weight: 900; color: #3a210c; text-align: left; letter-spacing: -.01em; }
+#menu .shead .sub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
+#menu .qbtn { margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e3d3b0; background: #f3e8d2; font-size: 19px; font-weight: 800; color: #7a5a3a; }
+#menu .play { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 16px; border: 0; border-radius: 18px; background: #e8b04a; color: #2a1606; box-shadow: 0 5px 0 #a8741f; font-size: 25px; font-weight: 900; transition: translate .12s, box-shadow .12s; }
+#menu .play:active { translate: 0 3px; box-shadow: 0 2px 0 #a8741f; }
+#menu .play svg { width: 22px; height: 22px; fill: currentColor; }
+#menu .play.pulse { animation: sPulse 2.6s ease-in-out 1s infinite; }
+@keyframes sPulse { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035; } 90% { scale: .99; } }
+#menu .newg { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2px solid #e3d3b0; border-radius: 14px; background: none; font-size: 16.5px; font-weight: 800; color: #3a210c; }
+#menu .sum { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14.5px; font-weight: 700; color: #7a5a3a; }
+#menu .sum span { flex: 1; min-width: 0; }
+#menu .chg { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 2px; font-size: 14.5px; font-weight: 900; color: #a15c0b; }
+#menu .chg svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: rotate .3s; }
+#menu .open .chg svg { rotate: 180deg; }
+#menu .opts { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.3, 1, .4, 1); }
+#menu .open .opts { grid-template-rows: 1fr; }
+#menu .opts > div { overflow: hidden; }
+#menu .sec { margin: 0; padding: 14px 0 0; border: 0; }
+#menu .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a5a3a; margin-bottom: 7px; }
+#menu .seg { background: #f1e5cc; border: 0; border-radius: 14px; padding: 4px; gap: 5px; }
+#menu .seg button { height: 40px; border-radius: 10px; color: #7a5a3a; font-size: 14.5px; font-weight: 800; }
+#menu .seg button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
+#menu .seg.tall button { height: 54px; }
+#menu .note { margin-top: 6px; font-size: 12.5px; color: #7a5a3a; min-height: 0; }
+@media (orientation: landscape) {
+  #menu.sOv { justify-content: flex-end; align-items: stretch; }
+  #menu .sheet { width: min(400px, 50vw); max-width: none; max-height: none; height: 100%; border-radius: 24px 0 0 24px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); padding-right: max(18px, env(safe-area-inset-right)); animation-name: sLeft; box-shadow: -10px 0 30px rgba(0, 0, 0, .35); }
+  #menu .grab { display: none; }
+  @keyframes sLeft { from { transform: translateX(100%); } }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu .shead h2 { font-size: 23px; } #menu .shead .sub { font-size: 12.5px; }
+  #menu .play { min-height: 52px; margin-top: 12px; font-size: 22px; }
+  #menu .sum { margin-top: 10px; } #menu .sec { padding-top: 10px; } #menu .seg button { height: 36px; } #menu .seg.tall button { height: 46px; }
+}
+#menu [hidden] { display: none !important; }
+#menu .play:focus-visible, #menu .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
+@media (orientation: landscape) {
+  #menu .sheet { display: flex; flex-direction: column; overflow: hidden; }
+  #menu .opts { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  #menu .sheet > :not(.opts) { flex: none; }
+}
+/* Çivi Futbolu'nun genel düğme ve .ov kurallarını panel içinde geri al */
+#menu.sOv { flex-direction: column; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 0; overflow: hidden; text-align: left; }
+#menu .sheet { margin: 0 !important; }
+#menu .sheet button { min-width: 0; width: auto; padding: 0; font-family: inherit; cursor: pointer; }
+#menu .sheet .play { width: 100%; padding: 0 16px; }
+#menu .sheet .qbtn { width: 38px; }
+#menu .sheet .chg { background: none; padding: 6px 2px; }
+#menu .sheet p { max-width: none; opacity: 1; flex-basis: auto; }
+#menu .shead h2 { line-height: 1.15; }
+#menu .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+#menu .seg button { width: 100%; background: none; font-size: 14.5px; }
+#menu .help { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: #4a2e14; }
+@media (orientation: landscape) {
+  #menu.sOv { flex-direction: row; justify-content: flex-end; align-items: stretch; }
+  body:has(#menu:not([hidden])) #fsBtn { display: none; }
+  #menu .sheet { display: block; overflow-y: auto; }
+  #menu .opts { overflow: visible; }
+}
+/* oyun sonu: krem kart */
+#end { background: rgba(0, 0, 0, .32); }
+#end .card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(340px, 100%); margin: auto; padding: 24px 20px 20px; border-radius: 24px; background: #fbf5e8; color: #3a210c; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
+#end h1 { flex-basis: auto; margin-bottom: 4px; font-size: 30px; font-weight: 900; color: #3a210c; }
+#end .card button { width: 100%; min-width: 0; min-height: 52px; padding: 0 16px; border-radius: 16px; background: #e8b04a; color: #2a1606; font-size: 19px; font-weight: 900; box-shadow: 0 4px 0 #a8741f; }
+#end .card button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8741f; }
+#end .card button.alt { background: transparent; border: 2px solid #e3d3b0; color: #3a210c; box-shadow: none; min-height: 46px; font-size: 16.5px; }
+@media (orientation: landscape) and (max-height: 500px) { #end .card { padding: 16px 18px; gap: 8px; } #end h1 { font-size: 24px; } #end .card button { min-height: 44px; font-size: 17px; } #end .card button.alt { min-height: 40px; } }
+</style>
 </body>
 </html>
