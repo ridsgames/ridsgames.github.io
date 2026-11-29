@@ -462,6 +462,12 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: 
 }
 .banner.on { opacity: 1; transform: none; }
 .banner small { display: block; margin-bottom: 6px; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; text-shadow: var(--o-sm); }
+/* ana ekranın üst sırası: sıralama düğmesi de görününce dar telefonda (360 px) dişli sağdan taşıyordu; düğmeler sığacak kadar küçülür */
+#home .topbar { gap: clamp(4px, 1.8vw, 10px); }
+#home .topbar .ib { flex: 0 1 50px; width: auto; height: auto; min-width: 40px; aspect-ratio: 1; }
+#home .topbar .ib.art { flex-basis: 56px; }
+#home .topbar .ib.art img.badge { width: 100%; height: 100%; }
+#home .topbar .coins { flex: none; }
 @media (min-height: 760px) { .tile { min-height: 96px; } }
 @media (max-height: 640px) { .btn.big { min-height: 66px; } .btn.big b { font-size: 28px; } .tile { min-height: 76px; grid-template-rows: 40px auto; } .tile .ic, .tile img.badge { width: 40px; height: 40px; } .logo .l2 { font-size: 58px; } }
 @media (max-height: 700px) {
