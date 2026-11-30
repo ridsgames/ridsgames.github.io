@@ -4,7 +4,8 @@
 // Kayıt: lb/<pano>/all/<uid> ve lb/<pano>/w/<hafta>/<uid> = { n: ad, s: sıra puanı (düşük iyi), d: süre (sn/10), p?: piyon, taş ya da zar atışı, t: sunucu zamanı }
 // Kullanım:
 //   const lb = RidsSiralama({ panolar: [{ id, tr, en }], dil: () => 'tr', bicim: (kayit, dil) => '01:02.3', olay: (ad) => {} });
-//   lb.ac(panoId)                      sıralama penceresini açar
+//   lb.ac(panoId, sekme?)              sıralama penceresini açar (sekme: 'hafta' ya da 'tum')
+//   lb.tumListe(panoId)                tüm zamanlar listesi (ilk 100, sıralı); lb.benimUid() bu tarayıcının kimliği
 //   lb.bitti(yuvaEl, panoId, skor)     oyun sonunda skoru ({ s, d, p? }) gönderir, sonucu yuvaEl içine yazar
 //   lb.bosalt(yuvaEl)                  yuvayı temizler, süren gönderimin sonucu artık yazılmaz
 (function () {
@@ -342,8 +343,9 @@
       alt.appendChild(a);
     }
 
-    function ac(panoId) {
+    function ac(panoId, ilkSekme) {
       stilEkle();
+      if (ilkSekme === 'hafta' || ilkSekme === 'tum') sekme = ilkSekme;
       if (panoId && ayar.panolar.some((p) => p.id === panoId)) secili = panoId;
       kapat();
       olay('acildi');
@@ -488,7 +490,7 @@
       yuva.replaceChildren(ust, govde, not);
     }
 
-    return { ac, bitti, bosalt, kapat };
+    return { ac, bitti, bosalt, kapat, tumListe: (p) => liste(p, null), benimUid: () => oku().uid };
   };
   // Süre biçimi: onda bir saniye -> 01:02.3
   window.RidsSiralama.sure = (d) => {

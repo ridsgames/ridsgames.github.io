@@ -6,7 +6,7 @@
 <title>Pocket Tilt</title>
 <meta name="theme-color" content="#6e4426">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/game.css?v=7">
+<link rel="stylesheet" href="css/game.css?v=8">
 <style>a.ib { display: grid; place-items: center; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }</style>
 <!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
@@ -51,14 +51,15 @@
   <div class="scroll" id="worldList"></div>
 </section>
 
-<!-- Rekorlar: 4 dünyada bitirilen her bölümün en iyi süresi -->
+<!-- Sıralama: tüm oyuncular, tüm zamanlar; 4 dünya sekmesi, her bölümün rekoru -->
 <section id="records" class="screen">
   <header class="topbar">
     <button class="ib back" type="button" data-t-aria="back"></button>
-    <h2 data-t="records">Rekorlarım</h2>
+    <h2 data-t="leaderboard">Sıralama</h2>
     <div class="sp"></div>
     <div class="coins"></div>
   </header>
+  <div class="recTabs" id="recTabs" role="tablist"></div>
   <div class="scroll" id="recList"></div>
 </section>
 
@@ -203,13 +204,13 @@
 <div class="toast" id="toast"></div>
 <div class="banner" id="banner"></div>
 
-<script src="../assets/siralama.js"></script>
+<script src="../assets/siralama.js?v=2"></script>
 <script src="js/config.js"></script>
 <script src="js/art.js"></script>
 <script src="js/util.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/save.js"></script>
-<script src="js/i18n.js?v=7"></script>
+<script src="js/i18n.js?v=8"></script>
 <script src="js/icons.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/skins.js?v=2"></script>
@@ -218,7 +219,7 @@
 <script src="js/render.js"></script>
 <script src="js/input.js?v=2"></script>
 <script src="js/ads.js"></script>
-<script src="js/ui.js?v=6"></script>
+<script src="js/ui.js?v=7"></script>
 <script src="js/main.js?v=8"></script>
 <script>
 // Sitede: telefonda ilk dokunuşta tam ekran ve dikey kilit (eğerken ekran dönmesin)

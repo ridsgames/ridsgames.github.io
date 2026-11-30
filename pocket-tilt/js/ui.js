@@ -155,27 +155,55 @@ function renderLevelGrid() {
   }
 }
 
-// --- Rekorlar: yalnızca bitirilmiş bölümler, dünya dünya; bölüme dokununca o bölümün sıralaması açılır ---
+// --- Sıralama: tüm oyuncular, tüm zamanlar. Dünya sekmeleri; her bölümde rekor sahibi ve senin yerin.
+// Kimsenin bitirmediği bölüm listelenmez; bölüme dokununca o bölümün tam sıralaması açılır ---
+let recWorld = -1, recNo = 0;
 function renderRecords() {
-  const list = $('recList'); list.innerHTML = ''; let any = false;
+  if (recWorld < 0) recWorld = curWorld || 0;
+  const tabs = $('recTabs'); tabs.innerHTML = '';
   WORLDS.forEach((w, wi) => {
-    const done = w.levels.filter((lv) => save.levels[lv.id] && save.levels[lv.id].best != null);
-    if (!done.length) return; any = true;
-    const box = document.createElement('div'); box.className = `recWorld w${wi + 1}`;
-    if (ART['bg-w' + (wi + 1)]) box.style.setProperty('--wbg', `url(${new URL(ART['bg-w' + (wi + 1)], location.href).href})`);
-    box.innerHTML = `<div class="recHead">${ART['world-' + (wi + 1)] ? `<img class="emblem" src="${ART['world-' + (wi + 1)]}" alt="" draggable="false">` : ''}<h3>${wi + 1}. ${w.name}</h3><span>${tf('recDone', { n: done.length, m: w.levels.length })}</span></div>`;
-    for (const lv of done) {
-      const r = save.levels[lv.id], row = document.createElement('button');
-      row.type = 'button'; row.className = 'recRow'; row.setAttribute('aria-label', label(lv) + ', ' + t('best') + ' ' + fmt(r.best));
-      row.appendChild(thumb(lv, 44));
-      row.insertAdjacentHTML('beforeend', `<b>${lv.w + 1}-${lv.num}</b><span class="mini">${[0, 1, 2].map((k) => icon('star', r.stars > k ? 'on' : '')).join('')}</span><span class="recT">${fmt(r.best)}</span>`);
-      row.addEventListener('click', () => { Sfx.tap(); if (typeof LB !== 'undefined' && LB) LB.ac('tilt-' + lv.id); else startLevel(LEVELS.indexOf(lv)); });
-      box.appendChild(row);
-    }
-    list.appendChild(box);
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.className = `w${wi + 1}`;
+    b.setAttribute('aria-selected', String(wi === recWorld));
+    b.innerHTML = (ART['world-' + (wi + 1)] ? `<img src="${ART['world-' + (wi + 1)]}" alt="" draggable="false">` : '') + `<span>${w.name}</span>`;
+    b.addEventListener('click', () => { if (wi === recWorld) return; Sfx.tap(); recWorld = wi; renderRecords(); });
+    tabs.appendChild(b);
   });
-  if (!any) list.innerHTML = `<p class="recNone">${t('recNone')}</p>`;
+  fillRecords();
 }
+async function fillRecords() {
+  const list = $('recList'), wi = recWorld, no = ++recNo, w = WORLDS[wi];
+  list.scrollTop = 0;
+  const LBx = typeof LB !== 'undefined' ? LB : null;
+  if (!LBx || !LBx.tumListe) { list.innerHTML = `<p class="recNone">${t('recErr')}</p>`; return; }
+  list.innerHTML = `<p class="recNone">${t('recLoad')}</p>`;
+  let res;
+  try { res = await Promise.all(w.levels.map((lv) => LBx.tumListe('tilt-' + lv.id))); }
+  catch (e) {
+    if (no !== recNo) return;
+    list.innerHTML = `<p class="recNone">${t('recErr')}<br><button type="button" class="btn recRetry">${t('recRetry')}</button></p>`;
+    list.querySelector('.recRetry').addEventListener('click', () => { Sfx.tap(); fillRecords(); });
+    return;
+  }
+  if (no !== recNo || curScreen !== 'records') return;
+  const uid = LBx.benimUid(), box = document.createElement('div'); box.className = `recWorld w${wi + 1}`;
+  if (ART['bg-w' + (wi + 1)]) box.style.setProperty('--wbg', `url(${new URL(ART['bg-w' + (wi + 1)], location.href).href})`);
+  let n = 0;
+  w.levels.forEach((lv, k) => {
+    const v = res[k]; if (!v || !v.length) return; n++;
+    const top = v[0], mine = uid && v.find((x) => x.uid === uid), myRank = mine ? 1 + v.filter((x) => x.s < mine.s).length : 0;
+    const local = save.levels[lv.id] && save.levels[lv.id].best != null ? save.levels[lv.id].best : null;
+    const row = document.createElement('button'); row.type = 'button'; row.className = 'recRow' + (mine && myRank === 1 ? ' me' : '');
+    row.setAttribute('aria-label', `${label(lv)}: ${top.n} ${RidsSiralama.sure(top.d)}`);
+    row.appendChild(thumb(lv, 44));
+    const you = mine ? `${t('recYou')}: ${myRank}. · ${RidsSiralama.sure(mine.d)}` : local != null ? `${t('recYou')}: ${t('recOut')} · ${fmt(local)}` : '';
+    row.insertAdjacentHTML('beforeend', `<b>${lv.w + 1}-${lv.num}</b><span class="recWho"><span class="recName"><i>🥇</i>${esc(top.n)}</span>${you ? `<small>${you}</small>` : ''}</span><span class="recT">${RidsSiralama.sure(top.d)}</span>`);
+    row.addEventListener('click', () => { Sfx.tap(); LBx.ac('tilt-' + lv.id, 'tum'); });
+    box.appendChild(row);
+  });
+  list.innerHTML = '';
+  if (n) list.appendChild(box); else list.innerHTML = `<p class="recNone">${t('recNoOne')}</p>`;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // --- Mağaza ---
 function skinPreview(id, css) {
