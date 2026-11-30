@@ -512,3 +512,21 @@ body .lb-form input { height: 44px; border-radius: 14px; border: 3px solid var(-
 body .lb-form input::placeholder { color: var(--muted-dark); }
 body .lb-dugme { height: 44px; border-radius: 14px; border: 3px solid var(--ink); background: linear-gradient(180deg, #7fe06a, var(--green)); color: #fff; font: 800 16px var(--display); text-shadow: var(--o-sm); box-shadow: inset 0 -4px 0 #2f9a26, 0 3px 0 var(--ink); }
 body .lb-dugme.lb-ikinci { background: linear-gradient(180deg, #fffaf0, #f1dfbd); color: var(--text-dark); text-shadow: none; box-shadow: inset 0 -4px 0 #cfae7a, 0 3px 0 var(--ink); }
+
+/* Rekorlar */
+.recWorld { position: relative; margin-bottom: 18px; padding: 12px 12px 6px; border-radius: 24px; border: 4px solid var(--ink); overflow: hidden; background: var(--wbg); background-size: cover; background-position: center 3%; box-shadow: 0 5px 0 var(--ink), 0 14px 22px rgba(0,0,0,.3); }
+.recWorld::before { content: ''; position: absolute; inset: 0; background: rgba(20,24,48,.62); }
+.recWorld > * { position: relative; }
+.recWorld.w1 { --wbg: var(--bg-w1); } .recWorld.w2 { --wbg: var(--bg-w2); } .recWorld.w3 { --wbg: var(--bg-w3); } .recWorld.w4 { --wbg: var(--bg-w4); }
+.recHead { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.recHead .emblem { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.45)); }
+.recHead h3 { flex: 1; min-width: 0; font: 800 21px/1.1 var(--display); text-shadow: var(--o); }
+.recHead span { font: 800 14px var(--display); text-shadow: var(--o-sm); opacity: .9; white-space: nowrap; }
+.recRow { display: grid; grid-template-columns: 44px 48px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; margin-bottom: 6px; border-radius: 14px; background: rgba(20,24,48,.55); border: 2px solid rgba(255,255,255,.12); text-align: left; transition: transform .1s; }
+.recRow:active { transform: scale(.98); }
+.recRow canvas { width: 44px; height: 44px; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.4)); }
+.recRow b { font: 800 18px var(--display); text-shadow: var(--o-sm); }
+.recRow .mini { display: flex; gap: 1px; } .recRow .mini .ic { width: 20px; height: 20px; }
+.recRow .mini .ic:not(.on) { filter: grayscale(1) brightness(.55) opacity(.75); }
+.recT { font: 800 20px var(--display); color: #ffe066; text-shadow: var(--o-sm); font-variant-numeric: tabular-nums; }
+.recNone { margin: 40px 12px; text-align: center; font: 800 18px/1.4 var(--display); text-shadow: var(--o-sm); }

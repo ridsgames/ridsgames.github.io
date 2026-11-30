@@ -70,6 +70,7 @@ function show(name) {
   if (name === 'home') { renderHome(); fitTiles(); }
   if (name === 'worlds') renderWorlds();
   if (name === 'shop') renderShop();
+  if (name === 'records') renderRecords();
   updateCoins();
   requestAnimationFrame(layoutStage);
   setTimeout(layoutStage, 240);
@@ -152,6 +153,28 @@ function renderLevelGrid() {
     b.addEventListener('click', () => { Sfx.tap(); startLevel(i); });
     grid.appendChild(b);
   }
+}
+
+// --- Rekorlar: yalnızca bitirilmiş bölümler, dünya dünya; bölüme dokununca o bölümün sıralaması açılır ---
+function renderRecords() {
+  const list = $('recList'); list.innerHTML = ''; let any = false;
+  WORLDS.forEach((w, wi) => {
+    const done = w.levels.filter((lv) => save.levels[lv.id] && save.levels[lv.id].best != null);
+    if (!done.length) return; any = true;
+    const box = document.createElement('div'); box.className = `recWorld w${wi + 1}`;
+    if (ART['bg-w' + (wi + 1)]) box.style.setProperty('--wbg', `url(${new URL(ART['bg-w' + (wi + 1)], location.href).href})`);
+    box.innerHTML = `<div class="recHead">${ART['world-' + (wi + 1)] ? `<img class="emblem" src="${ART['world-' + (wi + 1)]}" alt="" draggable="false">` : ''}<h3>${wi + 1}. ${w.name}</h3><span>${tf('recDone', { n: done.length, m: w.levels.length })}</span></div>`;
+    for (const lv of done) {
+      const r = save.levels[lv.id], row = document.createElement('button');
+      row.type = 'button'; row.className = 'recRow'; row.setAttribute('aria-label', label(lv) + ', ' + t('best') + ' ' + fmt(r.best));
+      row.appendChild(thumb(lv, 44));
+      row.insertAdjacentHTML('beforeend', `<b>${lv.w + 1}-${lv.num}</b><span class="mini">${[0, 1, 2].map((k) => icon('star', r.stars > k ? 'on' : '')).join('')}</span><span class="recT">${fmt(r.best)}</span>`);
+      row.addEventListener('click', () => { Sfx.tap(); if (typeof LB !== 'undefined' && LB) LB.ac('tilt-' + lv.id); else startLevel(LEVELS.indexOf(lv)); });
+      box.appendChild(row);
+    }
+    list.appendChild(box);
+  });
+  if (!any) list.innerHTML = `<p class="recNone">${t('recNone')}</p>`;
 }
 
 // --- Mağaza ---
@@ -316,7 +339,7 @@ function initIcons() {
   $('dailyBtn').insertAdjacentHTML('afterbegin', badge('gift'));
   $('dailyBtn').classList.toggle('art', !!ART['b-gift']);
   badgeButton($('setBtn'), 'gear');
-  badgeButton($('lbBtn'), 'trophy'); $('lbBtn').hidden = !LB;
+  badgeButton($('lbBtn'), 'trophy'); $('lbBtn').hidden = false;
   badgeButton($('siteHome'), 'home'); $('siteHome').href = '../?lang=' + LANG; $('siteHome').setAttribute('aria-label', LANG === 'tr' ? 'RIDS Games ana sayfa' : 'RIDS Games home');
   $('levelsBtn').insertAdjacentHTML('afterbegin', badge('grid', 'maze'));
   $('dailyMazeBtn').insertAdjacentHTML('afterbegin', badge('calendar'));

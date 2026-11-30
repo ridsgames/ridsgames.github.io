@@ -346,7 +346,7 @@ function init() {
   bind('dailyMazeBtn', () => { Sfx.tap(); li = -1; openGame(dailyLevel()); });
   bind('dailyBtn', () => { Sfx.tap(); renderDaily(); openOv('dailyOv'); });
   bind('setBtn', () => { Sfx.tap(); renderSettings(); openOv('settingsOv'); });
-  if (LB) bind('lbBtn', () => { Sfx.tap(); const k = li >= 0 ? li : Math.max(0, nextLevelIndex() - 1); LB.ac(L && L.daily && !demo ? lbDaily() : 'tilt-' + LEVELS[k].id); });
+  bind('lbBtn', () => { Sfx.tap(); show('records'); });
   bind('setClose', () => closeOv('settingsOv'));
   bind('claimBtn', () => claimDaily(false));
   bind('claim2x', () => claimDaily(true));
