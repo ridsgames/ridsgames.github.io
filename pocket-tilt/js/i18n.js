@@ -19,6 +19,7 @@ const STR = {
   version: ['Sürüm', 'Version'], close: ['Kapat', 'Close'], restartNote: ['Dil değişikliği için oyun yeniden açılıyor', 'Restarting to change the language'],
   leaderboard: ['Sıralama', 'Leaderboard'], records: ['Rekorlarım', 'My records'], recDone: ['{n} / {m} bölüm', '{n} / {m} levels'],
   recNone: ['Henüz bitirdiğin bölüm yok. Bir bölümü bitirince en iyi süren burada görünür.', 'No finished levels yet. Finish a level and your best time shows up here.'], recYou: ['Sen', 'You'], recNoOne: ['Bu dünyada henüz kimse bölüm bitirmedi.', 'Nobody has finished a level in this world yet.'],
+  top3: ['En iyi 3', 'Top 3'], topAll: ['Tüm sıralama', 'Full leaderboard'], topNone: ['Bu bölümü henüz kimse bitirmedi.', 'Nobody has finished this level yet.'],
   recLoad: ['Yükleniyor…', 'Loading…'], recErr: ['Sıralama yüklenemedi.', 'Could not load the leaderboard.'], recRetry: ['Tekrar dene', 'Try again'], recOut: ['ilk 100 dışında', 'outside top 100'],
   dailyTitle: ['Günlük Ödül', 'Daily Reward'], day: ['Gün', 'Day'], claim: ['Al', 'Claim'], claim2x: ['2 kat al', 'Claim double'],
   comeBack: ['Yarın yeni ödül seni bekliyor', 'A new reward awaits tomorrow'], diamondBall: ['Elmas bilye', 'Diamond ball'],

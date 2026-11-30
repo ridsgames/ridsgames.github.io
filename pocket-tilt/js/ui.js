@@ -155,6 +155,38 @@ function renderLevelGrid() {
   }
 }
 
+// --- Bölüm içi kupa: o bölümün tüm zamanlar ilk 3'ü; oyuncu ilk 3'te değilse altında kendi sırası ---
+let topNo = 0;
+async function fillTop(lv, board) {
+  const list = $('topList'), no = ++topNo;
+  $('topLv').textContent = label(lv);
+  list.innerHTML = `<p class="topMsg">${t('recLoad')}</p>`;
+  let v;
+  try { v = await LB.tumListe(board); }
+  catch (e) {
+    if (no !== topNo) return;
+    list.innerHTML = `<p class="topMsg">${t('recErr')}</p><button type="button" class="btn recRetry">${t('recRetry')}</button>`;
+    list.querySelector('.recRetry').addEventListener('click', () => { Sfx.tap(); fillTop(lv, board); });
+    return;
+  }
+  if (no !== topNo || $('topOv').hidden) return;
+  v = v || [];
+  if (!v.length) { list.innerHTML = `<p class="topMsg">${t('topNone')}</p>`; return; }
+  const uid = LB.benimUid(), mine = uid && v.find((x) => x.uid === uid);
+  const rank = (x) => 1 + v.filter((y) => y.s < x.s).length;
+  const row = (x, r) => `<div class="topRow${mine && x === mine ? ' me' : ''}"><i>${['🥇', '🥈', '🥉'][r - 1] || r + '.'}</i><span>${esc(x.n)}</span><b>${RidsSiralama.sure(x.d)}</b></div>`;
+  let h = v.slice(0, 3).map((x) => row(x, rank(x))).join('');
+  if (mine && !v.slice(0, 3).includes(mine)) {
+    const r = rank(mine);
+    if (r > 4) h += '<div class="topGap">⋮</div>';
+    h += row(mine, r);
+  } else if (!mine) {
+    const local = save.levels[lv.id] && save.levels[lv.id].best != null ? save.levels[lv.id].best : null;
+    if (local != null) h += `<div class="topGap">⋮</div><div class="topRow me"><i>–</i><span>${t('recYou')}${v.length >= 100 ? ' · ' + t('recOut') : ''}</span><b>${fmt(local)}</b></div>`;
+  }
+  list.innerHTML = h;
+}
+
 // --- Sıralama: tüm oyuncular, tüm zamanlar. Dünya sekmeleri; her bölümde rekor sahibi ve senin yerin.
 // Kimsenin bitirmediği bölüm listelenmez; bölüme dokununca o bölümün tam sıralaması açılır ---
 let recWorld = -1, recNo = 0;
@@ -368,6 +400,7 @@ function initIcons() {
   $('dailyBtn').classList.toggle('art', !!ART['b-gift']);
   badgeButton($('setBtn'), 'gear');
   badgeButton($('lbBtn'), 'trophy'); $('lbBtn').hidden = false;
+  badgeButton($('topBtn'), 'trophy'); $('topBtn').hidden = typeof LB === 'undefined' || !LB;
   badgeButton($('siteHome'), 'home'); $('siteHome').href = '../?lang=' + LANG; $('siteHome').setAttribute('aria-label', LANG === 'tr' ? 'RIDS Games ana sayfa' : 'RIDS Games home');
   $('levelsBtn').insertAdjacentHTML('afterbegin', badge('grid', 'maze'));
   $('dailyMazeBtn').insertAdjacentHTML('afterbegin', badge('calendar'));

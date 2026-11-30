@@ -6,7 +6,7 @@
 <title>Pocket Tilt</title>
 <meta name="theme-color" content="#6e4426">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/game.css?v=8">
+<link rel="stylesheet" href="css/game.css?v=9">
 <style>a.ib { display: grid; place-items: center; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }</style>
 <!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
@@ -97,6 +97,7 @@
       <div id="lvLabel"></div>
       <div class="timerRow"><span id="timer">00:00</span><span class="hudStars" id="hudStars"></span></div>
     </div>
+    <button class="ib" id="topBtn" type="button" data-t-aria="leaderboard" hidden></button>
     <button class="ib" id="hintBtn" type="button" data-t-aria="hintTitle"></button>
   </header>
   <div class="stage"></div>
@@ -162,6 +163,14 @@
   <p class="muted" id="dailyNote"></p>
 </div></div>
 
+<div class="ov" id="topOv" hidden><div class="sheet ribbon">
+  <h2 class="rb" data-t="top3">En iyi 3</h2>
+  <p class="topLv" id="topLv"></p>
+  <div class="topList" id="topList"></div>
+  <button class="btn" id="topAll" type="button"><span data-t="topAll">Tüm sıralama</span></button>
+  <button class="btn primary" id="topClose" type="button"><span data-t="resume">Devam</span></button>
+</div></div>
+
 <div class="ov" id="hintOv" hidden><div class="sheet">
   <div class="sheetIcon" id="hintIcon"></div>
   <h2 data-t="hintTitle">İpucu</h2>
@@ -210,7 +219,7 @@
 <script src="js/util.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/save.js"></script>
-<script src="js/i18n.js?v=8"></script>
+<script src="js/i18n.js?v=9"></script>
 <script src="js/icons.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/skins.js?v=2"></script>
@@ -219,8 +228,8 @@
 <script src="js/render.js"></script>
 <script src="js/input.js?v=2"></script>
 <script src="js/ads.js"></script>
-<script src="js/ui.js?v=7"></script>
-<script src="js/main.js?v=8"></script>
+<script src="js/ui.js?v=8"></script>
+<script src="js/main.js?v=9"></script>
 <script>
 // Sitede: telefonda ilk dokunuşta tam ekran ve dikey kilit (eğerken ekran dönmesin)
 (function () {

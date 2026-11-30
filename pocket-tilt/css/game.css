@@ -537,3 +537,16 @@ body .lb-dugme.lb-ikinci { background: linear-gradient(180deg, #fffaf0, #f1dfbd)
 .recT { font: 800 19px var(--display); color: #ffe066; text-shadow: var(--o-sm); font-variant-numeric: tabular-nums; }
 .recNone { margin: 40px 12px; text-align: center; font: 800 18px/1.4 var(--display); text-shadow: var(--o-sm); }
 .recRetry { margin-top: 14px; }
+
+/* Bölüm içi kupa: ilk 3 ve oyuncunun sırası */
+#topOv .topLv { margin-top: -4px; font: 800 17px var(--display); color: var(--text-dark); }
+.topList { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.topRow { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 14px;
+  background: #fff6e2; border: 2.5px solid #e2c99a; text-align: left; }
+.topRow.me { border-color: #ffb31f; background: #fff0c4; box-shadow: 0 0 0 2px #ffe36b; }
+.topRow i { font: normal 800 20px var(--display); text-align: center; color: var(--text-dark); }
+.topRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 17px var(--display); color: var(--text-dark); }
+.topRow b { font: 800 18px var(--display); color: #b86a00; font-variant-numeric: tabular-nums; }
+.topGap { font: 800 20px/0.6 var(--display); color: #b9a27a; }
+.topMsg { margin: 6px 0; }
+#topOv .recRetry { align-self: center; }

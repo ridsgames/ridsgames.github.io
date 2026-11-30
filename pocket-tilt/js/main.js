@@ -244,6 +244,14 @@ async function useHint(withAd) {
   state = 'play'; runGhost();
 }
 
+// --- Bölüm içi kupa ---
+function openTop() {
+  if (!L || state !== 'play' || typeof LB === 'undefined' || !LB) return;
+  state = 'pause';
+  openOv('topOv'); fillTop(L, lbBoard(L));
+}
+function closeTop() { closeOv('topOv'); state = 'play'; }
+
 // --- Duraklatma ---
 function pauseGame() {
   if (state !== 'play') return;
@@ -274,6 +282,7 @@ function onBack() {
     if (ov.id === 'pauseOv') resumeGame();
     else if (ov.id === 'winOv') leaveGame(L.daily ? 'home' : 'levels');
     else if (ov.id === 'hintOv') { closeOv('hintOv'); state = 'play'; }
+    else if (ov.id === 'topOv') closeTop();
     else if (ov.id === 'mechOv') { closeOv('mechOv'); state = 'play'; }
     else if (ov.id === 'sensorOv') closeSensor('parmak');
     else closeOv(ov.id);
@@ -364,6 +373,9 @@ function init() {
   bind('winRetry', () => { closeOv('winOv'); restartLevel(); });
   bind('winLevels', () => leaveGame('levels'));
   bind('hintBtn', () => { Sfx.tap(); openHint(); });
+  bind('topBtn', () => { Sfx.tap(); openTop(); });
+  bind('topClose', () => { Sfx.tap(); closeTop(); });
+  bind('topAll', () => { Sfx.tap(); LB.ac(lbBoard(L), 'tum'); });
   bind('quickRestart', () => { if (state === 'play' || state === 'intro') { Sfx.tap(); restartLevel(); } });
   bind('levelBtn', () => { // oyunun içinden: telefonun şu anki hâli düz sayılır
     calibrate(500); Sfx.tap(); buzz('tick'); toast(t('calibrated'));
