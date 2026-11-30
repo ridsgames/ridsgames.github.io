@@ -98,13 +98,16 @@
   }
   const AG = /load failed|failed to fetch|networkerror|network ?error|abort|timed? ?out/i;
   let errs = 0;
-  function onErr(msg) {
+  // hatanın çıktığı dosya ve satır (yığının ilk adresi); sorgu dizesi eklenmez
+  const yer = (st) => { const x = String(st || '').match(/(https?:\/\/[^\s()@]+?):(\d+):\d+/); return x ? kisaAdres(x[1]) + ':' + x[2] : ''; };
+  function onErr(msg, w) {
     let m = String(msg || '').replace(/\s+/g, ' ').trim();
     if (m && sonAg && sonAg.u && Date.now() - sonAg.t < 30000 && AG.test(m)) m = m.slice(0, 60) + ' @ ' + sonAg.u;
+    else if (m && w) m = m.slice(0, 70) + ' [' + w + ']';
     m = m.slice(0, 120);
     if (!m || /^Script error\.?$/i.test(m) || errs >= 3) return;
     errs++; send(`${page}/hata`, `${name}: ${m}`);
   }
-  addEventListener('error', (e) => { if (e instanceof ErrorEvent) onErr(e.message); });
-  addEventListener('unhandledrejection', (e) => { const r = e.reason; onErr(r && (r.message || r)); });
+  addEventListener('error', (e) => { if (e instanceof ErrorEvent) onErr(e.message, e.filename ? kisaAdres(e.filename) + ':' + e.lineno : yer(e.error && e.error.stack)); });
+  addEventListener('unhandledrejection', (e) => { const r = e.reason; onErr(r && (r.message || r), r && yer(r.stack)); });
 })();
