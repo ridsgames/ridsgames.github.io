@@ -110,7 +110,6 @@ function renderHome() {
 // --- Dünyalar ve bölümler ---
 const WORLD_COVER = [8, 2, 0, 6]; // kapakta gösterilen bölüm
 function worldStars(wi) { return WORLDS[wi].levels.reduce((s, lv) => s + ((save.levels[lv.id] || {}).stars || 0), 0); }
-// Sonraki dünya, öncekinde 45 yıldız toplanınca ya da önceki dünyanın son bölümü bitince açılır
 const WORLD_STARS = 45;
 function worldNeed(wi) { return Math.min(WORLD_STARS, WORLDS[wi - 1].levels.length * 3); }
 // Türkçede dünya adına ayrılma eki: Labirentler'den, Yuvalar'dan
@@ -120,11 +119,8 @@ function fromName(name) {
   return `${name}'${'çfhkpsşt'.includes(last) ? 't' : 'd'}${'aıou'.includes(v) ? 'a' : 'e'}n`;
 }
 const needText = (wi) => tf('needStars', { n: worldNeed(wi), w: fromName(WORLDS[wi - 1].name) });
-function worldOpen(wi) {
-  if (UNLOCK_ALL || wi === 0 || save.unlockedWorlds.includes(wi)) return true;
-  const prev = WORLDS[wi - 1].levels;
-  return !!save.levels[prev[prev.length - 1].id] || worldStars(wi - 1) >= worldNeed(wi);
-}
+// Bütün dünyalar baştan açık: oyuncu istediğini seçer; yalnızca dünyanın içindeki bölümler sırayla açılır
+function worldOpen(wi) { return true; }
 function levelOpen(i) { return UNLOCK_ALL || i === 0 || !!save.levels[LEVELS[i].id] || (LEVELS[i].num === 1 && worldOpen(LEVELS[i].w)) || !!save.levels[LEVELS[i - 1].id]; }
 function renderWorlds() {
   const list = $('worldList'); list.innerHTML = '';
