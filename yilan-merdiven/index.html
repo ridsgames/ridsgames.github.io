@@ -35,8 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Üst çubuk: diğer oyunlarla aynı */
-.top { flex: none; border-bottom: 1px solid rgba(30, 41, 59, .8); background: rgba(2, 6, 23, .85); backdrop-filter: blur(10px); position: relative; z-index: 25; } /* pencerelerin (20) üstünde: logo ve düğmeler her ekranda dokunulabilir */
+.top { flex: none; border-bottom: 1px solid rgba(30, 41, 59, .8); background: rgba(2, 6, 23, .85); backdrop-filter: blur(10px); position: relative; z-index: 25; }
 .top .in { max-width: 72rem; margin: 0 auto; height: 52px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo img { display: block; height: 32px; width: auto; mix-blend-mode: lighten; }
@@ -52,16 +51,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pill .ico { font-size: 16px; line-height: 1; }
 .pill.lang { font-size: 12px; font-weight: 800; color: #67e8f9; letter-spacing: .02em; }
 @media (max-width: 520px) { .gname, .pill .lbl { display: none; } .pill { padding: 0 8px; } .top .in { height: 46px; } .logo img { height: 28px; } }
-/* Tam ekranda logo gizlenir, düğmeler sağda kalır */
 :root:fullscreen .logo { display: none; } :root:fullscreen .tools { margin-left: auto; }
 :root:-webkit-full-screen .logo { display: none; } :root:-webkit-full-screen .tools { margin-left: auto; }
 
-/* Oyun alanı */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 10px 8px; }
 #boardWrap { flex: none; width: 100%; display: flex; align-items: center; justify-content: center; }
 canvas { display: block; touch-action: manipulation; }
 
-/* Sıra paneli + zar: keçeli ahşap tepsi */
 .dock {
   flex: none; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
   border-style: solid; border-width: 20px 17px 24px; border-image: url("../kizma-birader/tepsi.webp") 60 50 72 50 fill / 20px 17px 24px stretch;
@@ -111,8 +107,6 @@ canvas { display: block; touch-action: manipulation; }
 
 footer { flex: none; text-align: center; font-size: 11px; color: #64748b; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #0f172a; background: rgba(2, 6, 23, .6); }
 
-/* Yatay telefon: üst çubuk soldaki dikey menü paneli olur, tahta ortada tam yükseklikte, sağda dar sıra paneli ve zar (sağ başparmak hizasında).
-   Pencereler sol paneli örtmesin diye sağa kayar; alt bilgi gizli */
 @media (orientation: landscape) and (max-height: 500px) {
   body { display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(130px, 1fr); grid-template-rows: minmax(0, 1fr); }
   main { display: contents; }
@@ -128,7 +122,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   .dice { zoom: 1.2; }
   body > .ov { padding: 8px 8px 8px max(16px, calc((100vw - 100dvh) / 2 + 16px)); }
   footer { display: none; }
-  /* Kurulum penceresi iki sütun: solda başlık, ayarlar ve Başla; sağda oyuncu sıraları. Kaydırmadan sığar */
   #setupOv .card { max-width: 700px; display: grid; grid-template-columns: 1fr 1.1fr; column-gap: 22px; align-content: center; padding: 14px 18px; }
   #setupOv h2, #setupOv .sub, #setupOv .row, #setupOv .btns { grid-column: 1; }
   #setupOv h2 { font-size: 22px; }
@@ -138,7 +131,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   #setupOv .seat:first-child { border-top: 0; }
 }
 
-/* Pencereler */
 .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 64px 16px 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(6px); }
 .card {
   width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; border-radius: 20px; padding: 22px 20px 20px;
@@ -189,10 +181,8 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   .f2 { transform: rotateX(90deg) translateZ(28px); } .f5 { transform: rotateX(-90deg) translateZ(28px); }
 }
 @media (prefers-reduced-motion: reduce) { .dice.ready .halo { animation: none; } .cube { transition-duration: .05s; } .dice.shake .cube, .dice.shake .shadow, .chip.pop { animation: none; } }
-/* Telefonda oyun alanı tüm ekranı kullanır */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) { footer { display: none; } }
 
-/* Tek düğme düzeni: sağ üstte ayarlar, sağ altta tam ekran; üst çubuk ayarlar penceresine dönüştü, oyun alanı ekranın tamamı */
 .top { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; margin: 0; overflow: auto;
   background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 0; grid-column: auto; grid-row: auto; }
 html.rgSet .top { display: flex; }
@@ -215,13 +205,10 @@ html.rgSet .top { display: flex; }
 .rgFab.fs .fsOut, html.isFs .rgFab.fs .fsIn { display: none; } html.isFs .rgFab.fs .fsOut { display: inline; }
 footer { display: none; }
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="yilan-merdiven" data-name="Yılan Merdiven"></script>
-<!-- Ortak sıralama tablosu (Firebase) -->
 <script src="../assets/siralama.js"></script>
 </head>
 <body>
@@ -269,7 +256,6 @@ footer { display: none; }
 <div class="toast" id="toast" role="status"></div>
 <canvas id="confetti" hidden></canvas>
 
-<!-- Kurulum -->
 <div class="ov sOv" id="setupOv">
   <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <div class="grab"></div>
@@ -343,7 +329,6 @@ footer { display: none; }
   shown();
 })();
 </script>
-<!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle">Nasıl oynanır?</h2>
@@ -353,7 +338,6 @@ footer { display: none; }
   </div>
 </div>
 
-<!-- Oyun sonu -->
 <div class="ov" id="winOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy">🏆</div>
@@ -369,7 +353,6 @@ footer { display: none; }
 </div>
 
 <script>
-// ---------- Dil ----------
 const STR = {
   tr: {
     title: 'Yılan Merdiven | Ridsgames', homeLabel: 'Ridsgames ana sayfa', game: 'Yılan Merdiven', newGame: 'Yeni oyun', lb: 'Sıralama', rules: 'Kurallar', sound: 'Ses', fs: 'Tam ekran', langLabel: 'Dil değiştir', rights: 'Tüm hakları saklıdır.',
@@ -420,30 +403,25 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'rids_yilan-merdiven_';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Kurallar (saf mantık) ----------
-// RULES-BEGIN
 const LADDERS = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
 const SNAKES = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78 };
 const jumpOf = (n) => (LADDERS[n] ? { type: 'ladder', from: n, to: LADDERS[n] } : SNAKES[n] ? { type: 'snake', from: n, to: SNAKES[n] } : null);
-// Bir atışın sonucu: pos mevcut kare (0 = tahta dışı), v zar, sixes bu turda önceki üst üste 6 sayısı
 function playRoll(pos, v, sixes) {
   const s = v === 6 ? sixes + 1 : 0, none = { steps: [], to: pos, final: pos, jump: null, win: false, again: false, sixes: 0 };
-  if (v === 6 && s >= 3) return { kind: 'triple', ...none };      // üçüncü 6: hamle yok, sıra geçer
-  if (pos + v > 100) return { kind: 'over', ...none };            // tam sayı gerekir: piyon yerinde kalır
+  if (v === 6 && s >= 3) return { kind: 'triple', ...none };
+  if (pos + v > 100) return { kind: 'over', ...none };
   const steps = []; for (let i = 1; i <= v; i++) steps.push(pos + i);
   const to = pos + v, jump = jumpOf(to), final = jump ? jump.to : to;
   return { kind: 'move', steps, to, final, jump, win: final === 100, again: v === 6 && final !== 100, sixes: s };
 }
-// RULES-END
 
-// ---------- Durum ----------
-let G = null; // { seats, pos: [4], turn, rolls: [4] zar atışı sayısı, ms: oyunda geçen süre }
+let G = null;
 const COLS = ['#e03131', '#1c7ed6', '#2f9e44', '#f5b301'];
 const SEATS_FOR = { 2: [0, 1], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
 let setup = { count: 2, roles: ['human', 'cpu', 'cpu', 'cpu'] };
 const seatsOf = (st) => [0, 1, 2, 3].map((p) => (SEATS_FOR[st.count].includes(p) ? st.roles[p] : 'none'));
 let phase = 'setup', busy = false, sixes = 0, bitenVar = false, forced = 0, SPD = 1, lastTurn = -1;
-const anims = {}; // p -> { s: dilim, t0 }
+const anims = {};
 let soundOn = true;
 try { const st = JSON.parse(localStorage.getItem(KEY + 'setup')); if (st && st.roles && SEATS_FOR[st.count]) setup = st; } catch (e) {}
 try { soundOn = localStorage.getItem(KEY + 'sound') !== '0'; } catch (e) {}
@@ -452,9 +430,7 @@ const active = () => G.seats.map((s, p) => (s !== 'none' ? p : -1)).filter((p) =
 const humans = () => G.seats.filter((s) => s === 'human').length;
 const shortName = (p) => (G.seats[p] === 'cpu' ? T().animals[p] : humans() === 1 ? T().you : T().colors[p]);
 const avaPos = (p) => `${p * 100 / 3}% 0`;
-// Sayaç: oyun başlatma ve bitirme olayları (GoatCounter yüklenmediyse sessizce geçer)
 const sayac = (olay, ad) => { try { window.goatcounter.count({ path: 'yilan-merdiven/' + olay, title: 'Yılan Merdiven: ' + ad, event: true }); } catch (e) {} };
-// Sıralama: bilgisayara karşı tek başına kazanan; az zar atışı iyi, eşitlikte kısa süre (s = atış * 100000 + süre/10 sn)
 const lb = RidsSiralama({
   panolar: [{ id: 'yilan-merdiven', tr: 'Bilgisayara karşı', en: 'Vs computer' }],
   dil: () => lang,
@@ -462,7 +438,6 @@ const lb = RidsSiralama({
   olay: (ad) => sayac('siralama/' + ad, 'sıralama: ' + ad),
 });
 
-// ---------- Tahta geometrisi (dünya birimi: bir kare = 1) ----------
 const M = 0.32, STRIP = 1.15, WW = 10 + 2 * M, HH = 10 + 2 * M + STRIP;
 const sq = (n) => { const i = n - 1, r = Math.floor(i / 10), c = r % 2 ? 9 - i % 10 : i % 10; return [M + c + 0.5, M + 9 - r + 0.5]; };
 const TRAY = { x: M, y: M + 10 + 0.14, w: 2.95, h: STRIP - 0.28 };
@@ -470,7 +445,6 @@ const trayPt = (p) => [TRAY.x + 0.5 + p * 0.65, TRAY.y + TRAY.h / 2 + 0.05];
 const ptOf = (p, n) => (n > 0 ? sq(n) : trayPt(p));
 const bez = (a, b, c, d, t) => { const u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; };
 
-// Yılanlar: [baş, kuyruk, sapma1, sapma2, renk]; sapma = baş-kuyruk doğrusuna dik, kare cinsinden
 const SNAKE_DEF = [
   [17, 7, 0.5, -0.5, '#e0447c'], [54, 34, -1.0, 0.5, '#e8a317'], [62, 19, -1.3, 1.3, '#17a2a2'], [64, 60, 0.6, -0.6, '#e5603a'],
   [87, 24, 1.6, -1.2, '#2f80d8'], [93, 73, -1.0, 0.3, '#f08c2a'], [95, 75, 0.7, -0.6, '#9b59b6'], [99, 78, -0.7, 0.6, '#8cc63f']
@@ -481,14 +455,13 @@ const SNAKE_DEF = [
   const cum = [0]; for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   return { h, t, col, pts, cum, len: cum[N] };
 });
-const snakeAt = (s, u) => { // eğri üzerinde yay uzunluğu oranına göre nokta
+const snakeAt = (s, u) => {
   const target = u * s.len; let i = 1; while (i < s.pts.length - 1 && s.cum[i] < target) i++;
   const k = (target - s.cum[i - 1]) / ((s.cum[i] - s.cum[i - 1]) || 1), a = s.pts[i - 1], b = s.pts[i];
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 };
 const snakeOf = (head) => SNAKE_DEF.find((s) => s.h === head);
 
-// Aynı karedeki piyonlar: hepsi görünsün diye kaydırılır ve küçültülür
 const SPREAD = [[[0, 0]], [[-0.2, 0.06], [0.2, 0.06]], [[-0.24, 0.12], [0.24, 0.12], [0, -0.12]], [[-0.24, 0.14], [0.24, 0.14], [-0.24, -0.14], [0.24, -0.14]]];
 const SCALE = [0.82, 0.7, 0.62, 0.58];
 function pieceSpots() {
@@ -501,7 +474,6 @@ function pieceSpots() {
   return out;
 }
 
-// ---------- Akış ----------
 let timer = null;
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, Math.min(2e9, ms / SPD)); };
 function newGame(seats) {
@@ -514,8 +486,6 @@ function newGame(seats) {
   const f = firstRoll();
   closeAll(); lb.bosalt($('lbSlot')); startTurn(f.p); note(T().firstBy(f.s, shortName(f.p)));
 }
-// Başlangıç sırası: herkes bir zar atar, en yüksek atan başlar; eşitlikte yalnız berabere kalanlar yeniden atar
-// ponytail: zarlar kendiliğinden atılır, sonuç yazıyla gösterilir; tek tek zar canlandırması istenirse buraya eklenir
 function firstRoll() {
   let c = active();
   for (;;) {
@@ -536,7 +506,6 @@ function rollDice() {
   if (phase !== 'roll' || busy) return;
   phase = 'rolling'; busy = true;
   const v = forced || 1 + Math.floor(Math.random() * 6); forced = 0;
-  // sonuç zar atılır atılmaz kaydedilir: sayfayı yenileyip kötü zarı geri almak olmaz
   const p = G.turn, r = playRoll(G.pos[p], v, sixes);
   if (G.rolls) G.rolls[p]++;
   if (r.win) { snap = null; try { localStorage.removeItem(KEY + 'game'); } catch (e) {} }
@@ -577,7 +546,6 @@ function resolve(v) {
     nextPlayer();
   });
 }
-// Dilimleri sırayla oynatır; her dilim bitince piyonun gerçek karesi güncellenir
 function runSegs(p, segs, done) {
   let i = 0;
   const next = () => {
@@ -588,10 +556,9 @@ function runSegs(p, segs, done) {
   };
   next();
 }
-let vclock = 0, vlast = performance.now(); // oyun saati: hız kancasıyla ölçeklenir
+let vclock = 0, vlast = performance.now();
 function vt() { const n = performance.now(); vclock += (n - vlast) * SPD; vlast = n; return vclock; }
 const ease = (u) => u * u * (3 - 2 * u);
-// Animasyondaki piyonun anlık konumu: [x, y, yükseklik]
 function animPos(a, now) {
   const s = a.s, u = Math.max(0, Math.min(1, (now - a.t0) / s.dur));
   if (s.k === 'hop') return [s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u, REDUCED ? 0 : Math.sin(Math.PI * u) * 0.5];
@@ -614,7 +581,7 @@ function gameOver(p) {
   $('rankList').innerHTML = order.map((q, k) => `<li class="${k ? '' : 'first'}"><span class="n">${k + 1}</span><span class="d ava" style="background-position:${avaPos(q)}"></span><span>${shortName(q)}${G.seats[q] === 'cpu' ? ' · ' + t.cpu : ''}</span><span class="s">${t.atSquare(G.pos[q])}</span></li>`).join('');
   later(() => { $('winOv').hidden = false; }, 700);
 }
-let snap = null; // son kesinleşen durum: kayıt bunu yazar, canlandırma ortasındaki konumu değil
+let snap = null;
 function commit(pos, turn, sx) { snap = { seats: G.seats, pos: pos.slice(), turn, sixes: sx, rolls: G.rolls && G.rolls.slice() }; save(); }
 function save() {
   if (!G || phase === 'over' || !snap) return;
@@ -622,7 +589,6 @@ function save() {
 }
 function loadSaved() { try { const s = JSON.parse(localStorage.getItem(KEY + 'game')); return s && s.pos && s.seats ? s : null; } catch (e) { return null; } }
 
-// ---------- Zar ----------
 let rx = 0, ry = 0;
 const FACE_ROT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 function spinCube(v) {
@@ -632,7 +598,6 @@ function spinCube(v) {
   const d = $('dice'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
 }
 
-// ---------- Ses ----------
 const Sfx = (() => {
   let ac = null;
   const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
@@ -643,7 +608,7 @@ const Sfx = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  function knock(delay, vol = 0.25, freq = 2000) { // kısa, süzülmüş gürültü: tahta/zar vuruşu
+  function knock(delay, vol = 0.25, freq = 2000) {
     const c = soundOn && ctx(); if (!c) return;
     const t = c.currentTime + delay, len = 0.05, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
@@ -655,15 +620,14 @@ const Sfx = (() => {
     unlock: ctx,
     roll() { [0, 0.08, 0.17, 0.27, 0.4, 0.55, 0.66].forEach((d, k) => knock(d, 0.34 - k * 0.04, 900 + Math.random() * 700)); },
     step() { knock(0, 0.22, 2600); tone(820, 640, 0.035, 0.05, 'triangle'); },
-    ladder() { [392, 494, 587, 784, 988].forEach((f, k) => tone(f, f * 1.01, 0.16, 0.1, 'triangle', k * 0.13)); },   // yükselen arpej
-    snake() { tone(700, 120, 0.9, 0.11, 'sawtooth'); tone(520, 90, 0.9, 0.06, 'sine', 0.05); },                      // alçalan kayış
+    ladder() { [392, 494, 587, 784, 988].forEach((f, k) => tone(f, f * 1.01, 0.16, 0.1, 'triangle', k * 0.13)); },
+    snake() { tone(700, 120, 0.9, 0.11, 'sawtooth'); tone(520, 90, 0.9, 0.06, 'sine', 0.05); },
     bad() { tone(300, 180, 0.18, 0.1, 'triangle'); tone(220, 130, 0.22, 0.1, 'triangle', 0.14); },
     win() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => tone(f, f * 1.01, 0.22, 0.12, 'triangle', k * 0.12)); }
   };
 })();
 const buzz = (p) => { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
-// ---------- Konfeti ----------
 function confetti() {
   if (REDUCED) return;
   const c = $('confetti'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
@@ -677,14 +641,12 @@ function confetti() {
   })(t0);
 }
 
-// ---------- Çizim ----------
 const cv = $('board'), cx = cv.getContext('2d');
 let K = 30, DPR = 1, layer = null, layerKey = '';
 const yatayMq = matchMedia('(orientation: landscape) and (max-height: 500px)');
 function layout() {
-  // tahta, sıra paneliyle birlikte ana alana sığan en büyük boyut
   const m = document.querySelector('main'), cs = getComputedStyle(m), dock = $('dock');
-  const yan = yatayMq.matches; // yatay telefon: tahta ortada, iki yanda en az 130 piksellik paneller (ölçü pencereden)
+  const yan = yatayMq.matches;
   const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
   const w = yan ? vw - 2 * 130 - 16 : m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const h = yan ? vh - 16 : m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - dock.offsetHeight - parseFloat(cs.rowGap || 10);
@@ -697,7 +659,6 @@ function layout() {
 function rrAdd(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function rr(c, x, y, w, h, r) { c.beginPath(); rrAdd(c, x, y, w, h, r); }
 function circ(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
-// Görseller: piyonlar ve karakterler (yüklenemezse düz şekillerle çizilir)
 const IMG = {};
 for (const [k, src] of [['pawns', '../kizma-birader/piyonlar.webp'], ['avatars', '../kizma-birader/karakterler.webp']]) {
   const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = src;
@@ -705,7 +666,7 @@ for (const [k, src] of [['pawns', '../kizma-birader/piyonlar.webp'], ['avatars',
 const PASTEL = ['#f7ead2', '#f9dcc4', '#f6d3d6', '#e4d8f0', '#d4e0f0', '#d3ead9', '#ece9c6'];
 const sqColor = (n) => { const i = n - 1, r = Math.floor(i / 10), c = r % 2 ? 9 - i % 10 : i % 10; return PASTEL[(c * 2 + r * 3) % PASTEL.length]; };
 
-function paintWood(c, x, y, w, h, r) { // meşe çerçeve: degrade + ince damarlar
+function paintWood(c, x, y, w, h, r) {
   rr(c, x, y, w, h, r); const g = c.createLinearGradient(x, y, x + w, y + h);
   g.addColorStop(0, '#c58a4b'); g.addColorStop(0.5, '#a56b33'); g.addColorStop(1, '#8a5527'); c.fillStyle = g; c.fill();
   c.save(); rr(c, x, y, w, h, r); c.clip(); let sd = 7;
@@ -731,7 +692,7 @@ function drawSnake(c, s) {
   const P = s.pts, N = P.length, L = [], R = [];
   for (let i = 0; i < N; i++) {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, u = i / (N - 1);
-    const w = 0.2 * (1 - 0.82 * Math.pow(u, 1.2)) + 0.012; // yarı kalınlık: boyundan kuyruğa incelir
+    const w = 0.2 * (1 - 0.82 * Math.pow(u, 1.2)) + 0.012;
     L.push([P[i][0] - dy / d * w, P[i][1] + dx / d * w]); R.push([P[i][0] + dy / d * w, P[i][1] - dx / d * w]);
   }
   const poly = (off, pts) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0] + off, q[1] + off * 1.4) : c.moveTo(q[0] + off, q[1] + off * 1.4))); };
@@ -739,15 +700,13 @@ function drawSnake(c, s) {
   body(0.05); c.fillStyle = 'rgba(40,20,5,.25)'; c.fill();
   body(0); c.fillStyle = s.col; c.fill(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 0.035; c.stroke();
   c.save(); body(0); c.clip();
-  for (let i = 2; i < N - 1; i++) { // halka desen
+  for (let i = 2; i < N - 1; i++) {
     if (Math.floor(i / 3) % 2 === 0) { c.beginPath(); c.moveTo(...L[i]); c.lineTo(...L[i + 1]); c.lineTo(...R[i + 1]); c.lineTo(...R[i]); c.closePath(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(); }
   }
-  // sırt parlaklığı
   c.beginPath(); P.forEach((q, i) => { const k = i / (N - 1), a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, w = 0.2 * (1 - 0.82 * Math.pow(k, 1.2)) * 0.45; const x = q[0] - dy / d * w, y = q[1] + dx / d * w; i ? c.lineTo(x, y) : c.moveTo(x, y); });
   c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 0.03; c.stroke();
   c.restore();
   const h = P[0];
-  // kafa: yuvarlak, izleyiciye bakar
   const g = c.createRadialGradient(h[0] - 0.07, h[1] - 0.09, 0.02, h[0], h[1], 0.27);
   g.addColorStop(0, s.col); g.addColorStop(1, s.col);
   circ(c, h[0], h[1], 0.285); c.fillStyle = s.col; c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 0.035; c.stroke();
@@ -762,29 +721,23 @@ function drawSnake(c, s) {
 function drawStar(c, x, y, R, r) {
   c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath();
 }
-// Durağan katman: yalnızca boyut değişince yeniden çizilir
 function paintLayer() {
   const key = cv.width + 'x' + cv.height; if (layer && layerKey === key) return; layerKey = key;
   if (!layer) layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
   const c = layer.getContext('2d'); c.setTransform(DPR * K, 0, 0, DPR * K, 0, 0); c.clearRect(0, 0, WW, HH);
   c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 0.35; c.shadowOffsetY = 0.1; paintWood(c, 0.04, 0.02, WW - 0.08, HH - 0.12, 0.38); c.restore();
   paintWood(c, 0.04, 0.02, WW - 0.08, HH - 0.12, 0.38);
-  // kareler
   for (let n = 1; n <= 100; n++) { const [x, y] = sq(n); c.fillStyle = n === 100 ? '#f8dc7a' : sqColor(n); c.fillRect(x - 0.5, y - 0.5, 1, 1); }
   c.strokeStyle = 'rgba(120,80,40,.16)'; c.lineWidth = 0.02; c.beginPath();
   for (let i = 0; i <= 10; i++) { c.moveTo(M + i, M); c.lineTo(M + i, M + 10); c.moveTo(M, M + i); c.lineTo(M + 10, M + i); } c.stroke();
   c.strokeStyle = 'rgba(50,25,5,.7)'; c.lineWidth = 0.07; c.strokeRect(M, M, 10, 10);
-  // alt şerit: oyun dışı piyonların tepsisi
   const sy = M + 10 + 0.06; c.fillStyle = 'rgba(60,30,8,.18)'; rr(c, M, sy, 10, STRIP - 0.06, 0.2); c.fill();
   rr(c, TRAY.x, TRAY.y, TRAY.w, TRAY.h, 0.2); const tg = c.createLinearGradient(0, TRAY.y, 0, TRAY.y + TRAY.h); tg.addColorStop(0, '#1d6a3a'); tg.addColorStop(1, '#2a8a4d'); c.fillStyle = tg; c.fill();
   c.strokeStyle = 'rgba(30,15,3,.65)'; c.lineWidth = 0.05; c.stroke();
-  // merdivenler, yılanlar
   for (const [lo, hi] of Object.entries(LADDERS)) drawLadder(c, sq(+lo), sq(hi));
   for (const s of SNAKE_DEF) drawSnake(c, s);
-  // 100. karedeki yıldız
   const [sx, s2y] = sq(100); c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 0.1; c.shadowOffsetY = 0.04;
   drawStar(c, sx, s2y + 0.02, 0.5, 0.25); c.fillStyle = '#f5b400'; c.fill(); c.strokeStyle = '#b97800'; c.lineWidth = 0.04; c.lineJoin = 'round'; c.stroke(); c.restore();
-  // numaralar en üstte: çizgilerin ve yılanların üstünde de okunur
   c.textBaseline = 'top'; c.font = '800 0.3px Inter, system-ui, sans-serif'; c.lineJoin = 'round'; c.textAlign = 'left';
   for (let n = 1; n <= 100; n++) {
     const [x, y] = sq(n);
@@ -792,7 +745,6 @@ function paintLayer() {
     c.lineWidth = 0.1; c.strokeStyle = 'rgba(255,250,238,.95)'; c.strokeText(n, x - 0.45, y - 0.46); c.fillStyle = '#5b3a1c'; c.fillText(n, x - 0.45, y - 0.46);
   }
 }
-// Piyon: plastik görsel; tabanı karenin ortasına oturur
 function pawn(c, x, y, s, p, lift = 0, squash = 0) {
   c.save();
   c.fillStyle = `rgba(0,0,0,${Math.max(0.08, 0.32 - lift * 0.4)})`; c.beginPath(); c.ellipse(x, y + s * 0.3, s * 0.34, s * 0.12, 0, 0, Math.PI * 2); c.fill();
@@ -808,7 +760,7 @@ function avatar(c, p, x, y, r) {
   if (IMG.avatars) { const w = IMG.avatars.width / 4; c.drawImage(IMG.avatars, p * w, 0, w, IMG.avatars.height, x - r, y - r, r * 2, r * 2); } else { c.fillStyle = COLS[p]; c.fill(); }
   c.restore();
 }
-const landT = new Map(); // piyon inişinde kısa ezilme
+const landT = new Map();
 function landed(p) { landT.set(p, vclock); }
 function drawStrip(c, now) {
   const a = active(), x0 = M + 3.25, cellW = (10 - 3.25) / a.length, cy = M + 10 + STRIP / 2 + 0.03;
@@ -823,7 +775,6 @@ function drawStrip(c, now) {
 let lastNow = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  // oyun süresi kurulum penceresi kapalıyken sayılır; sekme gizliyken kare gelmez, dönüşteki ilk kare en çok 1 sn sayılır
   if (G && phase !== 'over' && $('setupOv').hidden) G.ms += Math.min(1000, Math.max(0, now - lastNow));
   lastNow = now;
   paintLayer();
@@ -843,7 +794,6 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// ---------- Arayüz ----------
 function msg(s) { $('turnMsg').textContent = s; }
 function note(s) { msg(s); toast(s, COLS[G.turn]); }
 function updateDock() {
@@ -886,14 +836,14 @@ function applyLang() {
   $('dice').setAttribute('aria-label', t.rollAria); cv.setAttribute('aria-label', t.board);
   $('langBtn').innerHTML = lang === 'tr' ? '<span style="color:#fff">TR</span>&nbsp;|&nbsp;EN' : 'TR&nbsp;|&nbsp;<span style="color:#fff">EN</span>';
   renderSetup(); render();
-  if (G && phase === 'over') { /* sonuç listesi dile bağlı: yeniden yaz */ $('winTitle').textContent = (humans() === 1 && G.seats[G.winner] === 'human') ? t.youWin : t.wins(shortName(G.winner)); $('winSub').textContent = t.winSub; }
+  if (G && phase === 'over') {  $('winTitle').textContent = (humans() === 1 && G.seats[G.winner] === 'human') ? t.youWin : t.wins(shortName(G.winner)); $('winSub').textContent = t.winSub; }
 }
 function applySound() { $('soundIco').textContent = soundOn ? '🔊' : '🔇'; $('soundBtn').setAttribute('aria-pressed', soundOn); }
 
 $('dice').addEventListener('click', () => { Sfx.unlock(); if (G && G.seats[G.turn] === 'human') rollDice(); });
 addEventListener('keydown', (e) => {
   if (!G || !$('setupOv').hidden || !$('rulesOv').hidden || !$('winOv').hidden) return;
-  if (e.key === ' ' && document.activeElement === $('dice')) return; // düğme kendi tıklamasını verir
+  if (e.key === ' ' && document.activeElement === $('dice')) return;
   if ((e.key === ' ' || e.key === 'Enter') && phase === 'roll' && G.seats[G.turn] === 'human' && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); rollDice(); }
 });
 $('seats').addEventListener('click', (e) => {
@@ -919,7 +869,6 @@ $('rulesOv').addEventListener('click', (e) => { if (e.target.id === 'rulesOv') $
 $('againBtn').addEventListener('click', () => newGame(G.seats));
 $('toMenuBtn').addEventListener('click', () => { window.sheetWant = true; openSetup(); });
 $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; applySound(); try { localStorage.setItem(KEY + 'sound', soundOn ? '1' : '0'); } catch (e) {} if (soundOn) Sfx.unlock(); });
-// Tam ekran: desteklemeyen tarayıcıda (iPhone Safari) düğme gizlenir
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fsBtn').hidden = true;
 $('fsBtn').addEventListener('click', () => {
   const d = document, el = d.documentElement;
@@ -936,7 +885,6 @@ document.addEventListener('fullscreenchange', () => layout()); document.addEvent
 if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(document.querySelector('main'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
-// Test kancası: hızlandırma, zarı zorlama, konum atama (oyun akışını değiştirmez)
 window.__rids = {
   speed(k) { SPD = k; }, force(v) { forced = v; }, setPos(p, n) { G.pos[p] = n; }, setRolls(p, n) { G.rolls[p] = n; }, setMs(ms) { G.ms = ms; }, get G() { return G; }, get phase() { return phase; },
   spots: pieceSpots, get anims() { return anims; }, vt, layoutNow: layout, playRoll
@@ -962,7 +910,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
   new MutationObserver(() => { if (H.classList.contains('rgSet')) labels(); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
-<!-- Kurulum penceresi ekrana sığsın: taşarsa boşluklar daralır, yatayda bölümler sütunlara dizilir -->
 <style id="fitSetupCss">
 #setupOv > .fz1 > h2 { font-size: 21px; margin-bottom: 2px; }
 #setupOv > .fz1 > .sub { font-size: 12.5px; margin-bottom: 6px; }
@@ -1027,7 +974,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
   later();
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -1045,7 +991,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -1085,7 +1030,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };
@@ -1112,7 +1056,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
 })();
 </script>
 <style id="sheetCss">
-/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
 #setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes sUp { from { transform: translateY(100%); } }
@@ -1157,11 +1100,9 @@ layout(); applyLang(); applySound(); openSetup(); render();
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
   #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
-/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
 #setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }
@@ -1206,7 +1147,6 @@ layout(); applyLang(); applySound(); openSetup(); render();
 #setupOv .add { border-color: #d9b878; color: #a15c0b; }
 #setupOv .tval output, #setupOv .mrow output { color: #3a210c; } #setupOv .tval small, #setupOv .mrow { color: #7a5a3a; }
 #setupOv .resSub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
-/* ayarlar penceresi (üst çubuk): krem, altta (yatayda sağda) */
 html.rgSet .top { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 html .top .in { max-width: 560px; margin: auto auto 0; border-radius: 26px 26px 0 0; border: 0; background: #fbf5e8; color: #3a210c; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
 html .top .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }

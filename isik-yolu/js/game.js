@@ -1,5 +1,4 @@
 'use strict';
-// Işık Yolu: aynaları yerleştir, lazeri yönlendir, bütün kristalleri yak
 (function () {
   const $ = (id) => document.getElementById(id);
   const LEVELS = window.IY_LEVELS;
@@ -7,14 +6,12 @@
   const PIECE_NAME = { m: 'Ayna', s: 'Bölücü' };
   const GROUPS = [['Atölye', 0, 10], ['Kristal mağarası', 10, 20], ['Laboratuvar', 20, 30]];
 
-  // ---- kayıt ----
   const SAVE_KEY = 'isikyolu_v1';
   let save = { lv: {}, sfx: true, help: false };
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) {}
   const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
   const say = (olay, ad) => { if (window.rgSay) window.rgSay(olay, ad); };
 
-  // ---- ses ----
   let ac = null;
   function actx() {
     if (!save.sfx) return null;
@@ -39,7 +36,6 @@
     no: () => tone(240, 170, 0.12, 0.08, 'triangle'),
   };
 
-  // ---- ekranlar ----
   let screen = 'home';
   function show(id) {
     for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
@@ -51,7 +47,6 @@
   let toastT = 0;
   function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2200); }
 
-  // ---- çizim ----
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   const BEAM = { glow: 'rgba(255,70,120,.32)', mid: '#ff5c8a', core: '#fff3f6' };
   function drawTile(c, k, x, y) {
@@ -96,13 +91,11 @@
     c.save(); c.translate(cx, cy);
     c.beginPath(); c.arc(0, k * 0.04, k * 0.3, 0, 7); const g = c.createRadialGradient(-k * 0.1, -k * 0.08, k * 0.02, 0, 0, k * 0.34); g.addColorStop(0, '#5c6077'); g.addColorStop(1, '#1b1e2e'); c.fillStyle = g; c.fill();
     c.lineWidth = Math.max(1.5, k * 0.045); c.strokeStyle = INK; c.stroke();
-    // diken
     c.fillStyle = '#343a52'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.save(); c.rotate(a); c.beginPath(); c.moveTo(-k * 0.05, -k * 0.3); c.lineTo(0, -k * 0.42); c.lineTo(k * 0.05, -k * 0.3); c.fill(); c.restore(); }
     const blink = lit ? (Math.sin(t * 20) > 0 ? 1 : 0.4) : 0.55 + 0.25 * Math.sin(t * 2.5);
     c.beginPath(); c.arc(0, k * 0.04, k * 0.11, 0, 7); c.fillStyle = `rgba(255,${lit ? 40 : 70},${lit ? 40 : 60},${blink})`; c.shadowColor = '#ff3b3b'; c.shadowBlur = k * (lit ? 0.7 : 0.25); c.fill(); c.shadowBlur = 0;
     c.restore();
   }
-  // ayna ve bölücü: o 0 '/', 1 '\'. kind: 'mine' oyuncu, 'fix' sabit, 'rot' döndürülebilir, 'ghost' ipucu
   function drawMirror(c, k, cx, cy, t, o, kind, alpha) {
     c.save(); c.translate(cx, cy); c.globalAlpha = alpha == null ? 1 : alpha;
     const base = kind === 'mine' ? (t === 's' ? ['#d0bfff', '#7048e8'] : ['#66d9e8', '#1098ad']) : kind === 'rot' ? ['#ffc078', '#f76707'] : kind === 'ghost' ? ['#ffffff', '#ced4da'] : ['#a5b0d6', '#5c6a9e'];
@@ -125,7 +118,6 @@
     path(); c.strokeStyle = BEAM.glow; c.lineWidth = k * (0.3 + 0.03 * Math.sin(t * 9)); c.stroke();
     path(); c.strokeStyle = BEAM.mid; c.lineWidth = k * 0.12; c.stroke();
     path(); c.strokeStyle = BEAM.core; c.lineWidth = k * 0.045; c.stroke();
-    // akan ışık
     path(); c.setLineDash([k * 0.06, k * 0.34]); c.lineDashOffset = -t * k * 3; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = k * 0.09; c.stroke(); c.setLineDash([]);
     c.restore();
   }
@@ -152,7 +144,6 @@
     for (const p of pieces) { if (opt.drag && opt.drag.p === p) continue; drawMirror(c, k, (p.x + 0.5) * k, (p.y + 0.5) * k, p.t, p.o, 'mine'); }
   }
 
-  // ---- bölüm durumu ----
   let L = null, li = 0, P = null, pieces = [], rot = [], res = null, moves = 0, hintUsed = false, ghost = null, solved = false, pulse = {}, lastLit = 0;
   let k = 40, cv = $('board'), cx = cv.getContext('2d'), animT = 0, lastT = 0, dpr = 1;
   const invLeft = (t) => (L.inv[t] || 0) - pieces.filter((p) => p.t === t).length;
@@ -205,7 +196,6 @@
     for (const s of document.querySelectorAll('#slots .slot')) { const n = invLeft(s.dataset.t); s.querySelector('.n').textContent = n; s.classList.toggle('empty', n <= 0); }
   }
 
-  // ---- giriş ----
   let drag = null;
   const cellAt = (e, lift) => {
     const r = cv.getBoundingClientRect();
@@ -260,7 +250,6 @@
   });
   $('hintBtn').addEventListener('click', () => {
     if (solved) return; Sfx.tap();
-    // doğru yerde olmayan ilk çözüm parçası, gerekiyorsa çevrilecek döner ayna
     const ok = (s) => pieces.some((p) => p.x === s.x && p.y === s.y && p.t === s.t && p.o === s.o);
     const next = L.sol.find((s) => !ok(s));
     const wrongRot = (L.rot || []).map((o, i) => (o !== rot[i] ? i : -1)).filter((i) => i >= 0);
@@ -291,7 +280,6 @@
   $('winLevels').addEventListener('click', () => { $('winOv').hidden = true; show('levels'); });
   for (const b of document.querySelectorAll('.back')) b.addEventListener('click', () => { Sfx.tap(); if (screen === 'game') show('levels'); else show('home'); });
 
-  // ---- yardım ----
   function openHelp() {
     const box = $('legend'); box.innerHTML = '';
     const rows = [
@@ -311,7 +299,6 @@
   }
   $('helpOk').addEventListener('click', () => { $('helpOv').hidden = true; save.help = true; store(); actx(); });
 
-  // ---- bölüm listesi ----
   function drawLevels() {
     const box = $('lvList'); box.innerHTML = '';
     let sum = 0; for (const lv of LEVELS) sum += (save.lv[lv.id] && save.lv[lv.id].s) || 0;
@@ -333,7 +320,6 @@
     }
   }
 
-  // ---- ana ekran: kendi kendine çözülen bölüm ----
   const DEMO = ['13', '9', '22', '17'];
   let demo = null, dk = 20, dcv = $('demo'), dcx = dcv.getContext('2d'), demoN = 0;
   function startDemo() {
@@ -372,7 +358,6 @@
   for (const b of document.querySelectorAll('.sndBtn')) b.addEventListener('click', () => { save.sfx = !save.sfx; store(); sndIcon(); if (save.sfx) { actx(); Sfx.tap(); } });
   sndIcon();
 
-  // ---- döngü ----
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now; animT += dt;
@@ -390,7 +375,6 @@
   }
   requestAnimationFrame(frame);
 
-  // ---- boyut ----
   function fit() {
     dpr = Math.min(2.5, window.devicePixelRatio || 1);
     if (screen === 'game' && P) {
@@ -401,7 +385,6 @@
     if (screen === 'home') fitDemo();
   }
   addEventListener('resize', fit);
-  // Android geri tuşu yok; Escape ile bir geri
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('winOv').hidden) { $('winOv').hidden = true; show('levels'); } else if (screen === 'game') show('levels'); else if (screen === 'levels') show('home'); } });
 
   window.__iy = { open: (i) => openLevel(i), get pieces() { return pieces; }, set pieces(v) { pieces = v; recalc(); }, get rot() { return rot; }, set rot(v) { rot = v; recalc(); }, get res() { return res; } };

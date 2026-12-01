@@ -1,22 +1,10 @@
-// Ortak sıralama tablosu (Firebase Realtime Database, SDK'sız REST). Solo Test, Sulu Halka, Mangala ve Yılan Merdiven kullanır.
-// Okuma herkese açık. Oyuncu ilk kez sıralamaya girerken bir takma ad seçer, anonim oturum o an açılır;
-// e-posta ya da gerçek kimlik istenmez. Kurallar: firebase/database.rules.json (Realtime Database > Rules).
-// Kayıt: lb/<pano>/all/<uid> ve lb/<pano>/w/<hafta>/<uid> = { n: ad, s: sıra puanı (düşük iyi), d: süre (sn/10), p?: piyon, taş ya da zar atışı, t: sunucu zamanı }
-// Kullanım:
-//   const lb = RidsSiralama({ panolar: [{ id, tr, en }], dil: () => 'tr', bicim: (kayit, dil) => '01:02.3', olay: (ad) => {} });
-//   lb.ac(panoId, sekme?)              sıralama penceresini açar (sekme: 'hafta' ya da 'tum')
-//   lb.tumListe(panoId)                tüm zamanlar listesi (ilk 100, sıralı); lb.benimUid() bu tarayıcının kimliği
-//   lb.bitti(yuvaEl, panoId, skor)     oyun sonunda skoru ({ s, d, p? }) gönderir, sonucu yuvaEl içine yazar
-//   lb.bosalt(yuvaEl)                  yuvayı temizler, süren gönderimin sonucu artık yazılmaz
 (function () {
   const API_KEY = 'AIzaSyAy5_7W7xUp9OqVP_y6ZnrdJcvXP8qOm8s';
   const DB = 'https://ridsgames-web-default-rtdb.europe-west1.firebasedatabase.app';
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts';
   const TOKEN = 'https://securetoken.googleapis.com/v1/token';
-  // Haftalar pazartesi 00:00'da (Türkiye saati, UTC+3) başlar
   const HAFTA = 604800000, KAYMA = 270000000;
   const ANAHTAR = 'rids_lb', ILK = 10, GETIR = 100, TAZE = 20000;
-  // currentScript yalnız betik ilk çalışırken dolu
   const GIZLILIK = new URL('../web-gizlilik.html', document.currentScript ? document.currentScript.src : location.href).href;
 
   const METIN = {
@@ -50,7 +38,6 @@
     },
   };
 
-  // --- yerel kayıt: { ad, uid, rt, it, son, panolar: { pano: [hafta, ...] } } ---
   function oku() {
     try { return JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; }
   }
@@ -59,7 +46,6 @@
   }
   const haftaNo = (ms) => Math.floor(((ms || Date.now()) + KAYMA) / HAFTA);
 
-  // --- ağ ---
   async function istek(url, ayar) {
     const ac = new AbortController(), zaman = setTimeout(() => ac.abort(), 12000);
     try {
@@ -86,10 +72,9 @@
         yaz(k);
         return k;
       } catch (e) {
-        if (e.status !== 400) throw e; // bağlantı sorunu: kimlik korunur
+        if (e.status !== 400) throw e;
       }
     }
-    // ilk kez ya da kimlik geçersiz: yeni anonim kimlik
     const j = await istek(`${AUTH}:signUp?key=${API_KEY}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
     });
@@ -97,7 +82,6 @@
     yaz(k);
     return k;
   }
-  // Oturum gerektiren yazım; jeton reddedilirse bir kez yenileyip dener
   async function yazim(yol, yontem, veri) {
     let k = await oturum();
     try { return await db(yol, yontem, veri(k), k.it); } catch (e) {
@@ -107,7 +91,6 @@
     }
   }
 
-  // Liste: ilk 100, puana (eşitse önce gelene) göre sıralı. Kısa süre önbellekte tutulur.
   const onbellek = {};
   async function liste(pano, hafta) {
     const yol = hafta ? `lb/${pano}/w/${hafta}` : `lb/${pano}/all`;
@@ -119,20 +102,16 @@
     return veri;
   }
   const temizle = () => { for (const y in onbellek) delete onbellek[y]; };
-  // Eşit puanlar aynı sırayı paylaşır; ilk 100'de yoksa null
   function siraBul(veri, uid) {
     const ben = veri.find((x) => x.uid === uid);
     return ben ? 1 + veri.filter((x) => x.s < ben.s).length : null;
   }
 
-  // --- ad denetimi ---
-  // Engelli kökler base64 içinde (kaynakta küfür listesi açık durmasın). Ön ek: * içinde geçerse, ^ kelime başında, = tam kelime
   const YASAK = atob('Km9yb3NwdSwqc2lrdGlyLCpzaWtpcyxec2lrLCp5YXJhaywqYW1jaWssKmFtaW5ha28sPWFtaW5hLCpwZXpldmVuaywqZ2F2YXQsKmthaHBlLCppYm5lLCpwdXN0LCprYWx0YWssKnN1cnR1aywqeWF2c2FrLCpnb3R2ZXJlbixeZ290dSw9Z290LD1hbWssPWFtcSw9YXEsPW1rLD1vYywqZnVjaywqc2hpdCwqYml0Y2gsKmN1bnQsKndob3JlLCpzbHV0LF5uaWdlciw9bmlnYSxeZmFnbywqcG9ybiwqcGVuaXMsKnZhZ2luYSwqaGl0bGVyLD1uYXppLCpyaWRzZ2FtZSw9YWRtaW4sPW1vZGVyYXRvciw9eW9uZXRpY2k=').split(',');
   const HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '€': 'e' };
   function sade(s) {
     return s.toLocaleLowerCase('tr').replace(/i̇|[çğıöşü013457@$€]/g, (c) => HARF[c]).normalize('NFD').replace(/[̀-ͯ]/g, '');
   }
-  // \p{L} kalıbını tanımayan eski tarayıcıda betiğin tamamı açılmasın diye kalıp sonradan kurulur
   let AD_KALIP;
   try { AD_KALIP = new RegExp('^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*[\\p{L}\\p{N}.]$', 'u'); }
   catch (e) { AD_KALIP = /^[^\s ._-][^\s]*(?: [^\s]+)*$/; }
@@ -140,7 +119,6 @@
     const ad = String(ham || '').replace(/\s+/g, ' ').trim();
     if (ad.length < 3 || ad.length > 16 || !AD_KALIP.test(ad)) return { hata: 'adKisa' };
     const kelimeler = sade(ad).split(/[^a-z]+/).filter(Boolean).map((w) => w.replace(/(.)\1+/g, '$1'));
-    // "o r o s p u" gibi harf harf yazımda kelimeler birleştirilip de bakılır
     const parcalar = kelimeler.some((w) => w.length <= 2) ? kelimeler.concat(kelimeler.join('')) : kelimeler;
     const kotu = YASAK.some((y) => {
       const kok = y.slice(1);
@@ -151,7 +129,6 @@
     return kotu ? { hata: 'adUygunsuz' } : { ad };
   }
 
-  // --- skor gönderimi ---
   async function gonder(pano, skor) {
     const k = await oturum();
     const h = haftaNo();
@@ -179,7 +156,6 @@
     };
   }
 
-  // Ad değişimi: bu cihazdan girilen tablolardaki tüm zamanlar ve bu haftanın kayıtları
   async function adDegistir(ad) {
     const k = oku();
     k.ad = ad;
@@ -190,7 +166,6 @@
       yollar.push(`lb/${pano}/all/${k.uid}/n`);
       if (haftalar.includes(h)) yollar.push(`lb/${pano}/w/${h}/${k.uid}/n`);
     }
-    // kayıt panelden silinmiş olabilir: her yol ayrı yazılır, olmayanın hatası yok sayılır
     await Promise.all(yollar.map((y) => yazim(y, 'PUT', () => ad).catch(() => {})));
     temizle();
   }
@@ -204,14 +179,12 @@
         for (const h of haftalar) yama[`${pano}/w/${h}/${k.uid}`] = null;
       }
       if (Object.keys(yama).length) await yazim('lb', 'PATCH', () => yama);
-      // anonim hesap da silinir
       try { await istek(`${AUTH}:delete?key=${API_KEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: oku().it }) }); } catch (e) {}
     }
     try { localStorage.removeItem(ANAHTAR); } catch (e) {}
     temizle();
   }
 
-  // --- görünüm ---
   const CSS = `
 .lb-ort{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Inter,system-ui,-apple-system,sans-serif;color:#e2e8f0;user-select:text;-webkit-user-select:text}
 .lb-kutu{width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid var(--lb-vurgu-ac);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
@@ -397,7 +370,6 @@
       x.focus();
     }
 
-    // Ad formu: hem oyun sonu yuvasında hem pencerenin altında kullanılır
     function adFormu(kap, deger, tamam, vazgec) {
       const t = m();
       const form = el('form', 'lb-form');
@@ -435,7 +407,6 @@
       yuva.replaceChildren();
     }
 
-    // Oyun sonu: skor gönderilir, sonuç yuvaya yazılır
     function bitti(yuva, panoId, skor) {
       bosalt(yuva);
       const no = yuva.lbNo;
@@ -496,7 +467,6 @@
 
     return { ac, bitti, bosalt, kapat, tumListe: (p) => liste(p, null), benimUid: () => oku().uid };
   };
-  // Süre biçimi: onda bir saniye -> 01:02.3
   window.RidsSiralama.sure = (d) => {
     const sn = Math.floor(d / 10);
     return String(Math.floor(sn / 60)).padStart(2, '0') + ':' + String(sn % 60).padStart(2, '0') + '.' + (d % 10);

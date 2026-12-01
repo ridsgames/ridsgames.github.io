@@ -35,7 +35,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Üst çubuk yok: sağ üstte ayarlar (ve varsa skor), sağ altta tam ekran. Oyun alanı ekranın tamamı. */
 .top { display: contents; }
 .fab { position: fixed; z-index: 26; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: rgba(2, 6, 23, .62); border: 1px solid rgba(148, 163, 184, .32); color: #e2e8f0; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .15s, transform .1s; }
@@ -64,7 +63,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scoreBody tr.me td { background: rgba(8, 145, 178, .22); }
 .scoreBody .sn { font-size: 13px; color: var(--dim); text-align: center; margin: 0; }
 
-/* Pencereler */
 .ov { position: fixed; inset: 0; z-index: 27; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(2, 6, 23, .78); backdrop-filter: blur(6px); }
 .card {
   width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; border-radius: 20px; padding: 22px 20px 20px;
@@ -114,7 +112,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 main { flex: 1; min-height: 0; width: 100%; max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; }
 .panel { border-radius: 16px; background: rgba(2, 6, 23, .66); border: 1px solid rgba(148, 163, 184, .18); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
-/* Yatay telefon: pencereler iki sütun */
 @media (orientation: landscape) and (max-height: 500px) {
   main { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   #setupOv .card { max-width: 680px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: start; padding: 14px 18px 0; }
@@ -129,16 +126,13 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 72rem; margin: 0 auto; di
   #winOv .btns { grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 10px; }
 }
 
-/* Telefon ve dokunmatik: kenar boşlukları dar */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) {
   main { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 6px; }
 }
 
-/* Sağ üstteki ayarlar düğmesinin altına denk gelen üst satırlar yer açar */
 main > :is(.hud, .opps, .bar, .info, .pls):first-child, .scr > .head:first-child, main > .side:first-child > .ballbar:first-child { margin-right: 46px; }
 
 
-/* ---------- Oyuna özel ---------- */
 main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; gap: 10px; align-items: stretch; max-width: 600px; }
 .score { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pl { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: rgba(2, 6, 23, .6); border: 1.5px solid rgba(148, 163, 184, .18); min-width: 0; transition: border-color .2s, background .2s; }
@@ -148,7 +142,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 .dk.b, .d.b { background: radial-gradient(circle at 35% 30%, #4b5563, #0b0f19 70%); box-shadow: inset 0 -2px 3px rgba(255, 255, 255, .08), 0 2px 4px rgba(0, 0, 0, .55); }
 .dk.w, .d.w { background: radial-gradient(circle at 35% 30%, #ffffff, #d1d5db 75%); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .18), 0 2px 4px rgba(0, 0, 0, .45); }
 .bw { display: flex; align-items: center; justify-content: center; min-height: 0; }
-/* Tahta: 15×15 çizgi, taşlar kesişim noktalarına konur */
 .board { --s: 320px; --ln: rgba(69, 39, 12, .8); width: var(--s); height: var(--s); display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); padding: calc(var(--s) / 60); border-radius: 12px; touch-action: manipulation;
   background: linear-gradient(135deg, #e9bd73, #d29a55 55%, #c4873f); border: 2px solid #78350f; box-shadow: inset 0 0 0 2px rgba(146, 64, 14, .35), 0 12px 30px rgba(0, 0, 0, .5); }
 .q { position: relative; display: grid; place-items: center; cursor: pointer; min-width: 0; min-height: 0; }
@@ -188,11 +181,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 }
 
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="gomoku" data-name="Gomoku"></script>
 </head>
 <body>
@@ -220,7 +211,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 
 <div class="toast" id="toast" role="status"></div>
 
-<!-- Ayarlar -->
 <div class="ov" id="setOv" hidden>
   <div class="card sheet" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <a id="homeLink" class="logo" href="../" aria-label="Ridsgames ana sayfa">
@@ -238,7 +228,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Skor tablosu -->
 <div class="ov" id="scoreOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="scoreTitle">
     <h2 id="scoreTitle">Skor tablosu</h2>
@@ -247,7 +236,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Yeni oyun -->
 <div class="ov sOv" id="setupOv" hidden>
   <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <div class="grab"></div>
@@ -304,7 +292,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   $('sChg').addEventListener('click', () => sheetOpen(!$('sSheet').classList.contains('open')));
 })();
 </script>
-<!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle" tabindex="-1">Nasıl oynanır?</h2>
@@ -314,7 +301,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Oyun sonu -->
 <div class="ov" id="winOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy" id="winIco">🏆</div>
@@ -331,7 +317,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 </div>
 
 <script>
-// ---------- Ortak: dil, ses, pencereler, sayaç ----------
 const COMMON = {
   tr: { homeLabel: 'Ridsgames ana sayfa', settings: 'Ayarlar', scoreT: 'Skor tablosu', soundOn: 'Ses açık', soundOff: 'Ses kapalı', newGame: 'Yeni oyun', rules: 'Kurallar', sound: 'Ses', fs: 'Tam ekran', langLabel: 'Dil değiştir', rights: 'Tüm hakları saklıdır.',
     start: 'Başla', back: 'Oyuna dön', again: 'Tekrar oyna', view: 'Tahtaya bak', toMenu: 'Ayarları değiştir', rulesTitle: 'Nasıl oynanır?', ok: 'Tamam', sec: 'sn',
@@ -386,7 +371,7 @@ const OVS = ['setOv', 'scoreOv', 'setupOv', 'rulesOv', 'winOv'];
 function closeAll() { for (const id of OVS) $(id).hidden = true; sheetDown(); }
 const anyOpen = () => OVS.some((id) => !$(id).hidden);
 const segPress = (id, attr, val) => document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', b.dataset[attr] === String(val)));
-function showEnd(o) { // o: { ico, title, sub, score, lost, stats: [[ad, değer]] }
+function showEnd(o) {
   closeAll();
   $('winIco').textContent = o.ico; $('winTitle').textContent = o.title; $('winSub').textContent = o.sub || '';
   $('winScore').textContent = o.score || ''; $('winScore').hidden = !o.score; $('winScore').classList.toggle('lost', !!o.lost);
@@ -395,7 +380,6 @@ function showEnd(o) { // o: { ico, title, sub, score, lost, stats: [[ad, değer]
 }
 
 
-// ---------- Oyun ----------
 const STR = {
   tr: { ...COMMON.tr, title: 'Gomoku | Ridsgames', game: 'Gomoku',
     setupSub: '15×15 tahtada sırayla taş koy. Beş taşı yan yana, alt alta ya da çapraz ilk dizen kazanır.',
@@ -447,8 +431,6 @@ const cfOn = () => store.get('confirm', matchMedia('(pointer: coarse)').matches 
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
 
-// ---------- Motor ----------
-// Tahtadaki her beşlik pencere (5 nokta) ve iki ucundaki komşu nokta. Tam beş kuralında ucunda kendi taşı olan pencere beş vermez (altılı olur).
 const WC = [], WF = [], CW = [], CA = [], NB = [];
 for (let i = 0; i < NN; i++) { CW.push([]); CA.push([]); NB.push([]); }
 for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -463,13 +445,13 @@ for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
   for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if ((a || b) && inB(r + a, c + b)) NB[r * N + c].push((r + a) * N + c + b);
 }
 const V = [0, 1, 12, 160, 2500, 0], WIN = 1e7;
-const ATK = [7, 35, 800, 15000, 800000], DEF = [0, 15, 400, 1800, 100000]; // hamle sıralama: kendi/rakip penceresindeki taş sayısına göre
+const ATK = [7, 35, 800, 15000, 800000], DEF = [0, 15, 400, 1800, 100000];
 function mk(b, exact) {
   const E = { b: new Int8Array(NN), n: [null, new Int8Array(WC.length), new Int8Array(WC.length)], S: [0, 0, 0], F: [0, 0, 0], nb: new Int8Array(NN), exact, left: NN };
   b.forEach((p, i) => { if (p) put(E, i, p); });
   return E;
 }
-function eff(E, w, p) { // pencerede p'nin işe yarar taş sayısı; rakip taşı varsa ya da (tam beşte) ucunda kendi taşı varsa -1
+function eff(E, w, p) {
   if (E.n[3 - p][w]) return -1;
   if (E.exact) { const f = WF[w]; if ((f[0] >= 0 && E.b[f[0]] === p) || (f[1] >= 0 && E.b[f[1]] === p)) return -1; }
   return E.n[p][w];
@@ -487,12 +469,12 @@ function take(E, i) {
   E.b[i] = 0; E.left++; for (const w of CW[i]) E.n[p][w]--; for (const j of NB[i]) E.nb[j]--;
   for (const w of A) acc(E, w, 1);
 }
-function fours(E, p) { // p'nin tek taşla beşi tamamlayacağı noktalar
+function fours(E, p) {
   const out = [];
   for (let w = 0; w < WC.length; w++) if (E.n[p][w] === 4 && eff(E, w, p) === 4) for (const i of WC[w]) if (!E.b[i] && !out.includes(i)) out.push(i);
   return out;
 }
-function cands(E, p) { // taşlara en çok iki nokta uzaktaki boş noktalar, saldırı + savunma değerine göre sıralı
+function cands(E, p) {
   const o = 3 - p, out = [];
   if (E.left === NN) return [[0, MID]];
   for (let i = 0; i < NN; i++) {
@@ -503,7 +485,7 @@ function cands(E, p) { // taşlara en çok iki nokta uzaktaki boş noktalar, sal
   }
   return out.sort((x, y) => y[0] - x[0]);
 }
-function threats(E, p, one) { // p'nin tek hamleyle iki ayrı beş noktası açtığı (açık dörtlü, çift dörtlü) hamleler ve bunları önleyen noktalar
+function threats(E, p, one) {
   const out = new Set();
   for (let w = 0; w < WC.length; w++) {
     if (E.n[p][w] !== 3 || eff(E, w, p) !== 3) continue;
@@ -517,8 +499,7 @@ function threats(E, p, one) { // p'nin tek hamleyle iki ayrı beş noktası açt
   }
   return out;
 }
-const makers = (E, p, set) => { for (let w = 0; w < WC.length; w++) if (E.n[p][w] === 3 && eff(E, w, p) === 3) for (const i of WC[w]) if (!E.b[i]) set.add(i); return set; }; // dörtlü yapan noktalar
-// ponytail: dörtlülerde zorunlu hamle uzatması ve yapraktaki açık dörtlü denetimi var, ayrı VCF/VCT araması yok; daha güçlü rakip gerekirse buraya eklenir
+const makers = (E, p, set) => { for (let w = 0; w < WC.length; w++) if (E.n[p][w] === 3 && eff(E, w, p) === 3) for (const i of WC[w]) if (!E.b[i]) set.add(i); return set; };
 function search(E, p, depth, alpha, beta, ply, X) {
   if ((++X.n & 511) === 0 && performance.now() > X.dl) X.out = true;
   const o = 3 - p;
@@ -528,7 +509,7 @@ function search(E, p, depth, alpha, beta, ply, X) {
   else {
     if (!E.left) return 0;
     if (depth <= 0 || X.out || ply > 24) return threats(E, p, true).size ? WIN - ply - 2 : E.S[p] * 1.1 - E.S[o];
-    const th = threats(E, o); // rakip açık dörtlü kurabiliyorsa yalnız onu önleyen ya da dörtlü yapan hamlelere bak
+    const th = threats(E, o);
     ms = cands(E, p); if (th.size) { makers(E, p, th); ms = ms.filter((x) => th.has(x[1])); }
     ms = ms.slice(0, X.k).map((x) => x[1]);
   }
@@ -567,7 +548,6 @@ function pickMove(b, p, level, exact) {
   return best;
 }
 
-// ---------- Akış ----------
 const exactR = () => G.rule === 'tam';
 const turnOf = () => G.moves.length % 2 ? 2 : 1;
 function newGame() {
@@ -584,7 +564,7 @@ function again() { newGame(); }
 const save = () => { if (G) store.set('game', G); };
 const nameOf = (p) => G.mode === 'cpu' ? (p === G.me ? T().you : T().cpu) : (p === 1 ? T().black : T().white);
 const isCpu = (p) => G.mode === 'cpu' && p !== G.me;
-function runs(b, i) { // i noktasından geçen dört doğrultudaki kesintisiz sıralar
+function runs(b, i) {
   const p = b[i], r = (i / N) | 0, c = i % N;
   return DIRS.map(([dr, dc]) => {
     const cells = [i];
@@ -645,7 +625,6 @@ function finish() {
   showEnd({ ico: win === 0 ? '🤝' : meWon ? '🏆' : '😔', title: resultText(), sub: t.winR[G.rule], stats: [[t.tMoves, G.moves.length]] });
 }
 
-// ---------- Çizim ----------
 function sizeBoard() {
   const bw = $('bw'), main = $('main');
   let s;
@@ -710,7 +689,6 @@ function boot() {
 window.__gmk = { state: () => G, busy: () => busy, pickMove, humanTap, undo, runs, mk, fours, play: (i) => play(i) };
 
 
-// ---------- Ortak bağlantılar ----------
 function applyLang() {
   const t = T();
   document.documentElement.lang = lang; document.title = t.title;
@@ -770,7 +748,6 @@ $('langBtn').addEventListener('click', () => {
 });
 applySound(); applyLang(); boot();
 </script>
-<!-- Kurulum penceresi ekrana sığsın: taşarsa boşluklar daralır, yatayda bölümler sütunlara dizilir -->
 <style id="fitSetupCss">
 #setupOv > .fz1 > h2 { font-size: 21px; margin-bottom: 2px; }
 #setupOv > .fz1 > .sub { font-size: 12.5px; margin-bottom: 6px; }
@@ -835,7 +812,6 @@ applySound(); applyLang(); boot();
   later();
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -853,7 +829,6 @@ applySound(); applyLang(); boot();
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -893,7 +868,6 @@ applySound(); applyLang(); boot();
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };
@@ -920,7 +894,6 @@ applySound(); applyLang(); boot();
 })();
 </script>
 <style id="sheetCss">
-/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
 #setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes sUp { from { transform: translateY(100%); } }
@@ -965,11 +938,9 @@ applySound(); applyLang(); boot();
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
   #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
-/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
 #setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }

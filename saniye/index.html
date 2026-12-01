@@ -34,7 +34,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Üst çubuk: diğer oyunlarla aynı */
 .top { flex: none; border-bottom: 1px solid rgba(30, 41, 59, .8); background: rgba(2, 6, 23, .85); backdrop-filter: blur(10px); position: relative; z-index: 25; }
 .top .in { max-width: 72rem; margin: 0 auto; height: 52px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -54,7 +53,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :root:fullscreen .logo { display: none; } :root:fullscreen .tools { margin-left: auto; }
 :root:-webkit-full-screen .logo { display: none; } :root:-webkit-full-screen .tools { margin-left: auto; }
 
-/* Oyun alanı: bilgi şeridi, kronometre, sonuç, düğme */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; }
 .hud {
   flex: none; width: 100%; max-width: 440px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 8px 14px 9px;
@@ -86,7 +84,6 @@ canvas#watch { display: block; touch-action: manipulation; cursor: pointer; }
 
 footer { flex: none; text-align: center; font-size: 11px; color: #64748b; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #0f172a; background: rgba(2, 6, 23, .6); }
 
-/* Pencereler */
 .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 64px 16px 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(6px); }
 .card {
   width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; border-radius: 20px; padding: 22px 20px 20px;
@@ -151,8 +148,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-height: 600px) { main { gap: 6px; padding-top: 6px; } .go { height: 54px; } #vMain { font-size: 21px; } .verdict { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .mult.pop { animation: none; } }
-/* Yatay telefon: üst çubuk soldaki dikey menü paneli olur; kronometre ortada tam yükseklikte, sağ sütunda bilgi, sonuç ve
-   başparmak hizasında büyük düğme. Pencereler menü panelini örtmez; alt bilgi gizli */
 @media (orientation: landscape) and (max-height: 500px) {
   body { display: grid; grid-template-columns: 0 minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; border-bottom: 0; border-right: 1px solid rgba(30, 41, 59, .8); overflow-y: auto; }
@@ -170,7 +165,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   body > .ov { padding: 8px; }
   .toast { top: 12px; left: calc(50% + clamp(120px, 17vw, 160px) / 2); }
   footer { display: none; }
-  /* Kurulum penceresi iki sütun; Başla düğmesi kaydırınca da altta görünür kalır */
   #setupOv .card { max-width: 680px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: start; padding: 14px 18px 0; }
   #setupOv h2, #setupOv .sub, #setupOv .btns { grid-column: 1 / -1; }
   #setupOv h2 { font-size: 22px; }
@@ -184,10 +178,8 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   #modeSeg { grid-column: 1 / -1; }
   #groupBox { display: contents; }
 }
-/* Telefonda oyun alanı tüm ekranı kullanır */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) { footer { display: none; } }
 
-/* Tek düğme düzeni: sağ üstte ayarlar, sağ altta tam ekran; üst çubuk ayarlar penceresine dönüştü, oyun alanı ekranın tamamı */
 .top { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; margin: 0; overflow: auto;
   background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 0; grid-column: auto; grid-row: auto; }
 html.rgSet .top { display: flex; }
@@ -209,16 +201,13 @@ html.rgSet .top { display: flex; }
 .rgFab.fs { bottom: max(6px, env(safe-area-inset-bottom)); right: max(6px, env(safe-area-inset-right)); width: 36px; height: 36px; opacity: .8; }
 .rgFab.fs .fsOut, html.isFs .rgFab.fs .fsIn { display: none; } html.isFs .rgFab.fs .fsOut { display: inline; }
 footer { display: none; }
-/* ayarlar ve tam ekran düğmelerine yer */
 main > .hud { margin-right: 46px; }
 @media (orientation: portrait) { main > .go { margin-bottom: 44px; } } @media (orientation: landscape) { main > .go { margin-right: 44px; } }
 @media (orientation: landscape) { main > .go, main > .hud { width: calc(100% - 46px) !important; margin-right: 46px !important; } }
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="saniye" data-name="Cuk"></script>
 </head>
 <body>
@@ -255,7 +244,6 @@ main > .hud { margin-right: 46px; }
 <div class="toast" id="toast" role="status"></div>
 <canvas id="confetti" hidden></canvas>
 
-<!-- Kurulum -->
 <div class="ov sOv" id="setupOv">
   <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <div class="grab"></div>
@@ -353,7 +341,6 @@ main > .hud { margin-right: 46px; }
   shown();
 })();
 </script>
-<!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle">Nasıl oynanır?</h2>
@@ -363,7 +350,6 @@ main > .hud { margin-right: 46px; }
   </div>
 </div>
 
-<!-- Tur arası (arkadaşlarla) -->
 <div class="ov" id="roundOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="roundTitle">
     <h2 id="roundTitle"></h2>
@@ -373,7 +359,6 @@ main > .hud { margin-right: 46px; }
   </div>
 </div>
 
-<!-- Oyun sonu -->
 <div class="ov" id="winOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy" id="winIco">🏆</div>
@@ -389,7 +374,6 @@ main > .hud { margin-right: 46px; }
 </div>
 
 <script>
-// ---------- Dil ----------
 const STR = {
   tr: {
     title: 'Cuk | Ridsgames', homeLabel: 'Ridsgames ana sayfa', game: 'Cuk', newGame: 'Yeni oyun', rules: 'Kurallar', sound: 'Ses', fs: 'Tam ekran', langLabel: 'Dil değiştir', rights: 'Tüm hakları saklıdır.',
@@ -472,15 +456,10 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[c]);
 const num = (n) => n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US');
 
-// ---------- Kurallar (saf mantık) ----------
-// RULES-BEGIN
-// Süre biçimi saniye:salise ("10:00", "07:42"); 99 saniyeyi aşan süreler üç haneli saniye gösterir
 const fmt = (ms) => { const cs = Math.floor(Math.max(0, ms) / 10); return String(Math.floor(cs / 100)).padStart(2, '0') + ':' + String(cs % 100).padStart(2, '0'); };
 const HIDES = ['bas', '3', 'yari', 'hic'];
-// Gizlenme anı (ms): baştan, 3. saniye (kısa hedefte yarı), yarı, hiç
 const hideAtMs = (tg, h) => (h === 'bas' ? 0 : h === '3' ? Math.min(3000, tg * 500) : h === 'yari' ? tg * 500 : Infinity);
 const blindS = (tg, h) => (h === 'hic' ? 0 : tg - hideAtMs(tg, h) / 1000);
-// Tolerans birimi (ms): körlemesine sayılan süre uzadıkça genişler; f zorluk çarpanı (tek kişide her 5 denemede %10 daralır, en çok yarıya)
 const unitMs = (tg, h, f = 1) => (50 + 24 * blindS(tg, h)) * f;
 const levelF = (n) => Math.max(0.5, Math.pow(0.9, Math.floor(n / 5)));
 const ZONES = [
@@ -491,7 +470,6 @@ const ZONES = [
   { k: 'miss', r: Infinity, pts: 0, col: '#f87171' }
 ];
 const judge = (errMs, u) => ZONES.find((z) => Math.abs(errMs) <= z.r * u + 1e-6);
-// Tek kişi: çarpan ve can güncellemesi; puan = taban puan × güncel çarpan
 function scoreSolo(st, z) {
   let mult = st.mult, lives = st.lives;
   if (z.k === 'perfect') mult = Math.min(16, mult * 2);
@@ -500,9 +478,7 @@ function scoreSolo(st, z) {
   if (z.k === 'miss') lives--;
   return { mult, lives, pts: z.pts * mult };
 }
-// RULES-END
 
-// ---------- Durum ----------
 let setup = { mode: 'tek', target: 10, hide: '3', players: ['', ''], rounds: 5 };
 let soundOn = true, best = {};
 try {
@@ -518,21 +494,19 @@ try {
 try { soundOn = localStorage.getItem(KEY + 'sound') !== '0'; } catch (e) {}
 try { best = JSON.parse(localStorage.getItem(KEY + 'best')) || {}; } catch (e) {}
 
-let G = null;            // oyun: ayarlar + tek kişi skoru ya da oyuncular
-let phase = 'setup';     // setup | ready | run | reveal | result | between | over
+let G = null;
+let phase = 'setup';
 let t0 = 0, hidT = 0, hiddenNow = false, lastSec = 0, res = null, revealAt = 0, resultAt = 0, lastAct = -1e9, bitenVar = false, dirty = true, popAt = 0;
-// Oyun saati: bütün akış buradan okur. Test advanceTime çağırınca saat yalnız onunla ilerler, sonuç her seferinde aynı olur
 let manualT = null, timerF = null, timerAt = 0;
 const clock = () => (manualT === null ? performance.now() : manualT);
-const later = (f, ms) => { timerF = f; timerAt = clock() + ms; }; // frame içinde çalışır
+const later = (f, ms) => { timerF = f; timerAt = clock() + ms; };
 function runTimer(now) { if (timerF && now >= timerAt) { const f = timerF; timerF = null; f(); } }
 const sayac = (olay, ad) => { try { window.goatcounter.count({ path: 'saniye/' + olay, title: 'Cuk: ' + ad, event: true }); } catch (e) {} };
-const cur = () => G.players[(G.idx + G.round - 1) % G.players.length];        // her tur sıra bir kişi kayar
+const cur = () => G.players[(G.idx + G.round - 1) % G.players.length];
 const nextUp = () => G.players[(G.idx + 1 + G.round - 1) % G.players.length];
 const unit = () => unitMs(G.target, G.hide, G.mode === 'tek' ? levelF(G.n) : 1);
-const limitMs = () => G.target * 2000 + 3000; // bu kadar geçince deneme kendiliğinden biter (ıska)
+const limitMs = () => G.target * 2000 + 3000;
 
-// ---------- Akış ----------
 function newGame() {
   const s = setup;
   sayac('basladi', 'oyun başladı');
@@ -548,7 +522,7 @@ function newGame() {
   closeAll(); render();
 }
 function act(ts) {
-  if (!G || ts - lastAct < 150) return; // aynı dokunuşun ikinci olayı ya da iki parmak
+  if (!G || ts - lastAct < 150) return;
   if (phase === 'ready') { lastAct = ts; start(ts); }
   else if (phase === 'run') { if (ts - t0 < 200) return; lastAct = ts; finish(ts - t0); }
   else if (phase === 'result') { if (clock() - resultAt < 450) return; lastAct = ts; next(ts); }
@@ -641,7 +615,6 @@ function cancelRun(note) {
   render();
 }
 
-// ---------- Ses ----------
 const Sfx = (() => {
   let ac = null;
   const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
@@ -652,7 +625,7 @@ const Sfx = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  function knock(delay, vol = 0.25, freq = 2000) { // kısa, süzülmüş gürültü: mekanik tık
+  function knock(delay, vol = 0.25, freq = 2000) {
     const c = soundOn && ctx(); if (!c) return;
     const t = c.currentTime + delay, len = 0.04, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
@@ -679,7 +652,6 @@ const Sfx = (() => {
 })();
 const buzz = (p) => { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
-// ---------- Konfeti ----------
 function confetti() {
   if (REDUCED) return;
   const c = $('confetti'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
@@ -693,7 +665,6 @@ function confetti() {
   })(t0);
 }
 
-// ---------- Kronometre çizimi (dünya birimi: kadran yarıçapı = 1, merkez 0,0) ----------
 const WW = 2.5, HH = 2.9, OX = 1.25, OY = 1.64;
 const cv = $('watch'), cx = cv.getContext('2d');
 let K = 100, DPR = 1, layer = null, layerKey = '', fontsOk = 0;
@@ -712,7 +683,6 @@ function metal(c, x0, y0, x1, y1) {
   g.addColorStop(0, '#f8fafc'); g.addColorStop(0.3, '#a8b1bb'); g.addColorStop(0.55, '#eef1f4'); g.addColorStop(0.8, '#76808b'); g.addColorStop(1, '#d3d9df');
   return g;
 }
-// Metin piksel uzayında yazılır (çok küçük dünya yazı boyutları tarayıcılarda bozulur)
 function ptext(c, S, s, x, y, size, weight, color) {
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
   c.font = `${weight} ${size * S}px Inter, system-ui, sans-serif`; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -721,25 +691,21 @@ function ptext(c, S, s, x, y, size, weight, color) {
 const tickStep = (tg) => [0.5, 1, 2, 5, 10, 15, 20].find((s) => tg / s <= 12) || 20;
 function drawStatic(c, S, tg) {
   c.setTransform(S, 0, 0, S, OX * S, OY * S);
-  // askı halkası, taç ve yan düğmeler (kasanın arkasında kalır)
   c.lineWidth = 0.05; c.strokeStyle = metal(c, -0.15, -1.6, 0.15, -1.34); circ(c, 0, -1.47, 0.12); c.stroke();
   c.fillStyle = metal(c, -0.07, 0, 0.07, 0); rrect(c, -0.07, -1.27, 0.14, 0.2, 0.02); c.fill();
   c.fillStyle = metal(c, -0.18, 0, 0.18, 0); rrect(c, -0.18, -1.38, 0.36, 0.13, 0.04); c.fill();
   c.strokeStyle = 'rgba(0, 0, 0, .18)'; c.lineWidth = 0.007;
   for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(i * 0.025, -1.365); c.lineTo(i * 0.025, -1.265); c.stroke(); }
   for (const a of [-0.74, 0.74]) { c.save(); c.rotate(a); c.fillStyle = metal(c, -0.08, 0, 0.08, 0); rrect(c, -0.075, -1.25, 0.15, 0.17, 0.025); c.fill(); c.restore(); }
-  // kasa ve gölgesi
   c.save(); c.shadowColor = 'rgba(0, 0, 0, .6)'; c.shadowBlur = 0.2 * S; c.shadowOffsetY = 0.08 * S; c.shadowOffsetX = 0.03 * S;
   circ(c, 0, 0, 1.13); c.fillStyle = '#9aa3ad'; c.fill(); c.restore();
   circ(c, 0, 0, 1.13); c.fillStyle = metal(c, -0.9, -0.9, 0.9, 0.9); c.fill();
   c.lineWidth = 0.01; c.strokeStyle = 'rgba(0, 0, 0, .35)'; c.stroke();
   const inner = c.createLinearGradient(0, -1.06, 0, 1.06); inner.addColorStop(0, '#6f7882'); inner.addColorStop(1, '#f1f4f6');
   circ(c, 0, 0, 1.065); c.fillStyle = inner; c.fill();
-  // kadran
   const face = c.createRadialGradient(-0.25, -0.3, 0.05, 0, 0, 1);
   face.addColorStop(0, '#fffefa'); face.addColorStop(1, '#ebe5d6');
   circ(c, 0, 0, 1); c.fillStyle = face; c.fill();
-  // çentikler: bir tam tur = hedef süre
   const step = tickStep(tg), minor = step / (step === 2 || step === 20 ? 4 : step === 15 ? 3 : 5);
   const dec = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', lang === 'tr' ? ',' : '.'));
   for (let k = 0; k * minor < tg - minor * 0.01; k++) {
@@ -768,7 +734,6 @@ function ensureLayer(tg) {
 }
 const easeOut = (u) => 1 - Math.pow(1 - u, 3);
 const LCD_DIM = '#6b8f83', LCD_ON = '#a7f3d0';
-// O anki görünüm: ibre açısı, ibre görünürlüğü, sis, gösterge yazısı
 function viewState(now) {
   const preview = !G || !$('setupOv').hidden;
   const tg = preview ? setup.target : G.target, hide = preview ? setup.hide : G.hide, T_MS = tg * 1000;
@@ -781,7 +746,6 @@ function viewState(now) {
     return v;
   }
   if (!res) return v;
-  // sonuç: gizliyken durdurulduysa sis kalkar, ibre gizlendiği yerden durduğu yere koşar
   const fin = res.cs * 10;
   if (phase === 'reveal' && res.wasHidden && !REDUCED) {
     const u = now - revealAt, p = easeOut(clamp((u - 120) / 700)), ms = res.hideMs + (fin - res.hideMs) * p;
@@ -809,7 +773,6 @@ function draw(now) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
   ensureLayer(v.tg); cx.drawImage(layer, 0, 0);
   cx.setTransform(S, 0, 0, S, OX * S, OY * S);
-  // sis: gizliyken kadranı buzlu cam kaplar
   if (v.fog > 0) {
     cx.save(); cx.globalAlpha = v.fog;
     const g = cx.createRadialGradient(0, -0.2, 0.1, 0, 0, 1); g.addColorStop(0, '#e4e8ec'); g.addColorStop(1, '#b8c0c9');
@@ -817,19 +780,16 @@ function draw(now) {
     cx.restore();
     ptext(cx, S, T().hidden, 0, -0.3, 0.13, 800, `rgba(100, 116, 139, ${0.85 * v.fog})`);
   }
-  // hedefin çevresindeki tolerans şeridi (dıştan içe: fena değil, iyi, harika, tam isabet)
   cx.lineWidth = 0.04; cx.lineCap = 'butt';
   for (let i = 3; i >= 0; i--) {
     const z = ZONES[i], w = Math.min(Math.PI * 0.95, z.r * v.u / (v.tg * 1000) * TAU);
     cx.beginPath(); cx.arc(0, 0, 0.977, -Math.PI / 2 - w, -Math.PI / 2 + w); cx.strokeStyle = z.col; cx.stroke();
   }
-  // dijital gösterge
   rrect(cx, -0.4, 0.19, 0.8, 0.28, 0.065); cx.fillStyle = '#0c1311'; cx.fill();
   const lg = cx.createLinearGradient(0, 0.21, 0, 0.45); lg.addColorStop(0, '#26362f'); lg.addColorStop(1, '#15201c');
   rrect(cx, -0.375, 0.213, 0.75, 0.234, 0.045); cx.fillStyle = lg; cx.fill();
   lcdText(cx, S, v.lcd.replace(/\d/g, '8').replace(/-/g, '8'), 0.33, 0.19, 'rgba(167, 243, 208, .06)');
   lcdText(cx, S, v.lcd, 0.33, 0.19, v.lcdCol);
-  // sonuç halkası
   if (v.glow) {
     const u = (now - resultAt) / 1000, a = REDUCED ? 0.8 : 0.55 + 0.45 * Math.cos(Math.min(u, 2.5) * Math.PI * 2) * Math.max(0, 1 - u / 2.5);
     cx.save(); cx.globalAlpha = a; cx.shadowColor = v.glow.col; cx.shadowBlur = 0.12 * S;
@@ -838,7 +798,6 @@ function draw(now) {
       for (const d of [0, 0.25]) { const q = clamp((u - d) / 0.8); if (q <= 0 || q >= 1) continue; cx.save(); cx.globalAlpha = 1 - q; circ(cx, 0, 0, 1.12 + q * 0.5); cx.lineWidth = 0.03; cx.strokeStyle = '#fbbf24'; cx.stroke(); cx.restore(); }
     }
   }
-  // ibre
   if (v.handA > 0.01) {
     cx.save(); cx.globalAlpha = v.handA; cx.rotate(v.ang);
     cx.save(); cx.translate(0.018, 0.028); cx.fillStyle = 'rgba(0, 0, 0, .22)'; hand(cx); cx.restore();
@@ -872,7 +831,6 @@ function frame() {
   if (busy || dirty) { dirty = false; draw(now); }
 }
 
-// ---------- Arayüz ----------
 let toastT = null;
 function toast(s, color) {
   const el = $('toast'); el.textContent = s; el.style.borderColor = color || 'var(--cyan)'; el.classList.add('on');
@@ -959,13 +917,11 @@ function applyLang() {
 }
 function applySound() { $('soundIco').textContent = soundOn ? '🔊' : '🔇'; $('soundBtn').setAttribute('aria-pressed', soundOn); }
 
-// ---------- Olaylar ----------
-// Zamanlama dokunuşun kendi zaman damgasıyla ölçülür (çizim karesine bağlı değil)
 const stamp = (e) => (manualT === null && e && e.timeStamp > 0 && Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp : clock());
 const press = (e) => { if (e.button > 0) return; Sfx.unlock(); act(stamp(e)); };
 $('go').addEventListener('pointerdown', press);
 cv.addEventListener('pointerdown', press);
-$('go').addEventListener('click', (e) => { if (e.detail === 0) act(clock()); }); // klavye ve ekran okuyucu
+$('go').addEventListener('click', (e) => { if (e.detail === 0) act(clock()); });
 const anyOpen = () => !$('setupOv').hidden || !$('rulesOv').hidden || !$('roundOv').hidden || !$('winOv').hidden;
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('rulesOv').hidden) { $('rulesOv').hidden = true; return; }
@@ -979,7 +935,6 @@ $('modeSeg').addEventListener('click', (e) => { const b = e.target.closest('butt
 $('presetSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b) { setup.target = +b.dataset.t; renderSetup(); } });
 $('hideSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-h]'); if (b) { setup.hide = b.dataset.h; renderSetup(); } });
 $('roundSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (b) { setup.rounds = +b.dataset.r; renderSetup(); } });
-// Hedef süre: dokun bir saniye, basılı tut hızlı değişsin
 let holdT = null;
 const stepBy = (d) => { const v = Math.max(1, Math.min(99, setup.target + d)); if (v !== setup.target) { setup.target = v; renderSetup(); } };
 const endHold = () => { clearTimeout(holdT); holdT = null; };
@@ -1016,7 +971,6 @@ $('rulesOv').addEventListener('click', (e) => { if (e.target.id === 'rulesOv') $
 $('againBtn').addEventListener('click', () => { Sfx.unlock(); newGame(); });
 $('toMenuBtn').addEventListener('click', () => { window.sheetWant = true; openSetup(); });
 $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; applySound(); try { localStorage.setItem(KEY + 'sound', soundOn ? '1' : '0'); } catch (e) {} if (soundOn) Sfx.unlock(); });
-// Tam ekran: desteklemeyen tarayıcıda (iPhone Safari) düğme gizlenir
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fsBtn').hidden = true;
 $('fsBtn').addEventListener('click', () => {
   const d = document, el = d.documentElement;
@@ -1028,14 +982,12 @@ $('langBtn').addEventListener('click', () => {
   try { localStorage.setItem('lang', lang); history.replaceState(null, '', '?lang=' + lang); } catch (e) {}
   applyLang();
 });
-// Sekmeden çıkınca süren deneme sayılmaz
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelRun(true); });
 addEventListener('resize', () => layout());
 document.addEventListener('fullscreenchange', () => layout()); document.addEventListener('webkitfullscreenchange', () => layout());
 if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($('watchWrap'));
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 20px Inter'), document.fonts.load('700 20px Inter')]).then(() => { fontsOk++; dirty = true; }).catch(() => {});
 
-// Test kancası (oyun akışını değiştirmez). advanceTime: oyun saatini 16 ms adımlarla ileri sarar; advanceTime(0) saati dondurur
 function advanceTime(ms) {
   if (manualT === null) manualT = performance.now();
   for (let left = ms; left > 0; left -= 16) { manualT += Math.min(16, left); update(manualT); }
@@ -1067,7 +1019,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
   new MutationObserver(() => { if (H.classList.contains('rgSet')) labels(); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
-<!-- Kurulum penceresi ekrana sığsın: taşarsa boşluklar daralır, yatayda bölümler sütunlara dizilir -->
 <style id="fitSetupCss">
 #setupOv > .fz1 > h2 { font-size: 21px; margin-bottom: 2px; }
 #setupOv > .fz1 > .sub { font-size: 12.5px; margin-bottom: 6px; }
@@ -1132,7 +1083,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
   later();
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -1150,7 +1100,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -1190,7 +1139,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };
@@ -1217,7 +1165,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
 })();
 </script>
 <style id="sheetCss">
-/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
 #setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes sUp { from { transform: translateY(100%); } }
@@ -1262,11 +1209,9 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
   #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
-/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
 #setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }
@@ -1311,7 +1256,6 @@ layout(); applyLang(); applySound(); openSetup(); requestAnimationFrame(frame);
 #setupOv .add { border-color: #d9b878; color: #a15c0b; }
 #setupOv .tval output, #setupOv .mrow output { color: #3a210c; } #setupOv .tval small, #setupOv .mrow { color: #7a5a3a; }
 #setupOv .resSub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
-/* ayarlar penceresi (üst çubuk): krem, altta (yatayda sağda) */
 html.rgSet .top { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 html .top .in { max-width: 560px; margin: auto auto 0; border-radius: 26px 26px 0 0; border: 0; background: #fbf5e8; color: #3a210c; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
 html .top .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }

@@ -34,7 +34,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Üst çubuk: diğer oyunlarla aynı */
 .top { flex: none; border-bottom: 1px solid rgba(30, 41, 59, .8); background: rgba(2, 6, 23, .85); backdrop-filter: blur(10px); position: relative; z-index: 25; }
 .top .in { max-width: 72rem; margin: 0 auto; height: 52px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -55,7 +54,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :root:fullscreen .logo { display: none; } :root:fullscreen .tools { margin-left: auto; }
 :root:-webkit-full-screen .logo { display: none; } :root:-webkit-full-screen .tools { margin-left: auto; }
 
-/* Oyun alanı: ileti, tahta, sıra paneli */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px 8px; }
 .slot { flex: none; height: 32px; width: 100%; display: flex; align-items: center; justify-content: center; }
 .msg {
@@ -65,11 +63,10 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 }
 .msg.on { opacity: 1; transform: none; }
 .msg.warn { border-color: #ffd43b; }
-#boardWrap { flex: 1; min-height: 0; width: 100%; max-height: calc(100vw - 16px); position: relative; } /* dikeyde tahta, ileti ve panel ortada toplanır */
+#boardWrap { flex: 1; min-height: 0; width: 100%; max-height: calc(100vw - 16px); position: relative; }
 #board { position: absolute; display: block; touch-action: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 
-/* Sıra paneli: keçeli ahşap tepsi */
 .dock {
   flex: none; width: 100%; max-width: 440px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px;
   border-style: solid; border-width: 20px 17px 24px; border-image: url("../kizma-birader/tepsi.webp") 60 50 72 50 fill / 20px 17px 24px stretch;
@@ -95,7 +92,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 
 footer { flex: none; text-align: center; font-size: 11px; color: #64748b; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #0f172a; background: rgba(2, 6, 23, .6); }
 
-/* Yatay telefon: üst çubuk solda dar menü sütunu, kare tahta ortada, sağda ileti ve sıra paneli; alt bilgi gizli */
 @media (orientation: landscape) and (max-height: 500px) {
   body { display: grid; grid-template-columns: 0 minmax(0, 1fr) clamp(150px, 26vw, 210px); grid-template-rows: auto minmax(0, 1fr); }
   main { display: contents; }
@@ -121,7 +117,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   #setupOv .field { grid-template-columns: 130px 1fr; align-items: center; padding: 8px 0; }
   #setupOv .btns { margin-top: 8px; grid-auto-flow: column; grid-auto-columns: 1fr; }
 }
-/* Geniş yatay ekran (tablet, bilgisayar): tahta ortada büyük, panel sağda */
 @media (orientation: landscape) and (min-height: 501px) and (min-width: 900px) {
   main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); gap: 12px 18px; max-width: 1200px; width: 100%; margin: 0 auto; padding: 14px 18px; }
   #boardWrap { grid-column: 1; grid-row: 1 / 3; align-self: stretch; justify-self: stretch; max-height: none; }
@@ -133,7 +128,6 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
   .skor { grid-template-columns: 1fr 1fr; gap: 12px; }
 }
 
-/* Pencereler */
 .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 64px 16px 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(6px); }
 .card {
   width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; border-radius: 20px; padding: 22px 20px 20px;
@@ -165,10 +159,8 @@ footer { flex: none; text-align: center; font-size: 11px; color: #64748b; paddin
 .final .ava { width: 32px; height: 32px; }
 
 @media (prefers-reduced-motion: reduce) { .chip.pop { animation: none; } .msg { transition: none; } }
-/* Telefonda oyun alanı tüm ekranı kullanır */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) { footer { display: none; } }
 
-/* Tek düğme düzeni: sağ üstte ayarlar, sağ altta tam ekran; üst çubuk ayarlar penceresine dönüştü, oyun alanı ekranın tamamı */
 .top { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; margin: 0; overflow: auto;
   background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 0; grid-column: auto; grid-row: auto; }
 html.rgSet .top { display: flex; }
@@ -191,7 +183,6 @@ html.rgSet .top { display: flex; }
 .rgFab.fs .fsOut, html.isFs .rgFab.fs .fsIn { display: none; } html.isFs .rgFab.fs .fsOut { display: inline; }
 footer { display: none; }
 
-/* Satranç: hamle listesi, alınan taşlar, terfi seçimi */
 .mlist { grid-column: 1 / -1; min-width: 0; min-height: 26px; overflow-x: auto; white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: rgba(2, 6, 23, .35);
   font-size: 13px; font-weight: 600; color: #d8f3dc; line-height: 18px; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); scrollbar-width: none; }
 .mlist::-webkit-scrollbar { display: none; }
@@ -207,11 +198,9 @@ footer { display: none; }
 .pro button { height: 68px; border-radius: 12px; border: 1px solid rgba(34, 211, 238, .4); background: linear-gradient(135deg, #f0d6aa, #d9b583); font-size: 46px; line-height: 1; padding: 0; }
 .pro button:hover { border-color: var(--cyan); filter: brightness(1.06); }
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="satranc" data-name="Satranç"></script>
 </head>
 <body>
@@ -253,7 +242,6 @@ footer { display: none; }
 <footer>© 2026 Ridsgames. <span id="rights">Tüm hakları saklıdır.</span></footer>
 <canvas id="confetti" hidden></canvas>
 
-<!-- Kurulum -->
 <div class="ov sOv" id="setupOv">
   <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <div class="grab"></div>
@@ -329,7 +317,6 @@ footer { display: none; }
   shown();
 })();
 </script>
-<!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle" tabindex="-1" style="outline:none"></h2>
@@ -339,7 +326,6 @@ footer { display: none; }
   </div>
 </div>
 
-<!-- Terfi -->
 <div class="ov" id="promoOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
     <h2 id="promoTitle"></h2>
@@ -347,7 +333,6 @@ footer { display: none; }
   </div>
 </div>
 
-<!-- Oyun sonu -->
 <div class="ov" id="winOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy" id="trophy">🏆</div>
@@ -362,10 +347,6 @@ footer { display: none; }
 </div>
 
 <script id="motor">
-// ---------- Motor: satranç kuralları (FIDE) ve bilgisayar (arayüzden bağımsız) ----------
-// Tahta 64 kare, kare = satır * 8 + sütun; satır 0 en üstte (8. yatay), sütun 0 a hattı: a8 = 0, h1 = 63.
-// Değer: 0 boş; 1 piyon, 2 at, 3 fil, 4 kale, 5 vezir, 6 şah; beyaz artı, siyah eksi.
-// Konum: { b, turn: 0 beyaz / 1 siyah, castle: 1 K, 2 Q, 4 k, 8 q, ep: geçerken alma karesi ya da -1, half: 50 hamle sayacı, full: hamle no, h: Zobrist }
 const OFF_N = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
 const OFF_K = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 const DIAG = [0, 2, 5, 7], ORTH = [1, 3, 4, 6], ALLD = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -376,7 +357,6 @@ for (let s = 0; s < 64; s++) {
   KT.push(OFF_K.filter(([a, b]) => ok(a, b)).map(([a, b]) => s + a * 8 + b));
   RAY.push(OFF_K.map(([a, b]) => { const out = []; for (let k = 1; ok(a * k, b * k); k++) out.push(s + (a * 8 + b) * k); return out; }));
 }
-// rok hakkı maskesi: şah ya da kale ilk karesinden oynarsa (ya da kale orada alınırsa) hak düşer
 const CR = new Array(64).fill(15); CR[60] = 12; CR[63] = 14; CR[56] = 13; CR[4] = 3; CR[7] = 11; CR[0] = 7;
 let zs = 0x2545f491;
 const zr = () => { zs ^= zs << 13; zs ^= zs >>> 17; zs ^= zs << 5; return zs | 0; };
@@ -391,7 +371,7 @@ function fromFen(f) {
     if (ch === '/') continue;
     if (ch >= '1' && ch <= '8') { i += +ch; continue; }
     const t = 'pnbrqk'.indexOf(ch.toLowerCase()); if (t < 0 || i > 63) return null;
-    if (t === 0 && (i < 8 || i > 55)) return null; // ilk ve son yatayda piyon olmaz
+    if (t === 0 && (i < 8 || i > 55)) return null;
     b[i++] = ch === ch.toLowerCase() ? -(t + 1) : t + 1;
   }
   if (i !== 64 || b.indexOf(6) < 0 || b.indexOf(-6) < 0) return null;
@@ -400,17 +380,15 @@ function fromFen(f) {
   const p = { b, turn: side === 'b' ? 1 : 0, castle: c, ep: e >= 0 && e < 64 ? e : -1, half: +half || 0, full: +full || 1, h: 0 };
   p.h = zob(p); return p;
 }
-// s karesi by (1 beyaz, -1 siyah) tarafından tehdit ediliyor mu
 function attacked(b, s, by) {
   for (const t of NT[s]) if (b[t] === 2 * by) return true;
   for (const t of KT[s]) if (b[t] === 6 * by) return true;
-  const r = (s >> 3) + by, c = s & 7; // beyaz piyon bir alt satırdan, siyah bir üst satırdan vurur
+  const r = (s >> 3) + by, c = s & 7;
   if (r >= 0 && r < 8 && ((c > 0 && b[r * 8 + c - 1] === by) || (c < 7 && b[r * 8 + c + 1] === by))) return true;
   for (const d of DIAG) for (const t of RAY[s][d]) { const v = b[t]; if (v) { if (v === 3 * by || v === 5 * by) return true; break; } }
   for (const d of ORTH) for (const t of RAY[s][d]) { const v = b[t]; if (v) { if (v === 4 * by || v === 5 * by) return true; break; } }
   return false;
 }
-// Şahın güvenliğine bakmadan bütün hamleler; caps: yalnız alışlar ve terfiler (sakin arama için)
 function pseudo(p, caps) {
   const b = p.b, s = p.turn ? -1 : 1, out = [];
   for (let f = 0; f < 64; f++) {
@@ -431,23 +409,23 @@ function pseudo(p, caps) {
       }
     }
   }
-  if (!caps) { // rok: şah ve kale oynamamış, arası boş; şahın durduğu, geçtiği ve varacağı kare tehdit altında değil
+  if (!caps) {
     const k = s > 0 ? 60 : 4, K = s > 0 ? 1 : 4, Q = s > 0 ? 2 : 8;
     if (p.castle & K && b[k] === 6 * s && b[k + 3] === 4 * s && !b[k + 1] && !b[k + 2] && !attacked(b, k, -s) && !attacked(b, k + 1, -s) && !attacked(b, k + 2, -s)) out.push({ from: k, to: k + 2, promo: 0 });
     if (p.castle & Q && b[k] === 6 * s && b[k - 4] === 4 * s && !b[k - 1] && !b[k - 2] && !b[k - 3] && !attacked(b, k, -s) && !attacked(b, k - 1, -s) && !attacked(b, k - 2, -s)) out.push({ from: k, to: k - 2, promo: 0 });
   }
   return out;
 }
-function make(p, m) { // yeni konum döner, eskisi değişmez
+function make(p, m) {
   const b = p.b.slice(), v = b[m.from], s = v > 0 ? 1 : -1, cap = b[m.to], nv = m.promo ? m.promo * s : v;
   let h = p.h ^ ZT ^ zp(m.from, v) ^ zp(m.to, nv), ep = -1, half = cap ? 0 : p.half + 1;
   if (cap) h ^= zp(m.to, cap);
   b[m.from] = 0; b[m.to] = nv;
-  if (v === s) { // piyon: geçerken alma, iki kare ilerleme
+  if (v === s) {
     half = 0;
     if (m.to === p.ep) { b[m.to + 8 * s] = 0; h ^= zp(m.to + 8 * s, -s); }
-    if (m.to - m.from === -16 * s) { const c = m.to & 7; if ((c > 0 && b[m.to - 1] === -s) || (c < 7 && b[m.to + 1] === -s)) ep = (m.from + m.to) >> 1; } // ponytail: yanında rakip piyon varsa yazılır, açmaz denetlenmez
-  } else if (v === 6 * s && Math.abs(m.to - m.from) === 2) { // rok: kale şahın öbür yanına geçer
+    if (m.to - m.from === -16 * s) { const c = m.to & 7; if ((c > 0 && b[m.to - 1] === -s) || (c < 7 && b[m.to + 1] === -s)) ep = (m.from + m.to) >> 1; }
+  } else if (v === 6 * s && Math.abs(m.to - m.from) === 2) {
     const rf = m.to > m.from ? m.to + 1 : m.to - 2, rt = m.to > m.from ? m.to - 1 : m.to + 1;
     b[rt] = b[rf]; b[rf] = 0; h ^= zp(rf, 4 * s) ^ zp(rt, 4 * s);
   }
@@ -458,7 +436,6 @@ function make(p, m) { // yeni konum döner, eskisi değişmez
 const kingAt = (b, s) => b.indexOf(6 * s);
 function legal(p) { const s = p.turn ? -1 : 1; return pseudo(p, false).filter((m) => { const q = make(p, m); return !attacked(q.b, kingAt(q.b, s), -s); }); }
 const inCheck = (p) => { const s = p.turn ? -1 : 1; return attacked(p.b, kingAt(p.b, s), -s); };
-// Ölü konum: şah şaha, şah ve tek hafif taş şaha, yalnız aynı renk karelerde filler kaldıysa
 function dead(b) {
   let n = 0, kn = 0, col = -1, mixed = false;
   for (let i = 0; i < 64; i++) {
@@ -470,7 +447,7 @@ function dead(b) {
   return n <= 1 || (!kn && !mixed);
 }
 const sqName = (i) => 'abcdefgh'[i & 7] + (8 - (i >> 3));
-function san(p, m, ms) { // cebirsel gösterim (İngilizce harflerle; arayüz Türkçeye çevirir)
+function san(p, m, ms) {
   const v = Math.abs(p.b[m.from]); let s;
   if (v === 6 && Math.abs(m.to - m.from) === 2) s = m.to > m.from ? 'O-O' : 'O-O-O';
   else {
@@ -486,11 +463,9 @@ function san(p, m, ms) { // cebirsel gösterim (İngilizce harflerle; arayüz T�
   return s;
 }
 
-// ---------- Bilgisayar: alfa-beta, sakin arama, taş değeri + kare tabloları ----------
 const AI = { ms: 1200, depth: 12 };
 const MATE = 100000, INF = 1e9, VAL = [0, 100, 320, 330, 500, 900, 0];
 const clock = typeof performance !== 'undefined' ? performance : Date;
-// Kare tabloları beyazın gözünden, a8 baştan (siyah için i ^ 56); 1 piyon ... 6 şah (orta oyun), 7 şah (oyun sonu)
 const PST = [[],
   [0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5, 5, 0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20, -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0],
   [-50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10, 0, -30, -30, 5, 15, 20, 20, 15, 5, -30, -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10, 5, -30, -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50],
@@ -500,7 +475,7 @@ const PST = [[],
   [-30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10, 20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20],
   [-50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50]
 ];
-function evaluate(p) { // sıradaki tarafın gözünden
+function evaluate(p) {
   const b = p.b; let s = 0, npm = 0, wk = 0, bk = 0;
   for (let i = 0; i < 64; i++) { const t = Math.abs(b[i]); if (t > 1 && t < 6) npm += VAL[t]; }
   const end = npm <= 1300;
@@ -508,7 +483,7 @@ function evaluate(p) { // sıradaki tarafın gözünden
     const v = b[i]; if (!v) continue;
     if (v > 0) { s += VAL[v] + PST[v === 6 && end ? 7 : v][i]; if (v === 6) wk = i; } else { s -= VAL[-v] + PST[v === -6 && end ? 7 : -v][i ^ 56]; if (v === -6) bk = i; }
   }
-  if (end && Math.abs(s) > 300) { // önde olan rakip şahı kenara sıkıştırır, kendi şahını yaklaştırır
+  if (end && Math.abs(s) > 300) {
     const lose = s > 0 ? bk : wk, win = s > 0 ? wk : bk, r = lose >> 3, c = lose & 7;
     const edge = Math.max(3 - r, r - 4) + Math.max(3 - c, c - 4), near = 7 - Math.max(Math.abs(r - (win >> 3)), Math.abs(c - (win & 7)));
     s += (s > 0 ? 1 : -1) * (10 * edge + 4 * near);
@@ -540,9 +515,9 @@ function search(p, depth, alpha, beta, ply, st) {
   if (tick(st)) return 0;
   if (p.half >= 100) return 0;
   const K = st.keys, n = K.length;
-  for (let k = n - 4; k >= 0 && k >= n - p.half; k -= 2) if (K[k] === p.h) return 0; // tekrar eden konum beraberlik sayılır
+  for (let k = n - 4; k >= 0 && k >= n - p.half; k -= 2) if (K[k] === p.h) return 0;
   const s = p.turn ? -1 : 1, chk = attacked(p.b, kingAt(p.b, s), -s);
-  if (chk && ply < 24) depth++; // şah çekilince bir kat daha bakılır
+  if (chk && ply < 24) depth++;
   if (depth <= 0) return qs(p, alpha, beta, st);
   const kl = st.killers[ply] || (st.killers[ply] = []);
   let best = -INF, any = false;
@@ -558,10 +533,9 @@ function search(p, depth, alpha, beta, ply, st) {
   }
   K.pop();
   if (st.stop) return 0;
-  if (!any) return chk ? -MATE + ply : 0; // mat ya da pat
+  if (!any) return chk ? -MATE + ply : 0;
   return best;
 }
-// Kökte hamleleri puanlar (derinleşerek; süre dolarsa son tamamlanan derinlik). margin: en iyiye bu kadar yakın hamlelerin puanı kesin çıkar
 function rootScores(p, maxDepth, budget, keys, margin) {
   const st = { nodes: 0, stop: false, budget: 0, t0: clock.now(), keys: (keys || []).slice(), killers: [] };
   let root = orderMoves(p, legal(p)).map((m) => ({ m, v: 0 })), done = root, depth = 0;
@@ -575,12 +549,11 @@ function rootScores(p, maxDepth, budget, keys, margin) {
       out.push({ m: r.m, v }); if (v > alpha) alpha = v;
     }
     if (st.stop) break;
-    done = root = out.sort((x, y) => y.v - x.v); depth = d; st.budget = budget; // ilk derinlik her zaman tamamlanır
-    if (Math.abs(done[0].v) > MATE - 500) break; // mat bulundu
+    done = root = out.sort((x, y) => y.v - x.v); depth = d; st.budget = budget;
+    if (Math.abs(done[0].v) > MATE - 500) break;
   }
   return { list: done, depth, nodes: st.nodes };
 }
-// level: easy (bir kat, bazen rastgele), mid (üç kat), hard (süre sınırlı derinleşme)
 function cpuMove(p, level, keys, rnd, ms) {
   rnd = rnd || Math.random;
   const all = legal(p), pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -592,7 +565,6 @@ function cpuMove(p, level, keys, rnd, ms) {
 }
 </script>
 <script>
-// ---------- Metinler ----------
 const STR = {
   tr: {
     title: 'Satranç | Ridsgames', game: 'Satranç', homeLabel: 'Ridsgames ana sayfa', newGame: 'Yeni oyun', undo: 'Geri al', rules: 'Kurallar', sound: 'Ses', fs: 'Tam ekran', langAria: 'Dili değiştir',
@@ -656,8 +628,6 @@ const T = () => STR[lang];
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Durum ----------
-// G: { mode, level, me: insanın rengi (0 beyaz, 1 siyah), start: başlangıç FEN, list: hamleler, ps: konumlar (ps[i] i. hamleden önce), sans, last, chk: tehdit altındaki şahın karesi, ms, over }
 let G = null, setup = { mode: 'cpu', level: 'easy', color: 'w' };
 let busy = true, epoch = 0, speed = 1, soundOn = true, bitenVar = false, aiMs = AI.ms;
 let moves = [], sel = -1, hover = -1, hilite = null, promoList = null;
@@ -670,18 +640,17 @@ const sayac = (olay, ad) => { try { window.goatcounter.count({ path: 'satranc/' 
 const lvAd = (lv) => (lv === 'easy' ? 'kolay' : lv === 'mid' ? 'orta' : 'zor');
 const cur = () => G.ps[G.ps.length - 1];
 const isCpu = (side) => !!G && G.mode === 'cpu' && side !== G.me;
-const avaIdx = (side) => (!G || G.mode === 'two' ? (side === 0 ? 0 : 2) : side === G.me ? 0 : 1); // tilki, balina, kurbağa
+const avaIdx = (side) => (!G || G.mode === 'two' ? (side === 0 ? 0 : 2) : side === G.me ? 0 : 1);
 const avaPos = (i) => `${i * 100 / 3}% 0`;
 const TURNCOL = ['#ef4444', '#3b82f6', '#22c55e'];
 const turnCol = (side) => TURNCOL[avaIdx(side)];
 const colName = (side) => (side === 0 ? T().W : T().B);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms / speed));
-const flip = () => !!(G && G.mode === 'cpu' && G.me === 1); // siyahla oynayana tahta döner
+const flip = () => !!(G && G.mode === 'cpu' && G.me === 1);
 const disp = (i) => (flip() ? 63 - i : i);
-const PTS = [0, 1, 3, 3, 5, 9, 0], GLYPH = (t) => String.fromCharCode(0x2660 - t, 0xFE0E); // dolu taş karakteri
+const PTS = [0, 1, 3, 3, 5, 9, 0], GLYPH = (t) => String.fromCharCode(0x2660 - t, 0xFE0E);
 const PFONT = '"Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", "DejaVu Sans", serif';
 
-// ---------- Geometri ----------
 const cv = $('board'), g = cv.getContext('2d'), bgc = document.createElement('canvas'), bg = bgc.getContext('2d');
 let S = 320, dpr = 1, maxS = 900, fm = 14, cell = 36, sprites = {}, bgFlip = false;
 const avImg = new Image(); avImg.src = '../kizma-birader/karakterler.webp';
@@ -698,11 +667,10 @@ function layout() {
 const cx = (i) => fm + ((disp(i) & 7) + 0.5) * cell;
 const cy = (i) => fm + ((disp(i) >> 3) + 0.5) * cell;
 
-// ---------- Tahta zemini (önbellekte) ----------
 let tohum = 7;
 const rnd = () => { tohum = (tohum * 16807) % 2147483647; return (tohum - 1) / 2147483646; };
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-function grain(c, x, y, w, h, n, dark, light) { // ahşap damarı
+function grain(c, x, y, w, h, n, dark, light) {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   for (let i = 0; i < n; i++) {
     const y0 = y + rnd() * h, a = 1 + rnd() * 3, f = .02 + rnd() * .05, p = rnd() * 6;
@@ -728,16 +696,13 @@ function drawBg() {
     grain(c, x, y, cell, cell, 5, dark ? 'rgb(70,35,10)' : 'rgb(150,95,40)', 'rgb(255,240,210)');
   }
   c.strokeStyle = 'rgba(255,225,180,.35)'; c.strokeRect(ix - 1.5, ix - 1.5, iw + 3, iw + 3);
-  // kenar harfleri ve sayıları
   if (fm >= 12) {
     c.fillStyle = 'rgba(255,225,180,.55)'; c.font = `700 ${Math.round(fm * .55)}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 0; k < 8; k++) { c.fillText('abcdefgh'[fl ? 7 - k : k], ix + (k + .5) * cell, S - fm / 2); c.fillText(String(fl ? k + 1 : 8 - k), fm / 2, ix + (k + .5) * cell); }
   }
 }
 
-// ---------- Taşlar ----------
-// ponytail: taşlar sistem yazı tipindeki Unicode satranç karakterleri; karakter yoksa görünüş yazı tipine kalır, gerekirse SVG çizime geçilir
-function makeSprites() { // her taş bir kez çizilir: dolu karakter dolgu, boş karakter çizgi ve ayrıntı
+function makeSprites() {
   const s = Math.ceil(cell * dpr), fs = Math.round(cell * .84 * dpr);
   sprites = {};
   for (let t = 1; t <= 6; t++) for (const w of [1, -1]) {
@@ -758,7 +723,6 @@ function piece(x, y, v, lift = 0, alpha = 1, scale = 1) {
   g.save(); g.globalAlpha = alpha; g.drawImage(sp, x - s / 2, y - s / 2 - lift, s, s); g.restore();
 }
 
-// ---------- Efektler ----------
 function ring(x, y, color, big) { fx.push({ k: 'ring', x, y, color, t0: performance.now(), dur: big ? 650 : 420, big }); }
 function sparks(x, y, color, n) {
   const t0 = performance.now();
@@ -777,10 +741,9 @@ function drawFx(now) {
   }
 }
 
-// ---------- Çizim ----------
 const canPlay = () => G && !G.over && !busy && !isCpu(cur().turn) && $('setupOv').hidden && $('rulesOv').hidden && $('winOv').hidden && $('promoOv').hidden;
 function tint(i, color, a) { g.save(); g.globalAlpha = a; g.fillStyle = color; g.fillRect(cx(i) - cell / 2, cy(i) - cell / 2, cell, cell); g.restore(); }
-function glow(i) { // tehdit altındaki şah
+function glow(i) {
   const x = cx(i), y = cy(i), gr = g.createRadialGradient(x, y, 0, x, y, cell * .6);
   gr.addColorStop(0, 'rgba(255,40,40,.95)'); gr.addColorStop(.55, 'rgba(230,20,20,.5)'); gr.addColorStop(1, 'rgba(200,0,0,0)');
   g.fillStyle = gr; g.fillRect(x - cell / 2, y - cell / 2, cell, cell);
@@ -794,7 +757,7 @@ function draw(now) {
   if (G && G.chk >= 0 && !anim) glow(G.chk);
   if (play && sel >= 0) tint(sel, '#22d3ee', .4);
   if (hilite) { tint(hilite.from, '#22d3ee', .3 + .2 * pulse); tint(hilite.to, '#22d3ee', .3 + .2 * pulse); }
-  for (let k = ghosts.length - 1; k >= 0; k--) { // alınan taş sönerek kalkar
+  for (let k = ghosts.length - 1; k >= 0; k--) {
     const q = ghosts[k], t = (now - q.t0) / (380 / speed);
     if (t >= 1) { ghosts.splice(k, 1); continue; }
     piece(cx(q.i), cy(q.i), q.v, 0, 1 - t, 1 + t * .25);
@@ -803,7 +766,7 @@ function draw(now) {
     const v = view[i]; if (!v || (anim && i === anim.from)) continue;
     piece(cx(i), cy(i), v, play && (sel === i || (sel < 0 && hover === i && moves.some((m) => m.from === i))) ? 3 : 0);
   }
-  if (play && sel >= 0) { // gidilebilecek kareler: boşsa nokta, alışsa halka
+  if (play && sel >= 0) {
     const p = cur();
     for (const q of new Set(moves.filter((m) => m.from === sel).map((m) => m.to))) {
       const capt = view[q] || (Math.abs(view[sel]) === 1 && q === p.ep), on = hover === q;
@@ -812,7 +775,7 @@ function draw(now) {
       else { g.arc(cx(q), cy(q), cell * (on ? .2 : .16), 0, 7); g.fillStyle = on ? 'rgba(34,211,238,.9)' : 'rgba(40,22,8,.38)'; g.fill(); }
     }
   }
-  if (anim) { // hareket eden taş
+  if (anim) {
     const a = anim, t = Math.min(1, (now - a.t0) / a.dur), e = t * t * (3 - 2 * t);
     piece(a.x0 + (a.x1 - a.x0) * e, a.y0 + (a.y1 - a.y0) * e, a.v, Math.sin(t * Math.PI) * cell * .12);
     if (t >= 1 && a.res) { const r = a.res; a.res = null; r(); }
@@ -825,7 +788,6 @@ const frame = (now) => {
   lastNow = now; draw(now); requestAnimationFrame(frame);
 };
 
-// ---------- Ses ----------
 const Sfx = (() => {
   let ac = null;
   const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
@@ -836,7 +798,7 @@ const Sfx = (() => {
     gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(gn).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  function knock(delay, vol, freq, len = 0.06) { // ahşap taşın tahtaya değmesi
+  function knock(delay, vol, freq, len = 0.06) {
     const c = soundOn && ctx(); if (!c) return;
     const t = c.currentTime + delay, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
@@ -858,7 +820,6 @@ const Sfx = (() => {
 })();
 const buzz = (p) => { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
-// ---------- Bilgisayar ayrı iş parçacığında düşünür (arayüz donmaz); olmazsa burada ----------
 let worker = null, wid = 0, wres = null, wreq = null;
 try {
   worker = new Worker(URL.createObjectURL(new Blob([$('motor').textContent, '\nonmessage = (e) => { const d = e.data; postMessage({ id: d.id, m: cpuMove(d.p, d.level, d.keys, null, d.ms) }); };'], { type: 'text/javascript' })));
@@ -872,7 +833,6 @@ function think(p, level, keys) {
   });
 }
 
-// ---------- Oyun akışı ----------
 let msgT = null;
 function say(s, warn) {
   const el = $('msg'); el.textContent = s; el.classList.add('on'); el.classList.toggle('warn', !!warn);
@@ -880,7 +840,7 @@ function say(s, warn) {
 }
 const pack = () => ({ mode: G.mode, level: G.level, me: G.me, start: G.start, list: G.list.map((m) => [m.from, m.to, m.promo]), ms: Math.round(G.ms) });
 function save() { try { if (G && !G.over) localStorage.setItem('rids_satranc_game', JSON.stringify(pack())); } catch (e) {} }
-function replay(start, list) { // hamleleri baştan oynatır; kural dışı biri varsa null
+function replay(start, list) {
   const p0 = fromFen(start); if (!p0 || !Array.isArray(list)) return null;
   const ps = [p0], sans = [], out = [];
   for (const x of list) {
@@ -897,7 +857,6 @@ function loadSaved() {
     const r = replay(s.start || START, s.list); return r ? Object.assign(s, r) : null;
   } catch (e) { return null; }
 }
-// Aynı konum (aynı taraf oynar, taşlar ve rok/geçerken alma hakları aynı) kaç kez oluştu
 const posKey = (q) => q.b.join() + '|' + q.turn + q.castle + '|' + (legal(q).some((m) => m.to === q.ep && Math.abs(q.b[m.from]) === 1) ? q.ep : -1);
 function repeats() {
   const ps = G.ps, p = ps[ps.length - 1], k = posKey(p); let n = 0;
@@ -912,7 +871,6 @@ function updateDock(hint) {
   $('turnName').textContent = two ? t.turnP(colName(side)) : side === G.me ? t.turnYou : t.turnCpu;
   if (hint == null) hint = !G || G.over ? '' : isCpu(side) ? t.hintThink : G.chk >= 0 ? t.hintCheck : sel >= 0 ? t.hintTo : t.hintPick;
   $('turnMsg').textContent = hint;
-  // alınan taşlar ve taş üstünlüğü
   const caps = [[], []], mat = [0, 0];
   if (G) {
     G.list.forEach((m, i) => { const q = G.ps[i], x = q.b[m.to] ? Math.abs(q.b[m.to]) : Math.abs(q.b[m.from]) === 1 && m.to === q.ep ? 1 : 0; if (x) caps[q.turn].push(x); });
@@ -920,7 +878,6 @@ function updateDock(hint) {
   }
   for (const q of [0, 1]) { $('cp' + q).textContent = caps[q].sort((a, b) => b - a).map(GLYPH).join(''); const d = mat[q] - mat[1 - q]; $('df' + q).textContent = d > 0 ? '+' + d : ''; }
   $('skor').setAttribute('aria-label', t.capAria(caps[0].length, caps[1].length));
-  // hamle listesi
   const L = t.letters, tr = (s) => (L ? s.replace(/[KQRBN]/g, (c) => L[c]) : s), el = $('mlist');
   el.innerHTML = G ? G.sans.map((s, i) => { const q = G.ps[i]; return (q.turn === 0 ? `<i>${q.full}.</i>` : i === 0 ? `<i>${q.full}...</i>` : '') + (i === G.sans.length - 1 ? `<b>${tr(s)}</b>` : tr(s)); }).join(' ') : '';
   el.scrollLeft = el.scrollWidth;
@@ -960,7 +917,7 @@ async function playMove(m) {
   view[m.from] = 0;
   if (capSq >= 0) { ghosts.push({ i: capSq, v: p.b[capSq], t0: performance.now() }); view[capSq] = 0; sparks(cx(capSq), cy(capSq), '#ffd43b', 12); Sfx.capture(); buzz(25); } else Sfx.place();
   view[m.to] = v;
-  if (Math.abs(v) === 6 && Math.abs(m.to - m.from) === 2) { // rokta kale de kayar
+  if (Math.abs(v) === 6 && Math.abs(m.to - m.from) === 2) {
     const rf = m.to > m.from ? m.to + 1 : m.to - 2, rt = m.to > m.from ? m.to - 1 : m.to + 1;
     await slide(rf, rt, view[rf]); if (my !== epoch) return; Sfx.place();
   }
@@ -972,7 +929,7 @@ async function playMove(m) {
   await wait(capSq >= 0 || m.promo ? 300 : 120); if (my !== epoch) return;
   nextAction();
 }
-function finish(w, why) { // w: kazanan renk (0 beyaz, 1 siyah), -1 berabere
+function finish(w, why) {
   const t = T(), two = G.mode === 'two';
   G.over = true; busy = true; moves = []; deselect(); updateDock(''); try { localStorage.removeItem('rids_satranc_game'); } catch (e) {}
   sayac('bitti', 'oyun bitti'); bitenVar = true;
@@ -1005,7 +962,7 @@ function resume() {
   startState(s.mode, s.level, s.me, s.start || START, s, { ms: Math.max(0, +s.ms || 0) });
   applyLang(); nextAction();
 }
-function undo() { // bilgisayara karşı: insanın son hamlesinden önceye; iki kişide bir hamle
+function undo() {
   if (!G || G.over || busy || !G.list.length) return;
   let k = G.list.length - 1;
   if (G.mode === 'cpu') while (k >= 0 && G.ps[k].turn !== G.me) k--;
@@ -1038,9 +995,8 @@ function confetti() {
   })(last);
 }
 
-// ---------- Pencereler ve dil ----------
 function closePromo() { promoList = null; $('promoOv').hidden = true; }
-function openPromo(list) { // terfi: vezir, kale, fil, at
+function openPromo(list) {
   const t = T(), w = view[list[0].from] > 0;
   promoList = list; $('promoTitle').textContent = t.promoTitle;
   const box = $('promoBtns'); box.className = 'pro ' + (w ? 'w' : 'b');
@@ -1077,11 +1033,10 @@ function applyLang() {
 }
 function applySound() { $('soundIco').textContent = soundOn ? '🔊' : '🔇'; $('soundBtn').setAttribute('aria-pressed', soundOn); }
 
-// ---------- Girdi ----------
 function cellAt(e) {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left - fm, y = e.clientY - r.top - fm;
   if (x < 0 || y < 0 || x >= cell * 8 || y >= cell * 8) return -1;
-  return disp(Math.floor(y / cell) * 8 + Math.floor(x / cell)); // disp kendi tersidir
+  return disp(Math.floor(y / cell) * 8 + Math.floor(x / cell));
 }
 function tap(i) {
   if (!canPlay() || i < 0) return;
@@ -1093,7 +1048,7 @@ function tap(i) {
     if (i === sel) { deselect(); updateDock(); return; }
   }
   if (moves.some((m) => m.from === i)) { sel = i; Sfx.pick(); updateDock(); return; }
-  if (p.b[i] * s > 0) { // kendi taşı ama gidecek yeri yok: nedenini söyle
+  if (p.b[i] * s > 0) {
     Sfx.err(); buzz(20);
     say(G.chk >= 0 ? t.mustSave : pseudo(p, false).some((m) => m.from === i) ? t.pinned : t.noMove, true);
   }
@@ -1141,7 +1096,6 @@ addEventListener('resize', relayout); document.addEventListener('fullscreenchang
 if (window.ResizeObserver) new ResizeObserver(relayout).observe($('boardWrap'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
-// Deneme kancası: hızlandırma, durum okuma, konum kurma (oyuncuya görünmez)
 window.__satranc = {
   setSpeed: (s) => { speed = s; }, setAiMs: (ms) => { aiMs = ms; },
   state: () => ({ G, busy, over: G && G.over, turn: G && cur().turn, canPlay: !!canPlay(), sel, moves: moves.map((m) => ({ from: m.from, to: m.to, promo: m.promo })), epoch, worker: !!worker }),
@@ -1172,7 +1126,6 @@ requestAnimationFrame(frame);
   new MutationObserver(() => { if (H.classList.contains('rgSet')) labels(); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
-<!-- Kurulum penceresi ekrana sığsın: taşarsa boşluklar daralır, yatayda bölümler sütunlara dizilir -->
 <style id="fitSetupCss">
 #setupOv > .fz1 > h2 { font-size: 21px; margin-bottom: 2px; }
 #setupOv > .fz1 > .sub { font-size: 12.5px; margin-bottom: 6px; }
@@ -1237,7 +1190,6 @@ requestAnimationFrame(frame);
   later();
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -1255,7 +1207,6 @@ requestAnimationFrame(frame);
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -1295,7 +1246,6 @@ requestAnimationFrame(frame);
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };
@@ -1322,7 +1272,6 @@ requestAnimationFrame(frame);
 })();
 </script>
 <style id="sheetCss">
-/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
 #setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes sUp { from { transform: translateY(100%); } }
@@ -1367,11 +1316,9 @@ requestAnimationFrame(frame);
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
   #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
-/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
 #setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }
@@ -1416,7 +1363,6 @@ requestAnimationFrame(frame);
 #setupOv .add { border-color: #d9b878; color: #a15c0b; }
 #setupOv .tval output, #setupOv .mrow output { color: #3a210c; } #setupOv .tval small, #setupOv .mrow { color: #7a5a3a; }
 #setupOv .resSub { margin: 3px 0 0; font-size: 14px; color: #7a5a3a; text-align: left; line-height: 1.4; }
-/* ayarlar penceresi (üst çubuk): krem, altta (yatayda sağda) */
 html.rgSet .top { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 html .top .in { max-width: 560px; margin: auto auto 0; border-radius: 26px 26px 0 0; border: 0; background: #fbf5e8; color: #3a210c; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
 html .top .gname { color: #7a4a12; background: #f1e5cc; border: 0; font-weight: 700; }

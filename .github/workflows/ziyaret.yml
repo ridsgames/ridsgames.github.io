@@ -25,7 +25,6 @@ jobs:
         env:
           GC_KEY: ${{ secrets.GOATCOUNTER_KEY }}
       - name: Veri dalına yaz
-        # şifreli dosya tek commit'lik "veri" dalında durur; site kurulumu bu daldan etkilenmez
         run: |
           if [ ! -f "$RUNNER_TEMP/veri/ziyaret.json" ]; then echo "Değişiklik yok."; exit 0; fi
           cd "$RUNNER_TEMP/veri"

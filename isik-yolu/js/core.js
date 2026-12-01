@@ -1,7 +1,3 @@
-// Işık Yolu çekirdeği: ışın izleme ve çözücü. Tarayıcıda ve üretim betiğinde (node) aynı kod.
-// Izgara y aşağı. Yönler: 0 sağ, 1 aşağı, 2 sol, 3 yukarı.
-// Hücre harfleri: . boş, # duvar, > v < ^ kaynak, / \ sabit ayna, 1 2 döndürülebilir ayna (/ ya da \ başlar),
-// o kristal (yanmalı), x bomba (yanmamalı), S Z sabit bölücü (/ \).
 (function (root) {
   const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
   const SLASH = [3, 2, 1, 0], BACK = [1, 0, 3, 2];
@@ -26,7 +22,6 @@
     return { w, h, g, rots, srcs, tg };
   }
 
-  // P: parse sonucu; pieces: [{x,y,t:'m'|'s',o}]; rot: döndürülebilir aynaların o değerleri
   function trace(P, pieces, rot) {
     const { w, h, g } = P, at = new Map();
     for (const p of pieces || []) at.set(p.y * w + p.x, p);
@@ -56,7 +51,6 @@
     return { segs, lit, bomb, win, cells };
   }
 
-  // Çözücü: inv {m, s} ile kazanan bütün yerleşimleri say (en fazla lim)
   function solve(P, inv, lim, rot0) {
     lim = lim || 1e9;
     const R = P.rots.length, sols = [], keys = new Set(), memo = new Set();
@@ -65,7 +59,6 @@
     for (let mask = 0; mask < (1 << R); mask++) {
       const rot = P.rots.map((r, i) => (mask >> i) & 1);
       const flips = rot0 ? rot.filter((o, i) => o !== P.rots[i][2]).length : 0;
-      // parçalar ışın sırasıyla konur: yeni parça yalnız son parçanın yeni aydınlattığı hücrelere (üretimde hız için)
       const dfs = (pcs, m, s, prev) => {
         if (n >= lim) return;
         const key = mask + '|' + pcs.map((p) => p.y * P.w + p.x + p.t + p.o).sort().join(',');

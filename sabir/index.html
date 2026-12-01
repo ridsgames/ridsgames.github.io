@@ -35,7 +35,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Üst çubuk yok: sağ üstte ayarlar (ve varsa skor), sağ altta tam ekran. Oyun alanı ekranın tamamı. */
 .top { display: contents; }
 .fab { position: fixed; z-index: 26; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   background: rgba(2, 6, 23, .62); border: 1px solid rgba(148, 163, 184, .32); color: #e2e8f0; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .15s, transform .1s; }
@@ -64,7 +63,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scoreBody tr.me td { background: rgba(8, 145, 178, .22); }
 .scoreBody .sn { font-size: 13px; color: var(--dim); text-align: center; margin: 0; }
 
-/* Pencereler */
 .ov { position: fixed; inset: 0; z-index: 27; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(2, 6, 23, .78); backdrop-filter: blur(6px); }
 .card {
   width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; border-radius: 20px; padding: 22px 20px 20px;
@@ -114,7 +112,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 main { flex: 1; min-height: 0; width: 100%; max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; }
 .panel { border-radius: 16px; background: rgba(2, 6, 23, .66); border: 1px solid rgba(148, 163, 184, .18); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
-/* Yatay telefon: pencereler iki sütun */
 @media (orientation: landscape) and (max-height: 500px) {
   main { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   #setupOv .card { max-width: 680px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: start; padding: 14px 18px 0; }
@@ -129,16 +126,13 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 72rem; margin: 0 auto; di
   #winOv .btns { grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 10px; }
 }
 
-/* Telefon ve dokunmatik: kenar boşlukları dar */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) {
   main { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 6px; }
 }
 
-/* Sağ üstteki ayarlar düğmesinin altına denk gelen üst satırlar yer açar */
 main > :is(.hud, .opps, .bar, .info, .pls):first-child, .scr > .head:first-child, main > .side:first-child > .ballbar:first-child { margin-right: 46px; }
 
 
-/* Ortak iskambil: SVG yüz ve sırt */
 .pc { background: #fff; overflow: hidden; }
 .pc > img.pci { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 .pcb { background: var(--pcback) center / 100% 100% no-repeat, #fffdf8 !important; }
@@ -147,7 +141,6 @@ main > :is(.hud, .opps, .bar, .info, .pls):first-child, .scr > .head:first-child
 .pcHand .row + .row { margin-top: calc(var(--cw) * var(--rov, -.6)); }
 .pcHand .row .pc + .pc { margin-left: calc(var(--cw) * var(--ov, -.44)); }
 
-/* ---------- Oyuna özel ---------- */
 main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; align-items: stretch; max-width: 1100px; }
 .bar { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; min-width: 0; }
 .bar .iv { display: flex; flex-direction: column; line-height: 1.1; }
@@ -187,7 +180,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 }
 @media (max-width: 380px) { .bar button small { display: none; } .bar button { padding: 0 11px; } }
 
-/* Ortak iskambil çizimi: köşe dizini sütunlarda okunsun diye büyütülür */
 .cd.pc { border: 0; border-radius: calc(var(--cw) * .07); box-shadow: 0 1px 3px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(0, 0, 0, .45); }
 .cd.pc .r { left: 0; top: 0; padding: calc(var(--cw) * .05) calc(var(--cw) * .05) calc(var(--cw) * .03) calc(var(--cw) * .06); background: #fff; border-radius: calc(var(--cw) * .07) 0 calc(var(--cw) * .1) 0; font-size: calc(var(--cw) * .32); font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -.04em; }
 .cd.pc .r i { font-size: calc(var(--cw) * .28); }
@@ -197,11 +189,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 .cd.down > * { display: none !important; }
 
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="sabir" data-name="Sabır"></script>
 </head>
 <body>
@@ -226,7 +216,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 
 <div class="toast" id="toast" role="status"></div>
 
-<!-- Ayarlar -->
 <div class="ov" id="setOv" hidden>
   <div class="card sheet" role="dialog" aria-modal="true" aria-label="Ayarlar">
     <a id="homeLink" class="logo" href="../" aria-label="Ridsgames ana sayfa">
@@ -244,7 +233,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Skor tablosu -->
 <div class="ov" id="scoreOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="scoreTitle">
     <h2 id="scoreTitle">Skor tablosu</h2>
@@ -253,7 +241,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Yeni oyun -->
 <div class="ov sOv" id="setupOv" hidden>
   <div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <div class="grab"></div>
@@ -297,7 +284,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   $('sChg').addEventListener('click', () => sheetOpen(!$('sSheet').classList.contains('open')));
 })();
 </script>
-<!-- Kurallar -->
 <div class="ov" id="rulesOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle" tabindex="-1">Nasıl oynanır?</h2>
@@ -307,7 +293,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
   </div>
 </div>
 
-<!-- Oyun sonu -->
 <div class="ov" id="winOv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy" id="winIco">🏆</div>
@@ -324,7 +309,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 </div>
 
 <script>
-// ---------- Ortak: dil, ses, pencereler, sayaç ----------
 const COMMON = {
   tr: { homeLabel: 'Ridsgames ana sayfa', settings: 'Ayarlar', scoreT: 'Skor tablosu', soundOn: 'Ses açık', soundOff: 'Ses kapalı', newGame: 'Yeni oyun', rules: 'Kurallar', sound: 'Ses', fs: 'Tam ekran', langLabel: 'Dil değiştir', rights: 'Tüm hakları saklıdır.',
     start: 'Başla', back: 'Oyuna dön', again: 'Tekrar oyna', view: 'Tahtaya bak', toMenu: 'Ayarları değiştir', rulesTitle: 'Nasıl oynanır?', ok: 'Tamam', sec: 'sn',
@@ -379,7 +363,7 @@ const OVS = ['setOv', 'scoreOv', 'setupOv', 'rulesOv', 'winOv'];
 function closeAll() { for (const id of OVS) $(id).hidden = true; sheetDown(); }
 const anyOpen = () => OVS.some((id) => !$(id).hidden);
 const segPress = (id, attr, val) => document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', b.dataset[attr] === String(val)));
-function showEnd(o) { // o: { ico, title, sub, score, lost, stats: [[ad, değer]] }
+function showEnd(o) {
   closeAll();
   $('winIco').textContent = o.ico; $('winTitle').textContent = o.title; $('winSub').textContent = o.sub || '';
   $('winScore').textContent = o.score || ''; $('winScore').hidden = !o.score; $('winScore').classList.toggle('lost', !!o.lost);
@@ -387,12 +371,10 @@ function showEnd(o) { // o: { ico, title, sub, score, lost, stats: [[ad, değer]
   $('winOv').hidden = false; $('againBtn').focus({ preventScroll: true });
 }
 
-// ---------- Ortak iskambil çizimi (Pişti ile aynı) ----------
-// Kart yüzleri: Adrian Kennard'ın geleneksel İngiliz desenli iskambil çizimleri (CC0, assets/kart/); sırtlar Ridsgames tasarımı
 const PCS = 'SHDC', PCR = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const pcImg = (s, r) => `<img class="pci" src="../assets/kart/${PCS[s]}${PCR[r]}.svg" alt="" draggable="false" decoding="async">`;
 const pcJoker = (red) => `<img class="pci" src="../assets/kart/J${red ? 'R' : 'B'}.svg" alt="" draggable="false" decoding="async">`;
-function backSvg(ink) { // klasik iskambil sırtı: tek renk kafes, ortada Ridsgames R'si ile rozet
+function backSvg(ink) {
   const R = 'M0 4L4 0h6v60H0zM12 0h19l9 9v15l-6 6H12v-8h18l2-2v-9l-3-3H12zM14 33h9l17 27H30z', W = '#fffdf8';
   const rot = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');
   const rosette = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r + 3}" fill="${W}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${ink}" stroke-width="1.6"/>`
@@ -408,7 +390,6 @@ function backSvg(ink) { // klasik iskambil sırtı: tek renk kafes, ortada Ridsg
     + `<rect x="34" y="34" width="182" height="282" fill="none" stroke="${ink}" stroke-width="1.6"/>`
     + rosette(50, 50, 13) + rosette(200, 50, 13) + rosette(50, 300, 13) + rosette(200, 300, 13)
     + diamond(72) + diamond(278)
-    // orta rozet: taç yaprakları, iki halka, içinde logodaki köşeli R
     + `<circle cx="${C[0]}" cy="${C[1]}" r="82" fill="${W}"/><circle cx="${C[0]}" cy="${C[1]}" r="79" fill="none" stroke="${ink}" stroke-width="2.6"/>`
     + `<circle cx="${C[0]}" cy="${C[1]}" r="74" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 5.8"/>`
     + rot(16, (a) => `<path d="M125 105c11 7 11 19 0 24-11-5-11-17 0-24z" fill="${ink}" transform="rotate(${a} 125 175)"/><path d="M125 111c5 4 5 10 0 13-5-3-5-9 0-13z" fill="${W}" transform="rotate(${a} 125 175)"/>`)
@@ -418,8 +399,6 @@ function backSvg(ink) { // klasik iskambil sırtı: tek renk kafes, ortada Ridsg
     + `<path transform="translate(111.4 154.6) scale(.68)" d="${R}" fill="${W}"/></svg>`;
 }
 document.documentElement.style.setProperty('--pcback', `url("data:image/svg+xml,${encodeURIComponent(backSvg('#b3141b'))}")`);
-// El yerleşimi: verilen genişlik ve yükseklikte en büyük kartı veren sıra sayısını seçer.
-// vis: yan yana kartta görünen pay, rov: alt sıranın üst sırayı örttüğü pay (kart boyuna göre)
 function pcFit(n, W, H, maxCw, maxRows = 3, vis = 0.56, rov = 0.42) {
   let best = { rows: 1, per: n, cw: 0, vis, rov };
   for (let rows = 1; rows <= maxRows; rows++) {
@@ -431,11 +410,9 @@ function pcFit(n, W, H, maxCw, maxRows = 3, vis = 0.56, rov = 0.42) {
   }
   return best;
 }
-// Eli satırlara böler: üst sıralar daha kalabalık olmasın diye dengeli dağıtır
 function pcRows(ids, L) { const out = []; let k = 0; for (let r = 0; r < L.rows; r++) { const m = Math.ceil((ids.length - k) / (L.rows - r)); out.push(ids.slice(k, k + m)); k += m; } return out.filter((x) => x.length); }
 function pcApply(el, L) { el.style.setProperty('--cw', L.cw + 'px'); el.style.setProperty('--ov', String(-(1 - L.vis))); el.style.setProperty('--rov', String(-L.rov * 1.42)); }
 
-// ---------- Oyun ----------
 const STR = {
   tr: { ...COMMON.tr, title: 'Sabır | Ridsgames', game: 'Sabır',
     setupSub: 'Klasik tek kişilik kart oyunu. Bütün kartları türlerine göre astan papaza kadar dizmeye çalış.',
@@ -495,7 +472,6 @@ function newGame() {
 function startFromSetup() { store.set('setup', setup); newGame(); }
 function again() { newGame(); }
 
-// ---------- Kurallar ----------
 const canFound = (id) => rank(id) === G.found[suit(id)].length + 1;
 function canTab(id, c) {
   const col = G.tab[c]; if (!col.length) return rank(id) === 13;
@@ -620,7 +596,6 @@ function finish() {
     stats: [[t.tTime, fmt(G.time)], [t.tMoves, G.moves], [t.tBest, fmt(rec ? G.time : prev)], [t.tMode, t.drawN[G.draw]]] });
 }
 
-// ---------- Yerleşim ----------
 function computeL() {
   const b = $('board'), W = b.clientWidth, H = b.clientHeight, R = 1.42;
   const g = clamp(Math.round(Math.min(W, H) * 0.012), 3, 12);
@@ -672,7 +647,6 @@ function render() {
   $('autoBtn').hidden = !canAuto();
 }
 
-// ---------- Etkileşim ----------
 const board = $('board');
 function buildBoard() {
   const mk = (cls, txt) => { const e = document.createElement('div'); e.className = cls; if (txt) e.textContent = txt; board.appendChild(e); return e; };
@@ -766,7 +740,6 @@ function boot() {
 window.__sabir = { state: () => G, render, findMoves, autoTarget, doMove, stockTap, undo, canAuto, autoFinish, legal, busy: () => autoRun };
 
 
-// ---------- Ortak bağlantılar ----------
 function applyLang() {
   const t = T();
   document.documentElement.lang = lang; document.title = t.title;
@@ -826,7 +799,6 @@ $('langBtn').addEventListener('click', () => {
 });
 applySound(); applyLang(); boot();
 </script>
-<!-- Kurulum penceresi ekrana sığsın: taşarsa boşluklar daralır, yatayda bölümler sütunlara dizilir -->
 <style id="fitSetupCss">
 #setupOv > .fz1 > h2 { font-size: 21px; margin-bottom: 2px; }
 #setupOv > .fz1 > .sub { font-size: 12.5px; margin-bottom: 6px; }
@@ -891,7 +863,6 @@ applySound(); applyLang(); boot();
   later();
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -909,7 +880,6 @@ applySound(); applyLang(); boot();
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -949,7 +919,6 @@ applySound(); applyLang(); boot();
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };
@@ -976,7 +945,6 @@ applySound(); applyLang(); boot();
 })();
 </script>
 <style id="sheetCss">
-/* Açılış: altta (yatayda sağda) krem panel; ayarlar "Değiştir" ile açılır */
 #setupOv.sOv { align-items: flex-end; padding: 0; background: rgba(0, 0, 0, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #setupOv .sheet { display: block; position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; scrollbar-width: none; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf5e8; color: #3a210c; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); animation: sUp .45s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes sUp { from { transform: translateY(100%); } }
@@ -1021,11 +989,9 @@ applySound(); applyLang(); boot();
 #setupOv .play:focus-visible, #setupOv .newg:focus-visible { outline: 3px solid #a15c0b; outline-offset: 3px; }
 @media (orientation: landscape) {
   html.sOpen main { padding-right: calc(min(400px, 50vw) + 10px); }
-  /* yatayda panel bütün olarak kayar, ayarlar açıkken "Oyna" altta sabit kalır */
   #setupOv .sheet { display: block; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
-/* açık renk pencereler: ayarlar, skor, kurallar, oyun sonu */
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
 #setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }

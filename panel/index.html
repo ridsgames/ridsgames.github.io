@@ -12,11 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Özel panel: GoatCounter verilerini API anahtarıyla okur. Anahtar yalnızca bu tarayıcıda saklanır, sayfada veri yoktur.
-     Anahtarı olmayan "Sayfa bulunamadı" görür; anahtar girişi yalnızca /panel/#giris adresinde açılır. -->
 <style>
 :root {
-  /* Ana sayfayla aynı dil: gece zemini, çelik yazı, su mavisi vurgu, kesik köşeler */
   --night: #07080B;
   --night-2: #0E1116;
   --plate: #151A22;
@@ -50,7 +47,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .cut { clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
 .num { font-family: var(--display); font-variant-numeric: tabular-nums; }
 
-/* Üst çubuk */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 12px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand img { display: block; height: 44px; width: auto; mix-blend-mode: lighten; }
@@ -61,15 +57,13 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .icon-btn.spin svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Aralık seçici */
 .upd { margin: 0 0 4px; color: var(--steel-dim); font-size: 14px; }
 .upd:empty { display: none; }
-.ranges { --cut: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--plate); margin: 6px 0 18px; position: sticky; top: 6px; z-index: 5; } /* aşağı inince de aralık değiştirilebilsin */
+.ranges { --cut: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--plate); margin: 6px 0 18px; position: sticky; top: 6px; z-index: 5; }
 .idle { grid-column: 1 / -1; margin: 2px 2px 0; font-size: 14px; color: var(--steel-dim); }
 .ranges button { --cut: 7px; height: 40px; border: 0; background: none; font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--steel-dim); }
 .ranges button[aria-pressed="true"] { background: var(--water); color: var(--ink-on-water); }
 
-/* Özet kartları */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
 .kpi { --cut: 14px; position: relative; padding: 16px 18px 15px; background: linear-gradient(160deg, var(--plate-2), var(--plate)); }
 .kpi .lbl { font-size: 14px; font-weight: 600; color: var(--steel-dim); display: flex; align-items: center; gap: 8px; }
@@ -79,7 +73,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .kpi .delta { font-size: 13px; font-weight: 600; color: var(--steel-dim); margin-top: 2px; min-height: 1.4em; }
 .delta .up { color: var(--good); } .delta .down { color: var(--bad); }
 
-/* Kartlar */
 .card { --cut: 16px; background: linear-gradient(160deg, var(--plate-2), var(--plate)); padding: 18px 18px 16px; margin-bottom: 14px; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .card-head h2 { font-size: 20px; }
@@ -94,7 +87,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .axis { fill: var(--steel-dim); font: 12px var(--body); }
 .grid-line { stroke: var(--line); stroke-width: 1; }
 
-/* Oyun kartları */
 .section-title { font-size: 22px; margin: 26px 0 12px; }
 .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
 .game { --cut: 16px; display: flex; flex-direction: column; background: var(--plate); overflow: hidden; }
@@ -127,7 +119,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .hint { font-size: 14px; color: var(--steel-dim); margin: 6px 2px 0; }
 .hint code { font-size: 13px; color: var(--water); background: rgba(54, 197, 232, .1); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
 .lists .rows + .rows { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-/* Son ziyaretler */
 .visits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .visit { --cut: 8px; background: rgba(7, 8, 11, .35); padding: 10px 12px; }
 .visit .vh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13.5px; color: var(--steel-dim); }
@@ -143,9 +134,8 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .st i { font-style: normal; opacity: .7; margin-left: 4px; }
 .st small { font-size: 12.5px; opacity: .85; }
 .visits .warn { color: var(--play); }
-.game .body h3.m { display: none; font-size: 18px; } /* telefonda ad kapak yerine burada */
+.game .body h3.m { display: none; font-size: 18px; }
 
-/* Listeler */
 .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lists .card { margin-bottom: 0; }
 .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
@@ -161,7 +151,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .meta a:hover, .meta button:hover { color: #fff; }
 .note { --cut: 10px; font-size: 14px; color: var(--steel); background: rgba(255, 181, 71, .1); border-left: 3px solid var(--play); padding: 10px 14px; margin-bottom: 14px; }
 
-/* Anahtar girişi */
 .gh { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
 .gh .hint { grid-column: 1 / -1; margin: 0; }
 .gh input { --cut: 8px; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--night-2); color: #fff; font: 15px var(--body); }
@@ -180,7 +169,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 a.btn { display: inline-flex; align-items: center; padding: 0 22px; text-decoration: none; }
 .err { --cut: 10px; margin: 0 0 14px; padding: 12px 14px; background: rgba(248, 113, 113, .12); border-left: 3px solid var(--bad); color: #fecaca; font-size: 15px; }
 
-/* Yüklenirken */
 .loading .kpi .val, .loading .game .nums b { color: transparent; background: linear-gradient(90deg, rgba(201,210,223,.08), rgba(201,210,223,.18), rgba(201,210,223,.08)); background-size: 200% 100%; border-radius: 6px; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
@@ -201,7 +189,6 @@ a.btn { display: inline-flex; align-items: center; padding: 0 22px; text-decorat
   .card { padding: 15px 14px 14px; }
   .chart svg { height: 180px; }
   .games { grid-template-columns: 1fr; gap: 8px; }
-  /* telefonda oyunlar kısa satır: dokununca ayrıntı açılır */
   .game { display: grid; grid-template-columns: 64px 1fr; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .game:not(.open) .rate, .game:not(.open) .facts, .game:not(.open) .spark { display: none; }
   .game .body h3.m::after { content: "▾"; float: right; color: var(--steel-dim); transition: transform .2s; }
@@ -226,14 +213,12 @@ a.btn { display: inline-flex; align-items: center; padding: 0 22px; text-decorat
 </header>
 
 <main class="wrap">
-  <!-- Anahtarı olmayan ziyaretçiye görünen sayfa -->
   <section id="nf" class="key cut" hidden>
     <h1>Sayfa bulunamadı</h1>
     <p>Aradığın sayfa burada değil.</p>
     <a class="btn cut" href="../">Ana sayfaya dön</a>
   </section>
 
-  <!-- Anahtar girişi: /panel/#giris adresinde ya da anahtar geçersizse -->
   <section id="keyBox" class="key cut" hidden>
     <h1>Oyun istatistikleri</h1>
     <p>Bu panel GoatCounter verilerini okur. Bir kez API anahtarı girmen yeterli, anahtar yalnızca bu tarayıcıda saklanır.</p>
@@ -359,7 +344,6 @@ const GAMES = [
 ];
 const PAGES = { 'ana-sayfa': 'Ana sayfa', 'pocket-tilt': 'Pocket Tilt', 'hece-patlat': 'Hece Patlat', zincirleme: 'Zincirleme', 'isik-yolu': 'Işık Yolu', 'kizma-birader': 'Kızma Birader', 'civi-futbolu': 'Çivi Futbolu', 'solo-test': 'Solo Test', 'sulu-halka': 'Sulu Halka', mangala: 'Mangala', 'yilan-merdiven': 'Yılan Merdiven', saniye: 'Cuk', bomba: 'Dilimin Ucunda', 'mayin-tarlasi': 'Mayın Tarlası', dama: 'Türk Daması', pisti: 'Pişti', 'pis-yedili': 'Pis Yedili', batak: 'Batak', 'king': "King", 'sayi-bulmaca': "Sayı Bulmaca", 'adam-asmaca': "Adam Asmaca", 'hafiza': "Hafıza", 'dort-tas': "Dört Taş", 'dokuz-tas': "Dokuz Taş", 'amiral-batti': "Amiral Battı", 'isim-sehir': "İsim Şehir", 'domino': "Domino", 'tombala': "Tombala", 'tavla': "Tavla", 'okey': "Okey", 'konken': "Konken (51)", 'sudoku': "Sudoku", 'tas-cevirme': "Taş Çevirme", 'papaz-kacti': "Papaz Kaçtı", 'sabir': "Sabır", 'cin-damasi': "Çin Daması", 'kelime-avi': "Kelime Avı", 'hece-merdiveni': "Hece Merdiveni", 'blof': "Blöf", 'gomoku': "Gomoku", 'bezik': "Bezik", 'satranc': "Satranç" };
 const SIZES = { phone: 'Telefon', tablet: 'Tablet', desktop: 'Bilgisayar', desktophd: 'Büyük ekran', unknown: 'Bilinmiyor' };
-// Süre dilimleri (olcum.js ile aynı): yol dilimin üst sınırını taşır, toplamda dilimin ortası kullanılır
 const MID = { 1: 0.5, 2: 1.5, 3: 2.5, 5: 4, 7: 6, 10: 8.5, 15: 12.5, 20: 17.5, 30: 25, 45: 37.5, 60: 52.5, 90: 75, 120: 105 };
 const GROUPS = [['1 dakikadan az', [1]], ['1-3 dakika', [2, 3]], ['3-10 dakika', [5, 7, 10]], ['10-30 dakika', [15, 20, 30]], ['30 dakikadan fazla', [45, 60, 90, 120]]];
 const $ = (id) => document.getElementById(id);
@@ -377,30 +361,22 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 let key = store.get('rids_panel_key');
-// Paneli açan tarayıcı sayılmaz: GoatCounter'ın count.js'i skipgc = 't' görünce sayfa ve olay göndermez. Site verisi
-// silinince bu da gider, anahtar yeniden girilince geri gelir
 if (key) store.set('skipgc', 't');
 let days = +(store.get('rids_panel_days') || 7);
 if (![1, 7, 30, 90].includes(days)) days = 7;
 let loadId = 0, lastOk = 0;
-const CACHE_V = 5; // veri biçimi değişince eski önbellek kullanılmaz
+const CACHE_V = 5;
 
-// ---------- Zaman aralığı (yerel saatle; GoatCounter saat başına yuvarlanmış zaman ister) ----------
 const iso = (d) => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function range(n) {
   const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (n - 1));
   const end = new Date(now); end.setMinutes(0, 0, 0); end.setHours(end.getHours() + 1);
-  // önceki dönem aynı uzunlukta ve aynı saate kadar: bugün 15:00 ise dün 15:00'e kadar
   const pStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() - n), pEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate() - n, end.getHours());
   const list = []; for (let i = 0; i < n; i++) list.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   return { start, end, pStart, pEnd, list };
 }
 
-// ---------- API ----------
-// GoatCounter saniyede 4 istek kabul eder; tarayıcı anahtarlı her istekten önce bir izin sorgusu (OPTIONS) da
-// gönderdiği için her veri isteği iki sayılır. İstekler sırayla ve en az 650 ms arayla gider. Sınıra takılan izin
-// sorgusu tarayıcıda bağlantı hatası gibi görünür; bu ve geçici sunucu hataları birkaç kez yeniden denenir.
 let lastCall = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(path, params, what) {
@@ -410,7 +386,6 @@ async function get(path, params, what) {
     const wait = lastCall + 650 - Date.now(); if (wait > 0) await sleep(wait);
     lastCall = Date.now();
     let r;
-    // yanıt vermeyen istek sonsuza kadar beklemesin: 15 sn sonra kesilip yeniden denenir
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
     try { r = await fetch(`${API}${path}?${new URLSearchParams(params)}`, { headers: { Authorization: 'Bearer ' + key }, signal: ac.signal }); }
     catch (e) { last = 'bağlantı'; continue; }
@@ -423,7 +398,6 @@ async function get(path, params, what) {
   }
   throw new Error(last === 'bağlantı' ? `GoatCounter'a bağlanılamadı (${what}). İnternetini kontrol edip yenile.` : `GoatCounter ${what} verisini vermedi (${last}). Biraz sonra yenile.`);
 }
-// sayfalar ve olaylar 100'er 100'er gelir: hepsi toplanana kadar alınanlar dışarıda bırakılarak sorulur
 async function allHits(span, id) {
   const out = [], seen = [];
   for (let page = 0; page < 6; page++) {
@@ -437,8 +411,6 @@ async function allHits(span, id) {
   return out;
 }
 
-// Misket Play düğmesi (olcum.js: ana-sayfa/play) seçili aralıktan bağımsız, sayımın başladığı günden bugüne.
-// API yol adıyla süzmüyor: yolun kimliği bu aralığın verisinden ya da yol listesinden bulunup saklanır
 async function playCount(end, hits) {
   const P = 'ana-sayfa/play';
   let pid = +store.get('rids_play_pid') || 0;
@@ -448,13 +420,12 @@ async function playCount(end, hits) {
     const p = ps.find((x) => clean(x.path) === P); if (p) pid = p.id;
     if (ps.length < 200) break; after = ps[ps.length - 1].id;
   }
-  if (!pid) return 0; // henüz kimse basmadı
+  if (!pid) return 0;
   store.set('rids_play_pid', pid);
   const r = await get('/stats/hits', { start: '2026-11-28T00:00:00Z', end, include_paths: pid, limit: 10 }, 'Google Play');
   return (r.hits || []).reduce((a, h) => a + (h.count || 0), 0);
 }
 
-// ---------- Veriyi oyunlara göre topla ----------
 const clean = (p) => String(p || '').replace(/^\/+|\/+$/g, '');
 const blank = () => ({ opens: 0, starts: 0, ends: 0, again: 0, rules: 0, errors: 0, errMsg: '', errLast: '', modes: {}, results: {}, time: 0, visits: 0, extra: 0, dist: {}, startDays: {}, ev: {} });
 function summarize(hits, list) {
@@ -474,7 +445,7 @@ function summarize(hits, list) {
     const p = clean(h.path), parts = p.split('/'), slug = parts[0], kind = parts[1], val = parts.slice(2).join('/');
     if (!h.event) { pageviews += h.count; add(h, pageDays, pageHours); if (g[p]) g[p].opens += h.count; continue; }
     if (p === 'site/giris') { entries += h.count; add(h, entryDays, entryHours); continue; }
-    if (slug === 'kampanya' && parts.length >= 3) { // olcum.js: kampanyalı sekmeden gelen olayların kopyası
+    if (slug === 'kampanya' && parts.length >= 3) {
       const c = camps[parts[1]] || (camps[parts[1]] = { giris: 0, starts: 0, ends: 0, time: 0 }), k = parts[2], m = MID[+parts[3]];
       if (k === 'giris') c.giris += h.count; else if (k === 'basladi') c.starts += h.count; else if (k === 'bitti') c.ends += h.count;
       else if ((k === 'sure' || k === 'ek') && m != null) c.time += m * h.count;
@@ -488,12 +459,12 @@ function summarize(hits, list) {
       case 'kurallar': x.rules += h.count; break;
       case 'hata': {
         x.errors += h.count; x.errMsg = String(h.title || '').replace(/^[^:]*:\s*/, '');
-        for (const s of h.stats || []) if (s.daily && s.day > x.errLast) x.errLast = s.day; // son görüldüğü gün
+        for (const s of h.stats || []) if (s.daily && s.day > x.errLast) x.errLast = s.day;
         break;
       }
       case 'mod': x.modes[val] = (x.modes[val] || 0) + h.count; break;
       case 'sonuc': x.results[val] = (x.results[val] || 0) + h.count; break;
-      default: { const e = x.ev[kind] || (x.ev[kind] = {}); e[val] = (e[val] || 0) + h.count; break; } // oyuna özel olaylar: sıralama, geri-al, pisti, secenek, Pocket Tilt, Hece Patlat
+      default: { const e = x.ev[kind] || (x.ev[kind] = {}); e[val] = (e[val] || 0) + h.count; break; }
       case 'sure': case 'ek': {
         const m = MID[+val]; if (m == null) break;
         x.time += m * h.count;
@@ -502,7 +473,6 @@ function summarize(hits, list) {
       }
     }
   }
-  // ziyaret: yeni site ziyareti olayı varsa o, yoksa (eski veriler) sayfa görüntüleme
   const useEntries = entries > 0;
   const games = GAMES.map((x) => g[x.slug]);
   const gameTime = games.reduce((a, x) => a + x.time, 0), gameVisits = games.reduce((a, x) => a + x.visits, 0);
@@ -515,14 +485,13 @@ function summarize(hits, list) {
   };
 }
 
-// ---------- Biçim ----------
 function dur(min) {
   if (!min) return '0 dk';
   if (min < 1) return Math.max(1, Math.round(min * 60)) + ' sn';
   if (min < 10) return dec.format(Math.round(min * 2) / 2) + ' dk';
   if (min < 60) return Math.round(min) + ' dk';
   const h = Math.floor(min / 60), m = Math.round(min % 60);
-  if (h >= 10) return fmt.format(Math.round(min / 60)) + ' sa'; // uzun sürelerde dakika gürültü olur
+  if (h >= 10) return fmt.format(Math.round(min / 60)) + ' sa';
   return h + ' sa' + (m ? ' ' + m + ' dk' : '');
 }
 function delta(el, cur, prev, kind) {
@@ -545,7 +514,6 @@ function countUp(el, to, pre = '') {
   })(t0);
 }
 
-// ---------- Grafik ----------
 function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 function drawChart(cur, list) {
   const svg = $('chart'), hourly = list.length === 1;
@@ -561,7 +529,6 @@ function drawChart(cur, list) {
   vis.forEach((v, i) => { const h = Math.max(v ? 2 : 0, (v / top) * ih); s += `<rect x="${x(i) - bw / 2}" y="${padT + ih - h}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 3)}" fill="url(#gv)"/>`; });
   s += `<polyline points="${sta.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="var(--play)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   if (n <= 31) sta.forEach((v, i) => { if (v) s += `<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="var(--play)" stroke="#151A22" stroke-width="1.5"/>`; });
-  // alt eksende en fazla 4 (telefon) ya da 7 etiket, eşit aralıkla
   const every = Math.ceil(n / (W < 420 ? 4 : 7));
   labels.forEach((l, i) => { if (i % every === 0) s += `<text class="axis" x="${x(i)}" y="${H - 4}" text-anchor="middle">${l}</text>`; });
   s += `<g id="hits">${vis.map((_, i) => `<rect x="${padL + cw * i}" y="0" width="${cw}" height="${H - padB}" fill="transparent" data-i="${i}"/>`).join('')}</g><rect id="hover" x="0" y="${padT}" width="${cw}" height="${ih}" fill="rgba(255,255,255,.06)" visibility="hidden"/>`;
@@ -575,7 +542,6 @@ function drawChart(cur, list) {
     tip.innerHTML = `${hourly ? labels[i] : longDay.format(list[i])}: <b>${fmt.format(vis[i])}</b> ziyaret · <b>${fmt.format(sta[i])}</b> oyun`;
   };
   svg.querySelectorAll('#hits rect').forEach((r) => { r.addEventListener('pointerenter', () => show(+r.dataset.i)); r.addEventListener('pointerdown', () => show(+r.dataset.i)); });
-  // dokunmatikte parmak kalkınca da 'leave' gelir; seçili gün yalnız fare çıkınca sıfırlanır
   svg.onpointerleave = (e) => { if (e.pointerType !== 'mouse') return; hover.setAttribute('visibility', 'hidden'); tip.innerHTML = defaultTip; };
   tip.innerHTML = defaultTip;
   $('chartTitle').textContent = hourly ? 'Bugün, saat saat' : 'Günlük';
@@ -587,7 +553,6 @@ function spark(series) {
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,${H} ${pts.join(' ')} ${W},${H}" fill="rgba(255,181,71,.12)" stroke="none"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--play)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-// ---------- Oyun kartları ----------
 const LV = { kolay: 'kolay', orta: 'orta', zor: 'zor' };
 function modeLabel(slug, m) {
   const p = m.split('-');
@@ -638,11 +603,11 @@ function topMode(x, slug) {
   const all = e.reduce((a, [, c]) => a + c, 0);
   return `${esc(modeLabel(slug, e[0][0]))} <small>%${pct(e[0][1], all)}</small>`;
 }
-function winRate(x, winner = 'insan') { // kazanılan oyunların oranı, zorluk zorluk (bilgisayara karşı: insan; Mayın Tarlası: kazandi)
+function winRate(x, winner = 'insan') {
   let win = 0, all = 0; const lv = {};
   for (const [k, c] of Object.entries(x.results)) {
     const [who, level] = k.split('-');
-    if ((winner === 'insan') === (who === 'kazandi' || who === 'kaybetti')) continue; // bilgisayara karşı ve tek başına sonuçları ayrı
+    if ((winner === 'insan') === (who === 'kazandi' || who === 'kaybetti')) continue;
     all += c; if (who === winner) win += c;
     lv[level] = lv[level] || [0, 0]; lv[level][1] += c; if (who === winner) lv[level][0] += c;
   }
@@ -650,11 +615,10 @@ function winRate(x, winner = 'insan') { // kazanılan oyunların oranı, zorluk 
   const parts = Object.keys(LV).filter((l) => lv[l]).map((l) => `${l} %${pct(lv[l][0], lv[l][1])}`);
   return `%${pct(win, all)}` + (parts.length > 1 ? ` <small>(${parts.join(' · ')})</small>` : '');
 }
-function soloRate(x) { // tek piyonla bitirme oranı
+function soloRate(x) {
   let one = 0, all = 0; for (const [k, c] of Object.entries(x.results)) { all += c; if (/-1$/.test(k)) one += c; }
   return all ? `%${pct(one, all)} <small>(${fmt.format(one)}/${fmt.format(all)})</small>` : '';
 }
-// Pocket Tilt ve Hece Patlat: basit oyunlardaki "en çok seçilen" yerine oyuna özel satırlar
 const shares = (o, label, n = 3) => {
   const e = Object.entries(o || {}).sort((a, b) => b[1] - a[1]), all = e.reduce((a, [, c]) => a + c, 0);
   return all ? e.slice(0, n).map(([k, c]) => `${esc(label(k))} <small>%${pct(c, all)}</small>`).join(' · ') : '';
@@ -685,10 +649,8 @@ const OWN = {
   }
 };
 function drawGames(cur, list) {
-  // Pocket Tilt ve Hece Patlat her zaman en üstte; sıra numarası yalnız diğer oyunlar arasında
   const pin = (x) => { const i = PINNED.indexOf(x.slug); return i < 0 ? 99 : i; };
   const all = GAMES.map((x) => ({ ...x, d: cur.g[x.slug] })).sort((a, b) => pin(a) - pin(b) || b.d.starts - a.d.starts || b.d.opens - a.d.opens);
-  // bu aralıkta hiç açılmayan oyunlar kart yerine tek satırda adıyla (sabitlenenler hep kart)
   const busy = (x) => pin(x) < 99 || x.d.opens || x.d.starts || x.d.ends, order = all.filter(busy), idle = all.filter((x) => !busy(x));
   $('games').innerHTML = order.map((x, i) => {
     const k = i - PINNED.length, ranked = k >= 0 && x.d.starts;
@@ -722,7 +684,6 @@ function drawGames(cur, list) {
     </article>`;
   }).join('') + (idle.length ? `<p class="idle">Bu aralıkta açılmayan (${idle.length}): ${idle.map((x) => esc(x.name)).join(', ')}</p>` : '');
 }
-// telefonda karta dokununca ayrıntı açılır/kapanır; yenilemede açık kalır
 const openGames = new Set();
 function toggleGame(a) {
   const on = a.classList.toggle('open'); a.setAttribute('aria-expanded', on);
@@ -731,7 +692,6 @@ function toggleGame(a) {
 $('games').addEventListener('click', (e) => { const a = e.target.closest('.game'); if (a) toggleGame(a); });
 $('games').addEventListener('keydown', (e) => { const a = e.target.closest('.game'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleGame(a); } });
 
-// ---------- Listeler ----------
 function rows(el, items, opts = {}) {
   if (!items.length) { el.innerHTML = `<li class="empty">${opts.empty || 'Bu aralıkta veri yok.'}</li>`; return; }
   const max = Math.max(...items.map((i) => i.count), 1), sum = opts.total || items.reduce((a, b) => a + b.count, 0) || 1;
@@ -749,27 +709,22 @@ function refLabel(name, scheme) {
   return scheme === 'c' ? label + '<span class="chip cut">etiketli</span>' : label;
 }
 function drawLists(cur, lists) {
-  // kalma süresi dağılımı: oyun sayfası ziyaretleri (ilk çıkış), bütün oyunlar birlikte
   const dist = {}; let distAll = 0;
   for (const x of GAMES) for (const [b, c] of Object.entries(cur.g[x.slug].dist)) { dist[b] = (dist[b] || 0) + c; distAll += c; }
   rows($('dist'), distAll ? GROUPS.map(([label, bs]) => ({ label, count: bs.reduce((a, b) => a + (dist[b] || 0), 0) })) : [], { empty: 'Henüz süre verisi yok. Ölçüm bu güncellemeyle başladı.' });
-  // hatalar
   const lastDay = (d) => { const [y, m, g] = d.split('-').map(Number); return dayFmt.format(new Date(y, m - 1, g)); };
   const errs = Object.entries(cur.g).filter(([, x]) => x.errors).sort((a, b) => (b[1].errLast > a[1].errLast ? 1 : -1))
     .map(([slug, x]) => ({ label: `${PAGES[slug] || slug}<small>${esc(x.errMsg)}${x.errLast ? ' · son: ' + lastDay(x.errLast) : ''}</small>`, count: x.errors, cls: 'bad' }));
   if (errs.length) rows($('errs'), errs, { noPct: true }); else $('errs').innerHTML = '<li class="ok">✓ Bu aralıkta hata yok.</li>';
-  // kaynaklar
   const merged = {};
   for (const r of lists.refs) { const l = refLabel(r.name, r.ref_scheme); merged[l] = (merged[l] || 0) + r.count; }
-  // GoatCounter bu listelerde oyun içi olayları da sayar: adet ziyaretle karışmasın diye yalnız pay gösterilir
   const P = { pctOnly: true };
   const refAll = lists.refs.reduce((a, r) => a + r.count, 0);
   rows($('refs'), Object.entries(merged).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count).slice(0, 8), { ...P, total: refAll });
   rows($('camps'), lists.camps.slice(0, 8).map((c) => {
     const k = (cur.camps || {})[String(c.name || '').toLowerCase()];
-    // ayrıntı yalnız ölçümün başladığı tarihten sonra gelenler için: giriş, oyun başlatma, bitirme, ziyaretçi başına süre
     const sub = k && k.giris ? `<small>${fmt.format(k.giris)} ziyaretçi · ${fmt.format(k.starts)} oyun başlatma (%${Math.round(k.starts / k.giris * 100)}) · ${fmt.format(k.ends)} bitirme · kişi başı ${dur(k.time / k.giris)}</small>` : '';
-    return { label: esc(c.name || c.id) + sub, count: k && k.giris ? k.giris : c.count }; // ziyaretçi sayısı varsa o (GoatCounter'ın sayısı olayları da katar)
+    return { label: esc(c.name || c.id) + sub, count: k && k.giris ? k.giris : c.count };
   }), { empty: 'Henüz etiketli paylaşım yok.', noPct: true });
   if (lists.play == null) $('play').innerHTML = '<li class="empty">–</li>';
   else rows($('play'), [{ label: "Google Play'den indir'e basan", count: lists.play }], { noPct: true });
@@ -783,10 +738,6 @@ function drawLists(cur, lists) {
   rows($('systems'), lists.systems.slice(0, 6).map((s) => ({ label: esc(s.name || 'Bilinmiyor'), count: s.count })), { ...P, total: lists.systems.reduce((a, s) => a + s.count, 0) });
 }
 
-// ---------- Son ziyaretler ----------
-// Tarayıcı GoatCounter'dan tek tek kayıt alamıyor (dışa aktarma saatte bir ve izin sorgusu bu hakkı harcıyor). GitHub'daki
-// "Son ziyaretler" işi (.github/ziyaret.mjs) saatte bir kayıtları alır, GOATCOUNTER_KEY'den türeyen anahtarla şifreleyip
-// veri dalına yazar. Panel aynı anahtarla çözer. Satır: [zaman, yol, olay mı, başlık, oturum, ekran, tarayıcı, sistem, konum, kaynak, kaynak türü, ilk]
 const VURL = 'https://raw.githubusercontent.com/ridsgames/ridsgames.github.io/veri/ziyaret.json';
 const BUCKETS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 45, 60, 90, 120];
 const hm = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -802,7 +753,6 @@ function when(sec) {
   const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(now) - day(d)) / 864e5);
   return (diff === 0 ? '' : diff === 1 ? 'dün ' : dayFmt.format(d) + ' ') + hm.format(d);
 }
-// aynı oturumun kayıtları; 30 dakikadan uzun aradan sonra açılan sayfa yeni ziyaret sayılır
 function visitsOf(rows) {
   const by = new Map();
   for (const x of rows) { const k = x[4] || [x[5], x[6], x[7], x[8]].join('|'); if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
@@ -828,7 +778,6 @@ function visitSteps(v) {
   const out = [];
   const push = (cls, label) => { const p = out[out.length - 1]; if (p && p.cls === cls && p.label === label) p.n++; else out.push({ cls, label, n: 1 }); };
   const ev = v.map((x) => { const p = clean(x[1]), parts = p.split('/'); return { t: x[0], p, slug: parts[0], kind: parts[1] || '', val: parts.slice(2).join('/') }; });
-  // mod ve sonuç olayları başlatma/bitirmenin yanında yazılır (aynı oyundan, 10 sn içinde)
   const near = (i, kind, want) => ev.findIndex((e, j) => j !== i && e.slug === ev[i].slug && e.kind === want && Math.abs(e.t - ev[i].t) <= 10 && v[j][2]);
   let page = null;
   ev.forEach((e, i) => {
@@ -849,7 +798,6 @@ function visitSteps(v) {
   });
   return out;
 }
-// dışa aktarmada ekran boyutu ham gelir ("genişlik,yükseklik,ölçek"); genişliğe göre cihaz türüne çevrilir
 function sizeOf(v) {
   const w = parseInt(v, 10);
   if (!(w > 0)) return SIZES[v] || v;
@@ -883,8 +831,6 @@ function drawVisits(rows, warn) {
       + `${steps.length > shown.length ? `<span class="st tm">+${steps.length - shown.length}</span>` : ''}</div></li>`;
   }).join('');
 }
-// GitHub'ın zamanlayıcısı güvenilmez: anahtar varsa panel veri bir saatten eskiyken işi kendisi başlatır (en fazla 10 dakikada bir).
-// Anahtar: yalnızca bu depo, yalnızca Actions okuma-yazma izni. Taze veri, önbelleği 5 dakika olan raw yerine API'den okunur.
 const GH = 'https://api.github.com/repos/ridsgames/ridsgames.github.io';
 let gh = store.get('rids_panel_gh'), vTimer = 0;
 const ghHead = () => ({ Authorization: 'Bearer ' + gh, Accept: 'application/vnd.github+json' });
@@ -931,19 +877,16 @@ async function loadVisits() {
   drawVisits(d.rows || [], d.err === 'izin' ? 'GOATCOUNTER_KEY anahtarında <b>Export</b> izni yok, yeni ziyaretler gelmiyor. GoatCounter\'da API sayfasından bu izni ver.' : '');
 }
 
-// ---------- Hepsi ----------
 function setDur(id, min, has) { const el = $(id); el.textContent = has ? dur(min) : '–'; }
 function render(data) {
   const { cur, prev, lists, at } = data, list = range(days).list;
   countUp($('kVisits'), cur.visits); countUp($('kStarts'), cur.starts);
   $('kEnds').textContent = `${fmt.format(cur.ends)} bitti`;
   const rate = cur.starts ? cur.ends / cur.starts : 0, pRate = prev && prev.starts ? prev.ends / prev.starts : null;
-  // ziyaret başına başlatılan oyun (tanıtımın amacı oyuncu getirmek)
   const conv = cur.visits ? cur.starts / cur.visits : 0, pConv = prev && prev.visits ? prev.starts / prev.visits : null;
   countUp($('kRate'), Math.round(rate * 100), '%'); countUp($('kConv'), Math.round(conv * 100), '%');
   delta($('dVisits'), cur.visits, prev && prev.visits); delta($('dStarts'), cur.starts, prev && prev.starts);
   if (pRate == null) $('dRate').textContent = ''; else delta($('dRate'), rate, pRate, 'rate');
-  // önceki dönemde ziyaret sayımı (site/giris) henüz yoksa oran 1'i aşar: karşılaştırma anlamsız
   if (pConv == null) $('dConv').textContent = ''; else if (pConv > 1) $('dConv').textContent = 'önceki dönemin ziyaret verisi eksik'; else delta($('dConv'), conv, pConv, 'rate');
   setDur('kSite', cur.siteTime, cur.hasTime); setDur('kSiteAvg', cur.siteAvg, cur.hasTime); setDur('kGame', cur.gameTime, cur.hasTime); setDur('kGameAvg', cur.gameAvg, cur.hasTime);
   const ph = prev && prev.hasTime;
@@ -954,12 +897,10 @@ function render(data) {
   $('updated').textContent = 'Son güncelleme: ' + new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + (Date.now() - at > 60000 ? ' (kayıtlı veri, yenileniyor…)' : '');
 }
 
-// ---------- Yükleme ----------
 async function load() {
   const id = ++loadId, r = range(days), cacheKey = 'rids_panel_cache_' + days;
   $('err').hidden = true; $('refresh').classList.add('spin');
   let cached = null; try { cached = JSON.parse(store.get(cacheKey)); } catch (e) {}
-  // kayıtlı veri çizilemezse (eski biçim) atlanır; yeni veri yine çekilir
   let shown = false;
   if (cached && cached.days === days && cached.v === CACHE_V) { try { render(cached); shown = true; } catch (e) { store.del(cacheKey); } }
   if (!shown) $('dash').classList.add('loading');
@@ -968,7 +909,6 @@ async function load() {
     const hits = await allHits(span, id); if (!hits) return;
     const prevHits = await allHits(pspan, id); if (!prevHits) return;
     const cur = summarize(hits, r.list), prev = summarize(prevHits, []);
-    // yan listelerden biri gelmezse ana veriler yine gösterilir, eksik olan hata kutusunda yazılır
     const lists = { refs: [], camps: [], locs: [], sizes: [], systems: [] }, missing = [];
     for (const [k, page, what] of [['refs', 'toprefs', 'kaynak'], ['camps', 'campaigns', 'kampanya'], ['locs', 'locations', 'ülke'], ['sizes', 'sizes', 'cihaz'], ['systems', 'systems', 'sistem']]) {
       try { lists[k] = (await get('/stats/' + page, { ...span, limit: 20 }, what)).stats || []; }
@@ -1034,9 +974,7 @@ addEventListener('resize', () => {
   if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth;
   try { const c = JSON.parse(store.get('rids_panel_cache_' + days)); if (c && c.v === CACHE_V && !$('dash').hidden) render(c); } catch (e) {}
 });
-// uygulamaya geri dönünce en fazla dakikada bir kendiliğinden yenilenir
 document.addEventListener('visibilitychange', () => { if (!document.hidden && key && !$('dash').hidden && Date.now() - lastOk > 60000) { load(); loadVisits(); } });
-// anahtar yoksa sayfa yokmuş gibi görünür; giriş formu yalnızca #giris ile açılır
 const wantsKey = () => location.hash === '#giris';
 addEventListener('hashchange', () => { if (!key) (wantsKey() ? showKey() : showNotFound()); });
 if (key) showDash(); else if (wantsKey()) showKey(); else showNotFound();

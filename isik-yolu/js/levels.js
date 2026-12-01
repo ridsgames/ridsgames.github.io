@@ -1,4 +1,3 @@
-// Işık Yolu bölümleri (üretildi, çözücüyle doğrulandı). rows: ızgara, inv: oyuncunun parçaları, sol: bir çözüm, rot: döner aynaların çözümdeki hali.
 (typeof window !== "undefined" ? window : globalThis).IY_LEVELS = [
   { id: '1', rows: ["....o",".....",".....",".....",".....",".....","..^.."], inv: {m:1,s:0}, sol: [{x:2,y:0,t:'m',o:0}], tip: 'Aynayı sürükle, ışığı kristale çevir' },
   { id: '2', rows: ["...v#",".....",".....","##...",".#...",".....","o...."], inv: {m:1,s:0}, sol: [{x:3,y:6,t:'m',o:0}], tip: 'Aynaya dokununca yönü değişir' },

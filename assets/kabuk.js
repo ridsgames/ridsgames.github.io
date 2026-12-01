@@ -1,15 +1,8 @@
-// Ortak oyun kabuğu: ana sayfa düğmesi, ilk dokunuşta tam ekran, ekranı çevirme düğmesi.
-// Kullanım (head içinde, GoatCounter ayarından hemen sonra, eşzamanlı): <script src="../assets/kabuk.js" data-land="1"></script>
-//  - data-land="1": dokunmatik cihazda tam ekrana geçince yataya kilitlenir (Android). Kilit yoksa ipucu çıkar.
-//  - Çevirme düğmesi (#fsBtn, dokunmatikte): Android'de yön kilidini değiştirir; kilit olmayan cihazlarda (iPhone, iPad)
-//    sayfa ?rot=1 ile yeniden açılır ve oyun 90° döndürülmüş bir çerçevede (?ic=1) yüklenir. Kayıt localStorage'da olduğu için oyun sürer.
-//  - Çevirme geçişlerinden sonra sessionStorage 'rgNoAsk' = '1' bırakılır: oyun "devam et / yeni oyun" sormadan sürebilir.
 (function () {
   const me = document.currentScript, LAND = !!(me && me.dataset.land === '1');
   const q = new URLSearchParams(location.search), H = document.documentElement;
   const noAsk = () => { try { sessionStorage.setItem('rgNoAsk', '1'); } catch (e) {} };
 
-  // ---- Döndürülmüş çerçevenin kabuğu: oyunun kendisi bu sayfada hiç çalışmaz ----
   if (q.get('rot') === '1') {
     window.__shell = true;
     try { window.stop(); } catch (e) {}
@@ -32,7 +25,7 @@
   if (IN_FRAME) {
     window.__inFrame = true; H.classList.add('rgInFrame');
     const b = document.createElement('base'); b.target = '_top'; document.head.appendChild(b);
-    if (window.goatcounter) window.goatcounter.no_onload = true; // ziyaret dış sayfada sayıldı
+    if (window.goatcounter) window.goatcounter.no_onload = true;
   }
 
   const tr = () => !/^en/i.test(H.lang || '');
@@ -85,7 +78,6 @@
   }
   window.rgKabuk = { enterPlay, rotate, fsOn, COARSE, IN_FRAME };
 
-  // ana sayfa düğmesi oyunun içeriğine binmesin: sol üst doluysa sağdaki düğmelerin altına geçer
   function homeSpot(a) {
     const busy = (x, y, w, h) => {
       const VA = innerWidth * innerHeight; let n = 0;
@@ -122,9 +114,8 @@
   }
   const ROT_ICON = '<g class="rgRotI" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5a8.5 8.5 0 0 1 14.6-5.9"/><path d="M20.5 12.5a8.5 8.5 0 0 1-14.6 5.9"/><path d="M18.6 2.4v3.6H15"/><path d="M5.4 21.6V18H9"/><rect x="9.3" y="8.3" width="5.4" height="7.4" rx="1.1"/></g>';
   function setup() {
-    // ana sayfa düğmesi
     const hl = document.getElementById('homeLink'), hr = hl && hl.getBoundingClientRect();
-    const ownHome = hr && hr.width && hr.left < 70 && hr.top < 70 && getComputedStyle(hl).visibility !== 'hidden'; // oyunun kendi sol üst logosu varsa eklenmez
+    const ownHome = hr && hr.width && hr.left < 70 && hr.top < 70 && getComputedStyle(hl).visibility !== 'hidden';
     if (!document.getElementById('homeFab') && !ownHome) {
       const a = document.createElement('a'); a.className = 'rgHomeK'; a.id = 'rgHome';
       a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>';
@@ -132,7 +123,6 @@
       lab(); new MutationObserver(lab).observe(H, { attributes: true, attributeFilter: ['lang'] });
       document.body.appendChild(a); homeSpot(a);
     }
-    // tam ekran / çevirme düğmesi
     let fb = document.getElementById('fsBtn');
     if (!fb && (COARSE || fsCan)) {
       fb = document.createElement('button'); fb.type = 'button'; fb.id = 'fsBtn'; fb.className = 'rgFsK';
@@ -146,21 +136,18 @@
       lab(); new MutationObserver(lab).observe(fb, { attributes: true, attributeFilter: ['aria-label'] }); new MutationObserver(lab).observe(H, { attributes: true, attributeFilter: ['lang'] });
       new MutationObserver(() => { if (fb.hidden) fb.hidden = false; }).observe(fb, { attributes: true, attributeFilter: ['hidden'] });
     }
-    // dokunmatikte düğme oyunun kendi tam ekran işlevi yerine ekranı çevirir
     addEventListener('click', (e) => {
       const t = e.target.closest && e.target.closest('#fsBtn'); if (!t) return;
       if (COARSE) { e.stopImmediatePropagation(); e.preventDefault(); played = true; rotate(); return; }
       if (t.classList.contains('rgFsK')) { const d = document; let r; try { r = fsOn() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (H.requestFullscreen || H.webkitRequestFullscreen).call(H); } catch (er) {} if (r && r.catch) r.catch(() => {}); }
     }, true);
-    // ilk dokunuşta tam ekran (bağlantılar, dil ve tam ekran düğmesi hariç)
     if (!IN_FRAME && fsCan) addEventListener('pointerup', function first(e) {
       if (played || fsOn()) { removeEventListener('pointerup', first, true); return; }
       const c = e.target.closest ? (k) => e.target.closest(k) : () => null;
       if (c('a, #fsBtn, #langBtn, input, textarea, select, label')) return;
-      if (!COARSE && !c('#setupOv button, #startBtn, #resumeBtn')) return; // PC'de yalnız başlatma düğmeleri
+      if (!COARSE && !c('#setupOv button, #startBtn, #resumeBtn')) return;
       removeEventListener('pointerup', first, true); enterPlay();
     }, true);
-    // eski "yataya kilitle" dinleyicisi çevirme kilidiyle yarışmasın
     if (typeof window.lockLand === 'function') { document.removeEventListener('fullscreenchange', window.lockLand); document.removeEventListener('webkitfullscreenchange', window.lockLand); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();

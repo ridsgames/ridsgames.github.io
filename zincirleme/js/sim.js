@@ -1,10 +1,7 @@
-// Zincirleme fizik çekirdeği: bölüm + oyuncunun parçaları -> planck dünyası. Tarayıcıda ve doğrulama betiğinde (node) aynı kod çalışır.
-// Birimler metre, y yukarı; tahta 9 x 13. Açılar derece (dosyada), radyan (motorda).
 (function (root) {
   const pl = root.planck || (typeof require === 'function' ? require('planck') : null);
   const W = 9, H = 13, DT = 1 / 60, MAX_T = 20;
   const RAD = Math.PI / 180;
-  // oyuncunun parçaları
   const PIECES = {
     ramp: { w: 2.4, h: 0.26 },
     short: { w: 1.4, h: 0.26 },
@@ -15,7 +12,6 @@
   const DOM = { w: 0.22, h: 1.1 };
   const V = (x, y) => new pl.Vec2(x, y);
 
-  // Bir öğenin çarpışma şekilleri (konum ve açıyla); düzenlemede çakışma denetimi de bunları kullanır
   function shapes(it) {
     const a = (it.a || 0) * RAD, out = [];
     const box = (x, y, w, h, ang) => out.push({ s: new pl.BoxShape(w / 2, h / 2), x, y, a: ang });
@@ -36,7 +32,6 @@
   }
   const xf = (o) => new pl.Transform(V(o.x, o.y), o.a);
 
-  // Düzenleme: parça tahtanın içinde mi, bir şeye çarpıyor mu (yıldız ve zil halkası sayılmaz)
   function pieceOk(level, pieces, i) {
     const me = shapes(pieces[i]);
     for (const o of me) {
@@ -53,7 +48,6 @@
   function build(level, pieces) {
     const world = new pl.World({ gravity: V(0, -10) });
     const ground = world.createBody();
-    // kenarlar: sol, sağ, taban (üst açık)
     ground.createFixture(new pl.EdgeShape(V(0, 0), V(W, 0)), { friction: 0.6 });
     ground.createFixture(new pl.EdgeShape(V(0, 0), V(0, H + 4)), { friction: 0.2 });
     ground.createFixture(new pl.EdgeShape(V(W, 0), V(W, H + 4)), { friction: 0.2 });
@@ -87,7 +81,7 @@
           world.createJoint(new pl.RevoluteJoint({ enableLimit: true, lowerAngle: -lim - a, upperAngle: lim - a }, ground, p.body, V(it.x, it.y + 0.13)));
           break;
         }
-        case 'pend': { // sarkaç: (x,y) askı, len ip, a ipin düşeyden açısı, sağa pozitif
+        case 'pend': {
           const bx = it.x + Math.sin(a) * it.len, by = it.y - Math.cos(a) * it.len;
           p.body = dyn(V(bx, by), 0, { bullet: true });
           p.body.createFixture(new pl.CircleShape(BALL.iron.r), { density: 5, friction: 0.3 });
@@ -106,7 +100,7 @@
           p.body.createFixture(new pl.BoxShape(0.5, 0.35, V(0, 0.5), 0), { isSensor: true, userData: { k: 'bell' } });
           break;
         }
-        default: { // sabit: tahta, duvar, çivi ve oyuncunun parçaları
+        default: {
           p.body = world.createBody({ position: V(it.x, it.y), angle: a });
           if (it.t === 'peg') p.body.createFixture(new pl.CircleShape(0.14), { friction: 0.3 });
           else {
@@ -121,7 +115,6 @@
     };
     level.items.forEach((it) => add(it, false));
     (pieces || []).forEach((it) => add(it, true));
-    // sarkaçlar Başlat'a kadar tutulur: dünya ilk adıma kadar zaten duruyor
 
     world.on('begin-contact', (c) => {
       const fa = c.getFixtureA(), fb = c.getFixtureB();
@@ -132,7 +125,6 @@
         if (u.k === 'star' && !S.star) { S.star = true; S.starT = S.t; S.starBody = f.getBody(); }
         if (u.k === 'spring') springHits.push([u.p, g.getBody()]);
       }
-      // çarpma sesi: yaklaşma hızı
       if (!fa.isSensor() && !fb.isSensor()) {
         const va = fa.getBody().getLinearVelocity(), vb = fb.getBody().getLinearVelocity(), v = Math.hypot(va.x - vb.x, va.y - vb.y);
         if (v > 0.8 && S.t > 0.05) S.hits.push(v);
@@ -143,7 +135,6 @@
       if (S.stopped) return;
       world.step(DT, 8, 3);
       S.t += DT;
-      // yay: üst yüzüne değen cismi yayın baktığı yöne sabit hızla fırlatır
       while (springHits.length) {
         const [sp, b] = springHits.shift();
         const ang = sp.body.getAngle(), n = V(-Math.sin(ang), Math.cos(ang));
@@ -157,7 +148,6 @@
         S.bounce.push({ p: sp, t: S.t });
       }
       if (S.ring) S.ring = Math.max(0, S.ring - DT * 0.8);
-      // durma: her şey uyudu ya da süre doldu
       let awake = false;
       for (let b = world.getBodyList(); b; b = b.getNext()) {
         if (b.getType() !== 'dynamic') continue;
@@ -170,7 +160,6 @@
     return S;
   }
 
-  // Doğrulama: çözümü sona kadar oynat
   function run(level, pieces, max) {
     const S = build(level, pieces), lim = Math.round((max || MAX_T) / DT);
     for (let i = 0; i < lim && !S.stopped && !(S.won && S.t - S.wonT > 0.3); i++) S.step();

@@ -1,5 +1,3 @@
-// Zincirleme bölümleri. Birim metre, y yukarı, tahta 9 x 13. a: derece (saat yönünün tersi).
-// items: bölümün sabit ve hareketli öğeleri; inv: oyuncunun parçaları; par: 3. yıldız için en fazla parça; sol: doğrulanmış bir çözüm (ipucu).
 (typeof window !== "undefined" ? window : globalThis).ZN_LEVELS = [
   { id: '1', name: 'Köprü', inv: {ramp:1}, par: 1, tip: 'Mavi rampayı sürükleyip soluk yere bırak, sonra Başlat', tipGhost: true,
     items: [

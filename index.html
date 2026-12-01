@@ -14,7 +14,6 @@
 <link rel="icon" href="assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script>
-// Tema: kayıtlı seçim (yalnız bu tarayıcıda, "rids_tema"), yoksa cihazın açık/koyu ayarı. Boyamadan önce uygulanır.
 (function () {
   var d = document.documentElement, t = null, mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
   try { t = localStorage.getItem('rids_tema'); } catch (e) {}
@@ -25,11 +24,9 @@
 })();
 </script>
 <style>
-/* Yazı tipleri oyunun kendi yazı tipleri; dışarıdan hiçbir şey çekilmez. */
 @font-face { font-family: "Baloo 2"; src: url("assets/fonts/Baloo2-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito-Bold.ttf") format("truetype"); font-weight: 700 900; font-display: swap; }
-/* Anadolu çinisi: lacivert ya da krem zemin, ince altın (açıkta kobalt) çizgi, turkuaz ve mercan */
 :root { --hd: "Baloo 2", "Nunito", system-ui, sans-serif; --bd: "Nunito", system-ui, sans-serif; }
 [data-theme="dark"] { --bg: #0A1838; --surface: #13295B; --surface2: #193469; --line: #2B4A88; --text: #F6F0E3; --dim: #B7C3DF; --acc: #EBBE5E; --acc-deep: #A97F2C; --acc-ink: #0A1838; --ring: rgba(235,190,94,.32); --hover: rgba(255,255,255,.07); --logo-f: sepia(1) saturate(1.7) brightness(2.3); --pat: url("assets/desen/cizgi-d.svg"); --pat-op: .16; --vig: rgba(60,203,189,.14); --rz: #E4B85E; --rz-t: #3CCBBD; --rz-op: .2; --die: #FFF9EC; }
 [data-theme="light"] { --bg: #F8F4EA; --surface: #FFFFFF; --surface2: #F7F1E3; --line: #E4D7B8; --text: #13275C; --dim: #4C5B82; --acc: #1E46B4; --acc-deep: #122E7E; --acc-ink: #FFFFFF; --ring: rgba(30,70,180,.24); --hover: rgba(0,0,0,.05); --logo-f: none; --pat: url("assets/desen/cizgi-l.svg"); --pat-op: .14; --vig: rgba(228,184,94,.2); --rz: #1E46B4; --rz-t: #0E9A8E; --rz-op: .17; --die: #FFF9EC; }
@@ -57,19 +54,16 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .ci { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .eyebrow { margin: 0 0 6px; font: 800 14px/1.2 var(--hd); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
 
-/* Arka plan: ince çizgili çini, yavaşça kayar */
 .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 50% 0%, var(--vig), transparent 70%); }
 .pat { position: absolute; top: -420px; left: -420px; right: 0; bottom: 0; background: var(--pat) 0 0 / 420px 420px repeat; opacity: var(--pat-op); animation: drift 300s linear infinite; will-change: transform; }
 @keyframes drift { to { transform: translate(420px, 420px); } }
-/* telefonda kayan desen ekranın birkaç katı büyüklükte ayrı bir katman istiyordu; kaydırırken üst kısım boş kalabiliyordu: desen durur */
 @media (pointer: coarse) { .pat { top: 0; left: 0; animation: none; will-change: auto; } }
 .rozet { position: absolute; z-index: -1; left: 50%; top: -150px; width: 600px; height: 600px; margin-left: -300px; color: var(--rz); opacity: var(--rz-op); animation: spin 240s linear infinite; pointer-events: none; transition: color .5s; }
 .rozet .t { stroke: var(--rz-t); }
 @media (min-width: 900px) { .rozet { left: auto; right: -90px; margin-left: 0; top: -200px; width: 700px; height: 700px; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Üst çubuk */
 .bar { display: flex; align-items: center; gap: 10px; min-height: 68px; padding-top: env(safe-area-inset-top); position: relative; z-index: 5; }
 .logo { display: block; flex: 0 0 auto; }
 .logo img { height: 46px; width: auto; filter: var(--logo-f); transition: filter .5s; }
@@ -90,7 +84,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 @media (max-width: 440px) { .nav .n1 { display: none; } .logo img { height: 40px; } .nav a { padding: 9px 7px; font-size: 14px; } }
 @media (min-width: 980px) { .logo img { height: 54px; } .nav { gap: 8px; } .nav a { font-size: 17px; } }
 
-/* Mobil oyunlar: tarayıcı oyunlarının üstünde iki kart; geniş ekranda kapak solda */
 .msec { position: relative; padding-top: 14px; padding-bottom: 18px; scroll-margin-top: 62px; }
 .msec .mh { font-size: clamp(36px, 9.4vw, 60px); line-height: 1; letter-spacing: -.01em; }
 .game.app .info { padding: 16px 15px 15px; gap: 9px; }
@@ -111,7 +104,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 }
 .msec + .intro { padding-top: 18px; }
 
-/* Giriş: başlık, arama, en çok oynananlar, zar */
 .intro { position: relative; padding-top: 14px; padding-bottom: 4px; }
 .ihead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 16px; }
 .intro h1 { font-size: clamp(36px, 9.4vw, 60px); line-height: 1; letter-spacing: -.01em; }
@@ -136,7 +128,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .ptile:hover .cv img, .game:hover .cv img, .nres:hover .cv img { transform: scale(1.06); }
 @media (min-width: 720px) { .poprail { margin: 0; padding: 10px 2px 16px; scroll-padding: 0 2px; } .ptile { width: 146px; } }
 
-/* Rastgele oyna: kahvehane zarı */
 .nob { position: relative; margin-top: 22px; }
 .dcell { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; min-height: 82px; padding: 12px 22px; border: 0; border-radius: 22px; background: var(--acc); color: var(--acc-ink); box-shadow: 0 5px 0 var(--acc-deep); font: 800 25px/1 var(--hd); transition: translate .15s, box-shadow .15s, background-color .4s, color .4s; }
 .dcell:active { translate: 0 3px; box-shadow: 0 2px 0 var(--acc-deep); }
@@ -162,7 +153,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 @keyframes yeni { 0% { opacity: 0; scale: .86; translate: 0 -12px; } }
 @media (min-width: 720px) { .nob { display: flex; align-items: center; } .dcell { flex: 0 0 auto; width: auto; min-height: 90px; padding: 14px 34px; gap: 20px; font-size: 27px; } .nout { flex: 0 1 480px; min-width: 0; margin-left: 20px; } .nres { margin-top: 0; } .nres .cv { width: 76px; height: 76px; } .die { --s: 40px; } }
 
-/* Kategori çubuğu */
 .band { position: relative; margin-top: 22px; }
 .cats { position: sticky; top: 0; z-index: 20; background: var(--bg); box-shadow: 0 2px 0 var(--line); transition: background-color .5s, box-shadow .5s; }
 .crow { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px; max-width: 1160px; margin: 0 auto; }
@@ -174,7 +164,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .chip.on .ci { color: #fff; }
 .cind { position: absolute; z-index: 0; left: 0; top: 10px; height: 42px; width: 0; border-radius: 999px; pointer-events: none; background: var(--c, #FF6B57); box-shadow: 0 3px 0 var(--cd, #C63F2D); transition: transform .55s cubic-bezier(.3,1.3,.45,1), width .55s cubic-bezier(.3,1.3,.45,1), background-color .4s, box-shadow .4s; }
 
-/* Bölümler ve kartlar */
 .gsec { padding-top: 26px; padding-bottom: 6px; scroll-margin-top: 62px; }
 @media (min-width: 720px) { .gsec { padding-top: 32px; padding-bottom: 8px; } }
 .gcat { display: flex; align-items: center; gap: 12px; font-size: clamp(24px, 6vw, 32px); margin: 0 0 16px; }
@@ -200,12 +189,10 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .soon { margin: 26px 0 8px; border: 3px dashed var(--line); border-radius: 20px; padding: 20px; color: var(--dim); }
 .soon h3 { font-size: 22px; }
 
-/* Görünme animasyonu */
 .rvok .rv, .rvok .game { opacity: 0; translate: 0 26px; scale: .94; }
 .rvok .rv.in, .rvok .game.in { opacity: 1; translate: none; scale: none; }
 .rvok .rv, .rvok .game { transition: opacity .6s ease var(--d, 0s), translate .8s cubic-bezier(.34,1.4,.64,1) var(--d, 0s), scale .8s cubic-bezier(.34,1.4,.64,1) var(--d, 0s), transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s, background-color .5s, color .5s; }
 
-/* Misket Klasik */
 .misket { display: grid; gap: 22px; padding-top: 56px; padding-bottom: 8px; }
 @media (min-width: 900px) { .misket { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 28px 44px; padding-top: 80px; } .misket .facts { grid-column: 1 / -1; } }
 .mart { margin: 0; position: relative; padding: 7px; border-radius: 28px; background: var(--surface); box-shadow: 0 6px 0 #5A3ED4; }
@@ -236,7 +223,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .rail img { flex: 0 0 auto; width: 160px; aspect-ratio: 1 / 2; scroll-snap-align: start; border-radius: 20px; background: var(--surface); box-shadow: 0 5px 0 var(--line); }
 @media (min-width: 720px) { .rail { margin: 14px -28px 0; padding: 8px 28px 18px; scroll-padding: 0 28px; } .rail img { width: 200px; } }
 
-/* YouTube ve destek */
 .duo { display: grid; gap: 22px; padding-top: 44px; padding-bottom: 20px; }
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; align-items: center; gap: 44px; padding-top: 64px; } }
 .duo p:not(.eyebrow) { color: var(--dim); margin: 10px 0 18px; max-width: 32em; }
@@ -253,7 +239,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .foot img { height: 36px; width: auto; filter: var(--logo-f); }
 .foot p { margin: 0; }
 
-/* Tema geçişi: düğmeden açılan daire */
 .vt-tema::view-transition-old(root), .vt-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .vt-tema::view-transition-new(root) { z-index: 2; }
 @media (prefers-reduced-motion: reduce) {
@@ -262,10 +247,8 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
   .die { transition: none; }
 }
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="assets/olcum.js" data-page="ana-sayfa" data-name="Ana sayfa"></script>
 </head>
 <body>
@@ -389,7 +372,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
       </div>
     </section>
     <div class="wrap">
-      <!-- Yeni oyun: kartı uygun kategorinin (.gsec) .games kutusuna ekleyin; kategori başlığındaki ve düğmesindeki sayıları, başlıktaki oyun sayısını da güncelleyin. -->
       <div class="soon"><h3 data-i18n="soonTitle">Sırada yeni oyunlar var</h3></div>
     </div>
   </div>
@@ -506,8 +488,6 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 </div>
 
 <script>
-// Dil: ?lang=en|tr adresten, yoksa kayıtlı seçim, yoksa tarayıcı dili (tr dışı her dil İngilizce). Türkçe metinler HTML'de durur.
-// Seçim yalnız tarayıcının yerel deposunda ("lang") tutulur; oyun sayfaları da aynı anahtarı okur. Çerez ya da sayaç yok.
 const I18N_EN = {
   title: 'RIDS Games: Games', home: 'RIDS Games home', sections: 'Sections', games: 'Games', support: 'Support',
   featured: 'Featured game', misketName: 'Classic Marbles',
@@ -581,7 +561,6 @@ const I18N_EN = {
   navMisket: 'Marbles', themeAria: 'Change theme', gamesWord: 'games', randomPlay: 'Random game'
 };
 const RM = document.documentElement.classList.contains('rm');
-// Görünme animasyonu: kart ve bölümler ekrana girerken yerine oturur
 {
   const els = [...document.querySelectorAll('.rv, .game')];
   if (document.documentElement.classList.contains('rvok')) {
@@ -595,7 +574,7 @@ function setLang(lang) {
   document.documentElement.lang = lang;
   document.title = en ? I18N_EN.title : TR.title;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    if (el.dataset.tr === undefined) el.dataset.tr = el.textContent; // ??= eski tarayıcılarda (Chrome 85 öncesi) sayfayı bozuyordu
+    if (el.dataset.tr === undefined) el.dataset.tr = el.textContent;
     el.textContent = en ? I18N_EN[el.dataset.i18n] : el.dataset.tr;
   });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
@@ -614,7 +593,6 @@ function setLang(lang) {
 let saved = null;
 try { saved = localStorage.getItem('lang'); } catch (e) {}
 setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved || navigator.language || 'tr') ? 'tr' : 'en');
-// Tema düğmesi: seçim yalnız bu tarayıcıda "rids_tema" olarak kalır
 {
   const d = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   const sync = () => { meta.setAttribute('content', getComputedStyle(d).getPropertyValue('--bg').trim() || '#0A1838'); };
@@ -634,7 +612,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
   }));
   sync();
 }
-// Kategoriler: düğmeye basınca o bölüme kayar; sayfa kaydıkça ekrandaki bölümün düğmesi yanar, renkli gösterge arkasından kayar
 {
   const bar = document.querySelector('.cats'), row = bar.querySelector('.crow'), ind = bar.querySelector('.cind');
   const chips = [...bar.querySelectorAll('a[data-cat]')], secs = [...document.querySelectorAll('.gsec')];
@@ -659,7 +636,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
     if (Date.now() < lock) return;
     const line = bar.offsetHeight + 60; let c = secs[0].dataset.cat;
     for (const x of secs) if (!x.hidden && x.getBoundingClientRect().top <= line) c = x.dataset.cat;
-    // sayfanın sonuna gelinince son bölüm sayılır
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) c = secs[secs.length - 1].dataset.cat;
     mark(c, instant === true);
   };
@@ -672,7 +648,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
     const a = e.target.closest('a[data-cat]'); if (!a) return;
     e.preventDefault(); go(a.dataset.cat, true);
   });
-  // Desen kaydırınca daha yavaş kayar (420 piksellik karo, kesintisiz)
   const pat = document.querySelector('.pat');
   const para = () => { if (!RM) pat.style.translate = '0 ' + (-((scrollY * 0.3) % 420)).toFixed(1) + 'px'; };
   let raf = 0;
@@ -685,7 +660,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
   if (secs.some((x) => x.dataset.cat === h)) requestAnimationFrame(() => go(h, false)); else spy(true);
   para();
 }
-// En çok oynananlar: sırayı her gün GitHub'daki görev yazar (assets/populer.json). Dosya yoksa sabit sıra kalır.
 {
   const rail = document.querySelector('.poprail');
   const card = (slug) => document.querySelector(`a.game[href^="${slug}/"]`);
@@ -705,7 +679,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
     rail.innerHTML = ''; order.forEach((s) => rail.appendChild(tile(s)));
   }).catch(() => {});
 }
-// Oyun arama: Türkçe harfler sadeleştirilir; Türkçe ve İngilizce ad ile kategori adı aranır
 {
   const box = document.getElementById('ara'), pop = document.getElementById('populer'), zar = document.getElementById('neoyna'), none = document.getElementById('sonucyok'), cats = document.querySelector('.cats');
   const MAP = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
@@ -729,8 +702,6 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
   box.addEventListener('input', run);
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter') box.blur(); });
 }
-// Rastgele oyna: 11 yuvadan biri eşit sıklıkla gelir, zarlar o yuvanın toplamını (2-12) gösterir.
-// Virgülle ayrılanlar aynı yuvadadır; yuva gelince aralarından biri seçilir. Aynı oyun üst üste gelmez.
 {
   const nob = document.getElementById('neoyna'), btn = nob.querySelector('.dcell'), dies = [...nob.querySelectorAll('.die')], res = nob.querySelector('.nres');
   const YUVA = btn.dataset.oyunlar.split(' ').map((y) => y.split(','));

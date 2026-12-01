@@ -44,7 +44,6 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
       border: 1px solid rgba(34, 211, 238, 0.35);
       box-shadow: 0 0 18px rgba(6, 182, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    /* Tam ekranda logo gizlenir, düğmeler sağda kalır */
     :root:fullscreen #homeLink { display: none; }
     :root:fullscreen #homeLink + div { margin-left: auto; }
     :root:-webkit-full-screen #homeLink { display: none; }
@@ -90,15 +89,12 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
     canvas {
       touch-action: none;
     }
-  /* Telefonda oyun alanı tüm ekranı kullanır */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 1100px) { footer { display: none; } }
 </style>
   <!-- Tailwind 3.4.17 ile derlendi (yalnızca bu sayfadaki sınıflar). Yeni bir Tailwind sınıfı eklenirse aşağıdaki
        <style> içini boşaltıp "npx tailwindcss@3.4.17 --content solo-test/index.html --minify" çıktısını içine koyun. -->
   <style>*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.right-3\.5{right:.875rem}.top-3\.5{top:.875rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-0\.5{margin-top:.125rem;margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[100dvh\]{height:100dvh}.max-h-48{max-height:12rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-auto{width:auto}.w-full{width:100%}.min-w-0{min-width:0}.max-w-6xl{max-width:72rem}.max-w-\[136px\]{max-width:136px}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/40{border-color:#f59e0b66}.border-cyan-400\/50{border-color:#22d3ee80}.border-cyan-500\/30{border-color:#06b6d44d}.border-cyan-500\/40{border-color:#06b6d466}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-700\/60{border-color:#33415599}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-800\/80{border-color:#1e293bcc}.border-slate-800\/90{border-color:#1e293be6}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42/var(--tw-border-opacity,1))}.bg-amber-950\/60{background-color:#451a0399}.bg-cyan-950\/60{background-color:#08334499}.bg-cyan-950\/80{background-color:#083344cc}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-800\/50{background-color:#1e293b80}.bg-slate-800\/80{background-color:#1e293bcc}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/40{background-color:#0f172a66}.bg-slate-900\/60{background-color:#0f172a99}.bg-slate-900\/70{background-color:#0f172ab3}.bg-slate-900\/90{background-color:#0f172ae6}.bg-slate-950\/60{background-color:#02061799}.bg-slate-950\/80{background-color:#020617cc}.bg-slate-950\/85{background-color:#020617d9}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.pb-2{padding-bottom:.5rem}.pr-1{padding-right:.25rem}.pt-3{padding-top:.75rem}.text-center{text-align:center}.text-right{text-align:right}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-cyan-400\/90{color:#22d3eee6}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.mix-blend-lighten{mix-blend-mode:lighten}.shadow-2xl{--tw-shadow:0 25px 50px -12px #00000040;--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid #0000;outline-offset:2px}@media (min-width:640px){.sm\:mb-2\.5{margin-bottom:.625rem}.sm\:mt-3{margin-top:.75rem}.sm\:inline{display:inline}.sm\:h-14{height:3.5rem}.sm\:h-9{height:2.25rem}.sm\:h-auto{height:auto}.sm\:w-auto{width:auto}.sm\:max-w-none{max-width:none}.sm\:justify-between{justify-content:space-between}.sm\:gap-2{gap:.5rem}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:p-6{padding:1.5rem}.sm\:px-2{padding-left:.5rem;padding-right:.5rem}.sm\:px-2\.5{padding-left:.625rem;padding-right:.625rem}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}.sm\:tracking-wide{letter-spacing:.025em}.sm\:tracking-widest{letter-spacing:.1em}}@media (min-width:768px){.md\:inline-block{display:inline-block}.md\:inline{display:inline}}@media (min-width:1024px){.lg\:flex{display:flex}.lg\:h-auto{height:auto}.lg\:min-h-screen{min-height:100vh}.lg\:w-80{width:20rem}.lg\:flex-row{flex-direction:row}.lg\:items-start{align-items:flex-start}.lg\:gap-6{gap:1.5rem}.lg\:overflow-y-auto{overflow-y:auto}.lg\:overflow-x-hidden{overflow-x:hidden}}</style>
   <style>
-    /* Yatay telefon: üst çubuk soldaki dikey menü paneli olur, tahta ortada tam yükseklikte; sağda süre, piyon, ileti
-       ve oyun düğmeleri (başparmak hizasında). Alt bilgi gizli. Tailwind'den sonra gelir ki onu ezsin */
     @media (orientation: landscape) and (max-height: 500px) {
       body.flex { display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(140px, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 0; }
       main.flex, main > div:first-child { display: contents; }
@@ -124,7 +120,6 @@ addEventListener('unhandledrejection', (e) => { const r = e.reason; keep(r && r.
       #bottomFooter { display: none; }
     }
   
-/* Tek düğme düzeni: sağ üstte ayarlar, sağ altta tam ekran; üst çubuk ayarlar penceresine dönüştü */
 #topHeader { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; margin: 0; overflow: auto; width: auto;
   background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 0; grid-column: auto; grid-row: auto; }
 html.rgSet #topHeader { display: flex; }
@@ -147,18 +142,14 @@ html.rgSet #topHeader { display: flex; }
 #bottomFooter { display: none; }
 @media (orientation: landscape) and (max-height: 500px) { #topHud { margin-right: 52px !important; } #bottomControls { margin-right: 48px !important; } }
 </style>
-<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz; ?lang= gibi ekler aynı sayfa sayılır -->
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<!-- Etkin süre, yeni ziyaret ve hata kaydı (ortak) -->
 <script src="../assets/olcum.js" data-page="solo-test" data-name="Solo Test"></script>
-<!-- Haftalık ve tüm zamanlar sıralaması (ortak) -->
 <script src="../assets/siralama.js"></script>
 </head>
 <body class="flex flex-col h-[100dvh] lg:min-h-screen lg:h-auto overflow-hidden lg:overflow-x-hidden lg:overflow-y-auto justify-between">
 
-  <!-- Üst Bar / RIDS GAMES Header -->
   <header id="topHeader" class="w-full border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md shrink-0 z-30">
     <div class="max-w-6xl mx-auto px-2 sm:px-6 h-11 sm:h-14 flex items-center justify-between gap-1 sm:gap-2">
       <a id="homeLink" href="../" class="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Ridsgames ana sayfa">
@@ -166,34 +157,28 @@ html.rgSet #topHeader { display: flex; }
         <span id="headerGameName" class="hidden md:inline-block text-xs text-cyan-400/90 px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/30">Solo Test</span>
       </a>
 
-      <!-- Orta / Sağ Kontroller -->
       <div class="flex items-center gap-1 sm:gap-2 min-w-0">
-        <!-- Mod Seçici: dar ekranda düğmelere yer açmak için daralır -->
         <select id="modeSelect" aria-label="Oyun Modu" class="btn-rids text-[10px] sm:text-sm rounded-lg px-1.5 sm:px-2.5 py-1 sm:py-1.5 font-medium min-w-0 max-w-[136px] sm:max-w-none truncate focus:outline-none focus:border-cyan-400 cursor-pointer">
           <option value="classic" id="optClassic">Klasik (32 Piyon)</option>
           <option value="diamond" id="optDiamond">Elmas Isınma (14 Piyon)</option>
           <option value="cross" id="optCross">Hızlı Bulmaca (9 Piyon)</option>
         </select>
 
-        <!-- Ses Aç/Kapat -->
         <button id="soundBtn" type="button" class="btn-rids rounded-lg w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 text-xs sm:text-sm flex items-center justify-center gap-1 shrink-0" title="Ses Efektleri">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel" class="hidden md:inline">Ses</span>
         </button>
 
-        <!-- Kurallar & Unvanlar Modalı -->
         <button id="rulesBtn" type="button" class="btn-rids rounded-lg w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-1 shrink-0" title="Unvan Tablosu ve Kurallar">
           <span>🏆</span>
           <span id="rulesBtnText" class="hidden sm:inline">Unvanlar</span>
         </button>
 
-        <!-- Sıralama -->
         <button id="lbBtn" type="button" class="btn-rids rounded-lg w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-1 shrink-0" title="Sıralama">
           <span>🥇</span>
           <span id="lbBtnText" class="hidden sm:inline">Sıralama</span>
         </button>
 
-        <!-- Dil Değiştirici (TR | EN) -->
         <button id="langBtn" type="button" class="btn-rids rounded-lg px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-xs font-bold tracking-tight sm:tracking-wide text-cyan-300 whitespace-nowrap shrink-0">
           TR | EN
         </button>
@@ -204,13 +189,10 @@ html.rgSet #topHeader { display: flex; }
   <button id="rgSetBtn" class="rgFab set" type="button" aria-label="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button id="fsBtn" class="rgFab fs" type="button" aria-label="Tam ekran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fsIn" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsOut" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 
-  <!-- Ana İçerik -->
   <main class="flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-4 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 lg:gap-6">
 
-    <!-- Sol / Orta Sütun: Skor Paneli + Oyun Tablası + Alt Butonlar -->
     <div class="w-full max-w-xl flex flex-col items-center">
 
-      <!-- Üst Gösterge Paneli (Süre | SOLO TEST | Kalan Piyon) -->
       <div id="topHud" class="w-full grid grid-cols-3 gap-1.5 sm:gap-3 mb-1.5 sm:mb-2.5">
         <div class="cyan-pill rounded-xl px-2 py-1.5 sm:px-3 sm:py-2 flex flex-col items-center justify-center">
           <span id="lblTime" class="text-[9px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold whitespace-nowrap">SÜRE</span>
@@ -231,17 +213,14 @@ html.rgSet #topHeader { display: flex; }
         </div>
       </div>
 
-      <!-- Durum / Rehber Mesajı -->
       <div id="statusBanner" class="w-full text-center text-[11px] sm:text-sm text-slate-300 bg-slate-900/70 border border-slate-800 rounded-lg py-1 px-2.5 mb-1.5 sm:mb-2.5 transition-all truncate">
         Piyonu komşusunun üzerinden boş deliğe atlatın.
       </div>
 
-      <!-- Canvas Kapsayıcı -->
       <div id="canvasContainer" class="relative w-full flex items-center justify-center my-0.5">
         <canvas id="boardCanvas" class="block cursor-pointer"></canvas>
       </div>
 
-      <!-- Alt Kontrol Butonları -->
       <div id="bottomControls" class="w-full grid grid-cols-4 gap-1.5 sm:gap-2.5 mt-2 sm:mt-3">
         <button id="newGameBtn" type="button" class="btn-primary-cyan rounded-xl py-2 sm:py-2.5 px-1.5 sm:px-2 text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap">
           <span>🔄</span>
@@ -265,7 +244,6 @@ html.rgSet #topHeader { display: flex; }
       </div>
     </div>
 
-    <!-- Sağ Sütun: Yumuşatılmış Unvan Tablosu ve İstatistik Kartı -->
     <aside class="hidden lg:flex w-full lg:w-80 flex-col gap-3">
       <div class="cyan-pill rounded-2xl p-4">
         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800">
@@ -280,17 +258,14 @@ html.rgSet #topHeader { display: flex; }
         </p>
 
         <div id="rankListContainer" class="space-y-1.5 text-xs">
-          <!-- JS tarafından doldurulur -->
         </div>
 
-        <!-- En İyi Skor Özeti -->
         <div class="mt-3 pt-3 border-t border-slate-800/90 flex items-center justify-between text-xs text-slate-300">
           <span id="lblBestScore" class="font-medium text-slate-400">En İyi Derece:</span>
           <span id="bestScoreValue" class="font-bold text-cyan-300">—</span>
         </div>
       </div>
 
-      <!-- Küçük İpucu Kartı -->
       <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 p-3.5 text-xs text-slate-400 leading-relaxed">
         <div class="font-semibold text-slate-200 mb-1 flex items-center gap-1.5">
           <span>✨</span> <span id="tipTitle">Strateji İpucu</span>
@@ -302,7 +277,6 @@ html.rgSet #topHeader { display: flex; }
     </aside>
   </main>
 
-  <!-- Alt Bilgi / Footer -->
   <footer id="bottomFooter" class="w-full border-t border-slate-900 bg-slate-950/60 py-1.5 sm:py-2.5 px-3 text-center text-[10px] sm:text-xs text-slate-500 shrink-0">
     <div class="max-w-6xl mx-auto flex items-center justify-center sm:justify-between gap-2">
       <span>© 2026 Ridsgames. <span id="footerRights">Tüm hakları saklıdır.</span></span>
@@ -310,7 +284,6 @@ html.rgSet #topHeader { display: flex; }
     </div>
   </footer>
 
-  <!-- Oyun Sonu & Unvanlar Modalı -->
   <div id="modalOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="cyan-pill rounded-2xl max-w-md w-full p-5 sm:p-6 bg-slate-900 border border-cyan-400/50 shadow-2xl relative">
       <button id="closeModalBtn" type="button" aria-label="Kapat" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
@@ -357,7 +330,6 @@ html.rgSet #topHeader { display: flex; }
 
   <script>
     (function () {
-      // --- ÇİFT DİLLİ METİNLER & YUMUŞATILMIŞ UNVAN TABLOSU ---
       const I18N = {
         tr: {
           pageTitle: "Solo Test | Ridsgames",
@@ -405,7 +377,6 @@ html.rgSet #topHeader { display: flex; }
           ptsUnit: "puan",
           centerBonus: " 🌟 (Merkezde Efsane Bitiriş!)",
           ranks: [
-            // Geleneksel kutu tablosu (puanlar dahil, 8 piyon = 24); 7-9 için sonraki baskıların yumuşatılmış adları
             { count: "1", max: 1, pts: 200, title: "Bilgin", badge: "👑", desc: "Kusursuz strateji! Tablada yalnızca tek piyon bırakmayı başardın." },
             { count: "2", max: 2, pts: 175, title: "Zeki", badge: "🧠", desc: "Harika bir oyun çıkardın, zirveye sadece tek bir adım kaldı!" },
             { count: "3", max: 3, pts: 150, title: "Kurnaz", badge: "🦊", desc: "Çok iyi taktik! Hamleleri birkaç adım önceden okuyabiliyorsun." },
@@ -476,7 +447,6 @@ html.rgSet #topHeader { display: flex; }
         }
       };
 
-      // --- 4 FARKLI GÖRSEL TEMA ---
       const THEMES = [
         {
           id: "classic_red",
@@ -552,8 +522,6 @@ html.rgSet #topHeader { display: flex; }
         }
       ];
 
-      // --- DURUM DEĞİŞKENLERİ ---
-      // Dil: ?lang=en|tr adresten, yoksa kayıtlı seçim, yoksa tarayıcı dili (tr dışı her dil İngilizce)
       let savedLang = null;
       try { savedLang = localStorage.getItem("lang"); } catch (e) {}
       let lang = /^tr/i.test(new URLSearchParams(location.search).get("lang") || savedLang || navigator.language || "tr") ? "tr" : "en";
@@ -561,27 +529,24 @@ html.rgSet #topHeader { display: flex; }
       let soundEnabled = true;
       let audioCtx = null;
 
-      // 7x7 matris: -1 = geçersiz köşe, 0 = boş delik, 1 = piyon var
       let board = [];
       let moveHistory = [];
       let capturedPegsCount = 0;
-      let selectedCell = null; // {r, c}
-      let validJumpsForSelected = []; // [{fromR, fromC, overR, overC, toR, toC}]
-      let activeHint = null; // {fromR, fromC, overR, overC, toR, toC}
-      let draggingPeg = null; // {r, c, x, y}
-      let jumpAnim = null; // {fromR, fromC, toR, toC, overR, overC, progress}
+      let selectedCell = null;
+      let validJumpsForSelected = [];
+      let activeHint = null;
+      let draggingPeg = null;
+      let jumpAnim = null;
 
       let timerSeconds = 0;
       let timerRunning = false;
-      // Sıralama için gerçek süre (ms): sayaç aralığı kayabildiği için ayrıca tutulur
       let elapsedMs = 0;
       let runStartMs = 0;
       let timerInterval = null;
       let isGameOver = false;
       let currentMode = "classic";
-      let modalKind = null; // "rules" | "gameover"
+      let modalKind = null;
 
-      // --- DOM ELEMENTLERİ ---
       const canvas = document.getElementById("boardCanvas");
       const ctx = canvas.getContext("2d");
       const modeSelect = document.getElementById("modeSelect");
@@ -622,7 +587,6 @@ html.rgSet #topHeader { display: flex; }
       const modalUndoBtn = document.getElementById("modalUndoBtn");
       const modalRestartBtn = document.getElementById("modalRestartBtn");
 
-      // --- SES EFEKTLERİ (Web Audio API) ---
       function playSound(type) {
         if (!soundEnabled) return;
         try {
@@ -687,18 +651,15 @@ html.rgSet #topHeader { display: flex; }
             osc.stop(now + 0.24);
           }
         } catch (err) {
-          // Tarayıcı ses engeli varsa sessizce devam et
         }
       }
 
-      // --- 33 DELİKLİ GEÇERLİ HÜCRE KONTROLÜ ---
       function isValidHole(r, c) {
         if (r < 0 || r > 6 || c < 0 || c > 6) return false;
         if ((r < 2 || r > 4) && (c < 2 || c > 4)) return false;
         return true;
       }
 
-      // --- TAHTA BAŞLATMA ---
       function createInitialBoard(mode) {
         const b = [];
         for (let r = 0; r < 7; r++) {
@@ -719,7 +680,7 @@ html.rgSet #topHeader { display: flex; }
               if (isValidHole(r, c)) b[r][c] = 1;
             }
           }
-          b[3][3] = 0; // Tam merkez boş
+          b[3][3] = 0;
         } else if (mode === "diamond") {
           const coords = [
             [1, 3],
@@ -732,7 +693,6 @@ html.rgSet #topHeader { display: flex; }
           coords.forEach(([r, c]) => { b[r][c] = 1; });
           b[3][3] = 0;
         } else if (mode === "cross") {
-          // Artı bulmacası: merkez dolu başlar, tek piyon merkezde bitirilebilir
           const coords = [
             [1, 3], [2, 3], [3, 3], [4, 3], [5, 3],
             [3, 1], [3, 2], [3, 4], [3, 5]
@@ -742,7 +702,6 @@ html.rgSet #topHeader { display: flex; }
         return b;
       }
 
-      // --- TÜM GEÇERLİ HAMLELERİ HESAPLA ---
       function getAllValidJumps(currentBoard = board) {
         const jumps = [];
         const dirs = [
@@ -780,7 +739,6 @@ html.rgSet #topHeader { display: flex; }
         return count;
       }
 
-      // --- KRONOMETRE ---
       function formatTime(sec) {
         const m = Math.floor(sec / 60);
         const s = sec % 60;
@@ -807,7 +765,6 @@ html.rgSet #topHeader { display: flex; }
         }
       }
 
-      // --- EN İYİ SKOR KAYDI (localStorage) ---
       function loadBestScore() {
         try {
           const raw = localStorage.getItem("rids_solotest_best_" + currentMode);
@@ -828,11 +785,9 @@ html.rgSet #topHeader { display: flex; }
             );
           }
         } catch (e) {
-          // Sandbox localStorage kısıtlaması varsa yoksay
         }
       }
 
-      // --- UNVAN HESAPLAMA ---
       function getRankForPegs(pegsLeft) {
         const list = I18N[lang].ranks;
         for (const item of list) {
@@ -841,7 +796,6 @@ html.rgSet #topHeader { display: flex; }
         return list[list.length - 1];
       }
 
-      // --- ARAYÜZ GÜNCELLEME ---
       function renderRankTable() {
         const t = I18N[lang];
         const pegsLeft = countRemainingPegs();
@@ -952,15 +906,12 @@ html.rgSet #topHeader { display: flex; }
         renderRankTable();
       }
 
-      // --- OYUN BAŞLAT / SIFIRLA ---
-      // Sayaç: oyun ilk hamleyle başlamış, hamle kalmayınca bitmiş sayılır (GoatCounter yüklenmediyse sessizce geçer)
       let counted = { start: false, end: false };
       function sayac(olay, ad) {
         try { window.goatcounter.count({ path: "solo-test/" + olay, title: "Solo Test: " + ad, event: true }); } catch (e) {}
       }
 
       const MODE_SLUG = { classic: "klasik", diamond: "elmas", cross: "hizli" };
-      // Sıralama: mod başına bir tablo; az piyon önde, eşitse kısa süre (puan = piyon * 100000 + süre/10 sn)
       const lb = RidsSiralama({
         panolar: [["klasik", "modeClassic"], ["elmas", "modeDiamond"], ["hizli", "modeCross"]]
           .map(([id, k]) => ({ id: "solo-" + id, tr: I18N.tr[k], en: I18N.en[k] })),
@@ -989,7 +940,6 @@ html.rgSet #topHeader { display: flex; }
         drawBoard();
       }
 
-      // --- HAMLE YAPMA ---
       function executeJump(jump) {
         if (!counted.start) { counted.start = true; sayac("basladi", "oyun başladı"); sayac("mod/" + MODE_SLUG[currentMode], "mod: " + MODE_SLUG[currentMode]); }
         startTimerIfNeeded();
@@ -997,7 +947,6 @@ html.rgSet #topHeader { display: flex; }
         selectedCell = null;
         validJumpsForSelected = [];
 
-        // Geçmişe kaydet
         moveHistory.push({
           fromR: jump.fromR,
           fromC: jump.fromC,
@@ -1007,7 +956,6 @@ html.rgSet #topHeader { display: flex; }
           toC: jump.toC
         });
 
-        // Tahtayı güncelle
         board[jump.fromR][jump.fromC] = 0;
         board[jump.overR][jump.overC] = 0;
         board[jump.toR][jump.toC] = 1;
@@ -1015,7 +963,6 @@ html.rgSet #topHeader { display: flex; }
 
         playSound("jump");
 
-        // Kısa zıplama animasyonu
         jumpAnim = {
           fromR: jump.fromR,
           fromC: jump.fromC,
@@ -1040,7 +987,6 @@ html.rgSet #topHeader { display: flex; }
         updateUI();
       }
 
-      // --- HAMLE GERİ ALMA ---
       function undoMove() {
         if (moveHistory.length === 0) return;
         const last = moveHistory.pop();
@@ -1058,7 +1004,6 @@ html.rgSet #topHeader { display: flex; }
         drawBoard();
       }
 
-      // --- AKILLI İPUCU (Merkeze yakın ve sonraki hamle sayısını koruyan hamle seçimi) ---
       function showSmartHint() {
         const allJumps = getAllValidJumps();
         if (allJumps.length === 0) return;
@@ -1067,13 +1012,11 @@ html.rgSet #topHeader { display: flex; }
         let bestScore = -9999;
 
         for (const jmp of allJumps) {
-          // Simüle et
           board[jmp.fromR][jmp.fromC] = 0;
           board[jmp.overR][jmp.overC] = 0;
           board[jmp.toR][jmp.toC] = 1;
 
           const nextJumps = getAllValidJumps(board).length;
-          // Merkeze doğru zıplamayı ve köşeleri eritmeyi ödüllendir
           const distFromCenterBefore = Math.abs(jmp.fromR - 3) + Math.abs(jmp.fromC - 3);
           const distFromCenterAfter = Math.abs(jmp.toR - 3) + Math.abs(jmp.toC - 3);
           const score = nextJumps * 10 + (distFromCenterBefore - distFromCenterAfter) * 3;
@@ -1083,7 +1026,6 @@ html.rgSet #topHeader { display: flex; }
             bestJump = jmp;
           }
 
-          // Geri yükle
           board[jmp.fromR][jmp.fromC] = 1;
           board[jmp.overR][jmp.overC] = 1;
           board[jmp.toR][jmp.toC] = 0;
@@ -1099,7 +1041,6 @@ html.rgSet #topHeader { display: flex; }
         drawBoard();
       }
 
-      // --- OYUN SONU KONTROLÜ ---
       function checkGameEnd() {
         const remainingJumps = getAllValidJumps();
         if (remainingJumps.length > 0) return;
@@ -1122,14 +1063,12 @@ html.rgSet #topHeader { display: flex; }
 
         const tenths = Math.min(99999, Math.floor(elapsedMs / 100));
         setTimeout(() => {
-          // Bu arada geri alındıysa veya yeni oyun başladıysa açma
           if (!isGameOver) return;
           openGameOverModal(pegsLeft);
           lb.bitti(lbSlot, "solo-" + MODE_SLUG[currentMode], { s: pegsLeft * 100000 + tenths, d: tenths, p: pegsLeft });
         }, 260);
       }
 
-      // --- MODAL FONKSİYONLARI ---
       function openGameOverModal(pegsLeft) {
         const t = I18N[lang];
         const rk = getRankForPegs(pegsLeft);
@@ -1167,7 +1106,6 @@ html.rgSet #topHeader { display: flex; }
         lb.bosalt(lbSlot);
         modalMessage.textContent = t.modalRulesMsg;
         modalUndoBtn.classList.add("hidden");
-        // Kurallara bakarken oyun sıfırlanmasın
         modalRestartBtn.textContent = t.modalBack;
 
         modalKind = "rules";
@@ -1180,10 +1118,9 @@ html.rgSet #topHeader { display: flex; }
         modalOverlay.classList.remove("flex");
       }
 
-      // --- CANVAS BOYUTLANDIRMA VE KOORDİNAT HESAPLAMA ---
       const yatayMq = matchMedia('(orientation: landscape) and (max-height: 500px)');
       function resizeCanvas() {
-        const hEl = (id) => document.getElementById(id) || {}; // ?. ve ?? eski tarayıcılarda sayfayı bozar
+        const hEl = (id) => document.getElementById(id) || {};
         const headerH = hEl("topHeader").offsetHeight != null ? hEl("topHeader").offsetHeight : 44;
         const hudH = hEl("topHud").offsetHeight || 50;
         const statusH = hEl("statusBanner").offsetHeight || 28;
@@ -1193,7 +1130,7 @@ html.rgSet #topHeader { display: flex; }
 
         let availW = Math.min(window.innerWidth - 20, 460);
         let availH = window.innerHeight - (headerH + hudH + statusH + controlsH + footerH + verticalPadding);
-        if (yatayMq.matches) { // yatay telefon: tahta ortada tam yükseklikte, iki yanda en az 130-140 piksellik paneller
+        if (yatayMq.matches) {
           availW = window.innerWidth - 130 - 140 - 16;
           availH = window.innerHeight - 12;
         }
@@ -1258,19 +1195,16 @@ html.rgSet #topHeader { display: flex; }
         return closest;
       }
 
-      // --- CANVAS ÇİZİM FONKSİYONU ---
       function drawPegAt(x, y, radius, theme, isSelected, isHinted, scale = 1) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        // Gölge
         ctx.beginPath();
         ctx.arc(2, 4, radius * 0.98, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
         ctx.fill();
 
-        // Seçili veya İpucu Halesi
         if (isSelected || isHinted) {
           ctx.beginPath();
           ctx.arc(0, 0, radius * 1.32, 0, Math.PI * 2);
@@ -1284,7 +1218,6 @@ html.rgSet #topHeader { display: flex; }
           ctx.stroke();
         }
 
-        // Piyon 3D Gövde Gradyanı
         const grad = ctx.createRadialGradient(
           -radius * 0.3,
           -radius * 0.32,
@@ -1312,7 +1245,6 @@ html.rgSet #topHeader { display: flex; }
         ctx.strokeStyle = isSelected ? "#a5f3fc" : theme.pegEdge;
         ctx.stroke();
 
-        // Üst Parlama Noktası (Glossy Pin Head)
         ctx.beginPath();
         ctx.arc(-radius * 0.26, -radius * 0.26, radius * 0.28, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
@@ -1326,7 +1258,6 @@ html.rgSet #topHeader { display: flex; }
         const theme = THEMES[themeIdx];
         ctx.clearRect(0, 0, geom.size, geom.size);
 
-        // 1. Dış Taban Gölgesi
         ctx.save();
         ctx.beginPath();
         ctx.arc(geom.cx, geom.cy + 6, geom.outerRadius, 0, Math.PI * 2);
@@ -1334,7 +1265,6 @@ html.rgSet #topHeader { display: flex; }
         ctx.fill();
         ctx.restore();
 
-        // 2. Dış Çerçeve (Kırmızı/Ahşap/Neon Rim)
         const rimGrad = ctx.createRadialGradient(
           geom.cx - geom.outerRadius * 0.25,
           geom.cy - geom.outerRadius * 0.25,
@@ -1354,21 +1284,18 @@ html.rgSet #topHeader { display: flex; }
         ctx.strokeStyle = "rgba(255,255,255,0.14)";
         ctx.stroke();
 
-        // 3. Yenen Piyonlar İçin Çevre Oluk (Circular Groove)
         ctx.beginPath();
         ctx.arc(geom.cx, geom.cy, geom.grooveRadius, 0, Math.PI * 2);
         ctx.lineWidth = (geom.outerRadius - geom.innerDeckRadius) * 0.56;
         ctx.strokeStyle = theme.grooveBg;
         ctx.stroke();
 
-        // Oluk İçi İnce Işık Çizgisi
         ctx.beginPath();
         ctx.arc(geom.cx, geom.cy, geom.grooveRadius, 0, Math.PI * 2);
         ctx.lineWidth = 1;
         ctx.strokeStyle = "rgba(255,255,255,0.08)";
         ctx.stroke();
 
-        // 4. İç Oyun Tablası (Ahşap / Koyu Gövde)
         const deckGrad = ctx.createRadialGradient(
           geom.cx,
           geom.cy,
@@ -1389,7 +1316,6 @@ html.rgSet #topHeader { display: flex; }
         ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
         ctx.stroke();
 
-        // 5. Delikler Arası Bağlantı Çizgileri
         ctx.strokeStyle = theme.gridLine;
         ctx.lineWidth = 2;
         for (let r = 0; r < 7; r++) {
@@ -1413,7 +1339,6 @@ html.rgSet #topHeader { display: flex; }
           }
         }
 
-        // 6. Çevre Oluktaki Yenen Piyonları Çiz
         for (let i = 0; i < capturedPegsCount; i++) {
           const angle = -Math.PI / 2 + (i * (Math.PI * 2)) / 32;
           const gx = geom.cx + Math.cos(angle) * geom.grooveRadius;
@@ -1421,13 +1346,11 @@ html.rgSet #topHeader { display: flex; }
           drawPegAt(gx, gy, geom.pegRadius * 0.68, theme, false, false, 1);
         }
 
-        // 7. 33 Deliği Çiz
         for (let r = 0; r < 7; r++) {
           for (let c = 0; c < 7; c++) {
             if (!isValidHole(r, c)) continue;
             const pos = cellToXY(r, c, geom);
 
-            // Delik Çukuru
             ctx.beginPath();
             ctx.arc(pos.x, pos.y, geom.holeRadius, 0, Math.PI * 2);
             ctx.fillStyle = theme.holeBg;
@@ -1437,7 +1360,6 @@ html.rgSet #topHeader { display: flex; }
             ctx.strokeStyle = theme.holeRim;
             ctx.stroke();
 
-            // Geçerli Hedef Delik Parıltısı (Cyan Target)
             const isTarget = validJumpsForSelected.some(
               (j) => j.toR === r && j.toC === c
             );
@@ -1458,7 +1380,6 @@ html.rgSet #topHeader { display: flex; }
           }
         }
 
-        // 8. İpucu Oku Varsa Çiz
         if (activeHint) {
           const fromPos = cellToXY(activeHint.fromR, activeHint.fromC, geom);
           const toPos = cellToXY(activeHint.toR, activeHint.toC, geom);
@@ -1473,11 +1394,9 @@ html.rgSet #topHeader { display: flex; }
           ctx.restore();
         }
 
-        // 9. Tabladaki Piyonları Çiz
         for (let r = 0; r < 7; r++) {
           for (let c = 0; c < 7; c++) {
             if (board[r][c] !== 1) continue;
-            // Sürüklenen veya animasyondaki piyonu en üstte çizmek için atla
             if (draggingPeg && draggingPeg.hasMoved && draggingPeg.r === r && draggingPeg.c === c) continue;
             if (jumpAnim && jumpAnim.toR === r && jumpAnim.toC === c) continue;
 
@@ -1491,7 +1410,6 @@ html.rgSet #topHeader { display: flex; }
           }
         }
 
-        // 10. Zıplama Animasyonundaki Piyon
         if (jumpAnim) {
           const pFrom = cellToXY(jumpAnim.fromR, jumpAnim.fromC, geom);
           const pTo = cellToXY(jumpAnim.toR, jumpAnim.toC, geom);
@@ -1502,7 +1420,6 @@ html.rgSet #topHeader { display: flex; }
           drawPegAt(curX, curY, geom.pegRadius, theme, true, false, scale);
         }
 
-        // 11. Sürüklenen Piyon (yalnızca gerçekten sürüklenince parmağı takip eder)
         if (draggingPeg && draggingPeg.hasMoved) {
           drawPegAt(
             draggingPeg.x,
@@ -1516,7 +1433,6 @@ html.rgSet #topHeader { display: flex; }
         }
       }
 
-      // --- ETKİLEŞİM (DOKUNMATİK / FARE / SÜRÜKLE-BIRAK) ---
       function getPointerPos(evt) {
         const rect = canvas.getBoundingClientRect();
         const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
@@ -1534,7 +1450,6 @@ html.rgSet #topHeader { display: flex; }
         const cell = xyToCell(pos.x, pos.y, geom);
         if (!cell) return;
 
-        // Eğer halihazırda seçili bir piyon varsa ve geçerli bir hedef deliğe tıklandıysa zıpla
         if (selectedCell) {
           const targetJump = validJumpsForSelected.find(
             (j) => j.toR === cell.r && j.toC === cell.c
@@ -1545,7 +1460,6 @@ html.rgSet #topHeader { display: flex; }
           }
         }
 
-        // Tıklanan yerde piyon varsa seç ve sürüklemeyi başlat
         if (board[cell.r][cell.c] === 1) {
           const allJumps = getAllValidJumps();
           selectedCell = { r: cell.r, c: cell.c };
@@ -1609,7 +1523,6 @@ html.rgSet #topHeader { display: flex; }
         drawBoard();
       }
 
-      // --- EVENT LISTENERS ---
       canvas.addEventListener("mousedown", handlePointerDown);
       window.addEventListener("mousemove", handlePointerMove);
       window.addEventListener("mouseup", handlePointerUp);
@@ -1653,7 +1566,6 @@ html.rgSet #topHeader { display: flex; }
         if (soundEnabled) playSound("select");
       });
 
-      // Tam ekran: desteklemeyen tarayıcıda (iPhone Safari) düğme gizlenir
       if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) fsBtn.classList.add("hidden");
       fsBtn.addEventListener("click", () => {
         const d = document, el = d.documentElement;
@@ -1696,8 +1608,6 @@ html.rgSet #topHeader { display: flex; }
 
       window.addEventListener("resize", resizeCanvas);
 
-      // Tahta hemen kurulur: sayfa yüklenmesi (yazı tipi, sayaç) gecikirken gelen boyut değişimi,
-      // dil ya da tema dokunuşu boş tahtada hata veriyordu. Yükleme bitince ölçüler yeniden alınır.
       initGame();
       resizeCanvas();
       window.addEventListener("load", resizeCanvas);
@@ -1721,7 +1631,6 @@ html.rgSet #topHeader { display: flex; }
   new MutationObserver(() => { if (H.classList.contains('rgSet')) labels(); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
-<!-- Sorun bildir: yalnızca ayarlardan açılır, oyun sırasında hiçbir şey göstermez -->
 <style id="rgRepCss">
 #rgRep { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(2, 6, 23, .72); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
 #rgRep[hidden] { display: none; }
@@ -1739,7 +1648,6 @@ html.rgSet #topHeader { display: flex; }
 #rgRep .ok { margin: 8px 0 0; font-size: 12.5px; color: #67e8f9; }
 #rgRep .ok:empty { display: none; }
 @media (max-height: 480px) { #rgRep .rc { padding: 12px 14px; } #rgRep h2 { font-size: 17px; } #rgRep p { margin-bottom: 6px; } #rgRep textarea { min-height: 56px; } #rgRep .rb { grid-template-columns: 2fr 1fr 1fr; margin-top: 8px; } #rgRep button.go { grid-column: auto; } #rgRep button { min-height: 38px; } }
-/* yatay telefonda ayarlar menüsü iki sütun, kaydırmadan sığsın */
 @media (orientation: landscape) and (max-height: 520px) { #setOv .sheet { max-width: 560px; gap: 10px; } #setOv .sheet .logo { flex-direction: row; justify-content: center; } #setOv .mlist { grid-template-columns: 1fr 1fr; } #setOv .mi { height: 42px; } }
 @media (orientation: landscape) and (max-height: 520px) { html.rgSet .top .in { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet .top .logo { flex-direction: row; justify-content: center; } html.rgSet .top .tools { grid-template-columns: 1fr 1fr; } html.rgSet .top .pill { height: 42px; } html.rgSet .top .rgClose { height: 40px; }
   html.rgSet #topHeader > div { max-width: 560px; gap: 10px; padding: 14px 18px; } html.rgSet #topHeader #homeLink { flex-direction: row; } html.rgSet #topHeader #homeLink + div { grid-template-columns: 1fr 1fr; } html.rgSet #topHeader #modeSelect { grid-column: 1 / -1; height: 40px; } html.rgSet #topHeader #homeLink + div > button { height: 42px; } html.rgSet #topHeader .rgClose { height: 40px; } }
@@ -1779,7 +1687,6 @@ html.rgSet #topHeader { display: flex; }
     q('h2').textContent = l.h; q('.pp').textContent = l.p; q('textarea').placeholder = l.ph; q('summary').textContent = l.inf; q('pre').textContent = info();
     q('.go').textContent = l.send; q('.cp').textContent = l.copy; q('.cl').textContent = l.close; q('.ok').textContent = '';
     ov.hidden = false; setTimeout(() => q('textarea').focus({ preventScroll: true }), 30); };
-  // Menüye satır ekle: Kurallar düğmesinin görünüşünü kopyalar
   const ICO = '✉';
   let btn = null;
   const label = () => { if (!btn) return; const l = t(); btn.setAttribute('aria-label', l.b); btn.title = l.b; const s = btn.querySelector('.rgRepL'); if (s) s.textContent = l.b; };

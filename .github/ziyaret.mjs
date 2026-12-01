@@ -1,9 +1,3 @@
-// Son ziyaretler: GoatCounter'dan son kayıtları dışa aktarır (CSV), son 3 günü şifreleyip "veri" dalına yazılacak dosyaya koyar.
-// Panel bu dosyayı okur, anahtarla çözer ve ziyaretleri tek tek gösterir.
-// Tarayıcı bunu kendisi yapamaz: GoatCounter dışa aktarmayı saatte bir kabul ediyor ve tarayıcının izin sorgusu (OPTIONS)
-// da bu hakkı harcıyor, asıl istek hep reddediliyor.
-// Şifre anahtarı GOATCOUNTER_KEY'den türetilir; paneldeki anahtar aynıysa çözülür. Depoda açık veri durmaz.
-// Kullanım: node .github/ziyaret.mjs <eski.json> <yeni.json>   (değişiklik yoksa yeni dosya yazılmaz)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { gzipSync, gunzipSync, createGunzip } from 'node:zlib';
@@ -12,7 +6,7 @@ import { webcrypto as crypto } from 'node:crypto';
 
 const KEY = process.env.GC_KEY;
 if (!KEY) { console.error('GOATCOUNTER_KEY gizli değişkeni tanımlı değil.'); process.exit(1); }
-const API = process.env.GC_API || 'https://ridsgames.goatcounter.com/api/v0'; // GC_API yalnız deneme için
+const API = process.env.GC_API || 'https://ridsgames.goatcounter.com/api/v0';
 const [OLD, OUT] = process.argv.slice(2);
 const KEEP_S = 3 * 86400, MAX_ROWS = 6000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,7 +32,6 @@ async function api(method, path, body) {
   return r;
 }
 
-// önceki durum: son dışa aktarılan kayıt numarası ve son 3 günün satırları
 let state = { last: 0, rows: [] };
 try { state = await open(readFileSync(OLD, 'utf8')); } catch (e) { console.log('Önceki veri yok ya da çözülemedi, baştan alınıyor.'); }
 const before = JSON.stringify({ last: state.last, err: state.err, n: state.rows.length, t: state.rows.at(-1)?.[0] });
@@ -68,7 +61,6 @@ console.log('Dışa aktarma bilgisi:', JSON.stringify({ id: ex.id, num_rows: ex.
 if (ex.error) throw new Error('Dışa aktarma hatası: ' + ex.error);
 if (!ex.finished_at) throw new Error('Dışa aktarma 10 dakikada bitmedi.');
 
-// CSV akış halinde okunur (ilk çalışmada bütün geçmiş gelir); yalnız son 3 gün tutulur
 const cut = Math.floor(Date.now() / 1000) - KEEP_S;
 const bool = (s) => /^(1|t|true)$/i.test(String(s || '').trim());
 const toT = (s) => { let x = String(s || '').trim().replace(' ', 'T'); if (!/(z|[+-]\d\d:?\d\d)$/i.test(x)) x += 'Z'; return Math.floor(Date.parse(x) / 1000); };
@@ -84,7 +76,6 @@ function onRow(cells) {
   const ev = bool(c('Event'));
   fresh.push([t, c('Path'), ev ? 1 : 0, ev ? c('Title').slice(0, 140) : '', c('Session').slice(0, 16), c('Screen size'), c('Browser'), c('System'), c('Location'), c('Referrer').slice(0, 200), c('Referrer scheme'), bool(c('FirstVisit')) ? 1 : 0]);
 }
-// Go'nun csv yazıcısının biçimi: virgülle ayrılır, gerekirse tırnak içinde, tırnak ikilenir
 let st = 0, field = '', row = [];
 function feed(s) {
   for (let i = 0; i < s.length; i++) {

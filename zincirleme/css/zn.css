@@ -1,4 +1,3 @@
-/* Zincirleme: Pocket Tilt'in plastik tuşları ve krem panelleri, gece mavisi masa */
 :root {
   --ink: #1e2547; --ink-soft: rgba(30,37,71,.72);
   --paper: #fff7e8; --paper2: #f6e6c8; --paper-edge: #dcc196; --text-dark: #2b2f4a; --muted-dark: #8a7a63;
@@ -33,13 +32,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .topbar h2 { font: 800 clamp(22px, 6.4vw, 27px)/1.1 var(--display); text-shadow: var(--o); white-space: nowrap; }
 .sp { flex: 1; }
 
-/* yuvarlak rozet düğmeler: Pocket Tilt resimleri */
 .ib { position: relative; width: 54px; height: 54px; flex: none; display: grid; place-items: center; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .ib img { width: 54px; height: 54px; filter: drop-shadow(0 3px 2px rgba(10,15,40,.4)); transition: transform .08s; }
 .ib:active img { transform: translateY(2px) scale(.94); }
 .ib.off img { filter: grayscale(1) opacity(.45); }
 
-/* plastik tuşlar */
 .btn {
   --c1: #fffaf0; --c2: #f1dfbd; --edge: #cfae7a; --fg: var(--text-dark);
   position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%;
@@ -63,7 +60,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
 .row2 .btn { font-size: 17px; padding: 11px 8px 7px; white-space: nowrap; }
 
-/* ana ekran */
 .logo { margin-top: 4px; text-align: center; line-height: .9; flex: none; }
 .logo .l1 { display: block; font-size: 22px; font-weight: 800; letter-spacing: .24em; padding-left: .24em; text-shadow: var(--o); }
 .logo .l2 {
@@ -76,7 +72,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .demo canvas { display: block; }
 .homeBtns { display: flex; flex-direction: column; gap: 12px; flex: none; }
 
-/* bölümler */
 .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 4px 24px; -webkit-overflow-scrolling: touch; }
 .starPill { display: flex; align-items: center; gap: 4px; height: 40px; padding: 2px 14px 0 8px; border-radius: 20px; background: var(--ink-soft); border: 3px solid var(--ink); font: 800 19px/1 var(--display); text-shadow: var(--o-sm); }
 .starPill img { width: 30px; height: 30px; margin-top: -3px; }
@@ -101,7 +96,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .lv .lk img { width: 42px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 
-/* oyun */
 .hud { justify-content: space-between; }
 .hudMid { flex: 1; min-width: 0; text-align: center; text-shadow: var(--o-sm); }
 .hudMid b { display: block; font: 800 clamp(18px, 5.4vw, 22px)/1.15 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--o); }
@@ -135,7 +129,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .bar .go svg { width: 22px; height: 22px; fill: currentColor; filter: drop-shadow(0 2px 0 var(--ink)); }
 .bar.run .slot { opacity: .45; }
 
-/* pencereler */
 .ov { position: fixed; inset: 0; z-index: 10; display: flex; align-items: safe center; justify-content: center; overflow-y: auto;
   padding: calc(70px + var(--safe-t)) 16px calc(20px + var(--safe-b)); background: rgba(16,12,30,.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade .2s ease; }
 @keyframes fade { from { opacity: 0; } }

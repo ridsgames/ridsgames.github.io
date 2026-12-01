@@ -1,5 +1,4 @@
 'use strict';
-// Zincirleme: parçaları yerleştir, Başlat'a bas, zincir hedefe ulaşsın
 (function () {
   const $ = (id) => document.getElementById(id);
   const { W, H, DT, PIECES, BALL, DOM } = ZN;
@@ -11,14 +10,12 @@
   const IMG = {};
   for (const k of ['ic-star', 'b-sound', 'b-mute', 'b-lock']) { IMG[k] = new Image(); IMG[k].src = '../pocket-tilt/img/' + k + '.webp'; }
 
-  // ---- kayıt ----
   const SAVE_KEY = 'zincirleme_v1';
   let save = { lv: {}, sfx: true, help: false };
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) {}
   const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
   const say = (olay, ad) => { if (window.rgSay) window.rgSay(olay, ad); };
 
-  // ---- ses: kodla üretilir ----
   let ac = null;
   function actx() {
     if (!save.sfx) return null;
@@ -45,7 +42,6 @@
     fail: () => { tone(300, 200, 0.25, 0.08, 'triangle'); },
   };
 
-  // ---- ekranlar ----
   let screen = 'home';
   function show(id) {
     for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
@@ -57,7 +53,6 @@
   let toastT = 0;
   function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2200); }
 
-  // ---- çizim ----
   function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
   function stroke(c, k) { c.lineWidth = Math.max(1.6, k * 0.055); c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); }
   function plankShape(c, k, w, h, col, colD, grain) {
@@ -109,11 +104,9 @@
     else { c.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.16 : 0.36) * k, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fillStyle = '#ffd43b'; c.fill(); stroke(c, k); }
   }
 
-  // Bir sahne: bölümün öğeleri + oyuncunun parçaları; sim varsa cisimlerin anlık konumu kullanılır
   function drawScene(c, k, lv, pieces, sim, opt) {
     opt = opt || {};
     const t = opt.t || 0, Wp = W * k, Hp = H * k;
-    // kâğıt
     c.fillStyle = '#f4f8fd'; c.fillRect(0, 0, Wp, Hp);
     c.strokeStyle = '#d6e2f1'; c.lineWidth = 1; c.beginPath();
     for (let x = 0.5; x < W; x += 0.5) { c.moveTo(Math.round(x * k) + 0.5, 0); c.lineTo(Math.round(x * k) + 0.5, Hp); }
@@ -123,7 +116,6 @@
     const pose = (it) => { const p = byIt.get(it); if (p && p.body) { const q = p.body.getPosition(); return [q.x, q.y, p.body.getAngle()]; } return null; };
     const at = (x, y, a) => { c.save(); c.translate(x * k, Hp - y * k); c.rotate(-(a || 0)); };
     const items = lv.items;
-    // asılı şeylerin ipleri önce
     for (const it of items) {
       if (it.t === 'bell') { c.strokeStyle = INK; c.lineWidth = Math.max(1.5, k * 0.05); c.beginPath(); c.moveTo(it.x * k, Hp - (it.y + 0.35) * k); c.lineTo(it.x * k, Hp - (it.y + (it.hang || 1.03)) * k); c.stroke(); }
       if (it.t === 'pend') {
@@ -144,7 +136,6 @@
           at(it.x, it.y); c.beginPath(); c.arc(0, 0, 0.12 * k, 0, 7); c.fillStyle = WOOD_D; c.fill(); stroke(c, k); c.restore();
           at(bx, by, 0); drawBall(c, k, BALL.iron.r, BALL_COL.iron, ps ? a : 0); c.restore(); break; }
         case 'domino': {
-          // domino gövdesinin merkezi y + h/2; sim'de merkezden çizilir
           const cx = ps ? x : it.x, cy = ps ? y : it.y + DOM.h / 2;
           at(cx, cy, a); rr(c, -DOM.w / 2 * k, -DOM.h / 2 * k, DOM.w * k, DOM.h * k, k * 0.05); c.fillStyle = '#fffdf6'; c.fill(); stroke(c, k);
           c.strokeStyle = INK; c.lineWidth = Math.max(1, k * 0.035); c.beginPath(); c.moveTo(-DOM.w / 2 * k + 2, 0); c.lineTo(DOM.w / 2 * k - 2, 0); c.stroke();
@@ -155,7 +146,6 @@
           c.strokeStyle = '#a8692f'; c.lineWidth = Math.max(1.5, k * 0.06); c.beginPath(); c.moveTo(-s / 2 * k + 4, -s / 2 * k + 4); c.lineTo(s / 2 * k - 4, s / 2 * k - 4); c.moveTo(-s / 2 * k + 4, s / 2 * k - 4); c.lineTo(s / 2 * k - 4, -s / 2 * k + 4); c.stroke();
           rr(c, -s / 2 * k, -s / 2 * k, s * k, s * k, k * 0.06); stroke(c, k); c.restore(); break; }
         case 'seesaw': {
-          // ayak
           c.beginPath(); c.moveTo(it.x * k, Hp - it.y * k); c.lineTo((it.x - 0.4) * k, Hp - (it.y - 0.75) * k); c.lineTo((it.x + 0.4) * k, Hp - (it.y - 0.75) * k); c.closePath();
           c.fillStyle = '#8f5427'; c.fill(); stroke(c, k);
           const cx = ps ? x : it.x, cy = ps ? y : it.y + 0.13;
@@ -176,10 +166,8 @@
         default: at(x, y, a); plankShape(c, k, it.w || 1, 0.26, WOOD, WOOD_D, true); c.restore();
       }
     }
-    // ipucu hayaletleri
     if (opt.ghost) for (const g of opt.ghost) { at(g.x, g.y, (g.a || 0) * RAD); c.globalAlpha = 0.35 + 0.15 * Math.sin(t * 5); drawPiece(c, k, g); c.globalAlpha = 1; c.restore();
       at(g.x, g.y, (g.a || 0) * RAD); c.setLineDash([5, 5]); c.strokeStyle = MINE_D; c.lineWidth = 2; const P = PIECES[g.t]; c.strokeRect(-P.w / 2 * k - 3, -P.h / 2 * k - 3, P.w * k + 6, P.h * k + 6); c.setLineDash([]); c.restore(); }
-    // oyuncunun parçaları
     pieces.forEach((p, i) => {
       const sp = byIt.get(p);
       let comp = 0;
@@ -191,7 +179,6 @@
     });
   }
 
-  // ---- bölüm durumu ----
   let L = null, li = 0, pieces = [], mode = 'edit', sim = null, acc = 0, lastT = 0, sel = null, bad = [], ghost = false, winShown = false, endShown = false;
   let tries = 0, k = 40, cv = $('board'), cx = cv.getContext('2d'), animT = 0, hitT = 0;
   const invLeft = (t) => (L.inv[t] || 0) - pieces.filter((p) => p.t === t).length;
@@ -245,14 +232,12 @@
     if (bad.some(Boolean)) { const i = bad.indexOf(true); sel = pieces[i]; placeCtl(); toast('Kırmızı parça bir şeye değiyor ya da tahtanın dışında.'); Sfx.fail(); return; }
     sel = null; placeCtl(); showTip('');
     sim = ZN.build(L, pieces.map((p) => Object.assign({}, p)));
-    // çizim için: sim parçaları kopyadan oluşturuldu; oyuncu parçalarını eşle
     sim.parts.filter((p) => p.mine).forEach((p, i) => { p.it = pieces[i]; });
     mode = 'run'; acc = 0; tries++; updateBar();
     say('dene', 'zinciri başlattı');
   }
   function stop() { toEdit(); }
 
-  // ---- giriş ----
   let drag = null;
   const evPt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / k, y: H - (e.clientY - r.top) / k, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; };
   const snap = (v) => Math.round(v * 4) / 4;
@@ -337,7 +322,6 @@
     if (ghost) { showTip('Soluk parçalar bir çözüm gösteriyor'); say('ipucu', 'ipucu'); } else showTip('');
   });
 
-  // ---- döngü ----
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now; animT += dt;
@@ -353,7 +337,6 @@
     }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawScene(cx, k, L, pieces, mode === 'edit' ? null : sim, { t: animT, bad: mode === 'edit' ? bad : null, sel: mode === 'edit' ? sel : null, ghost: ghost && mode === 'edit' ? L.sol : null });
-    // tahtanın çerçevesi
     cx.lineWidth = 5; cx.strokeStyle = INK; rr(cx, 2.5, 2.5, W * k - 5, H * k - 5, 20); cx.stroke();
   }
   let rang = false, starPlayed = false, bounceN = 0;
@@ -391,7 +374,6 @@
   $('helpOk').addEventListener('click', () => { $('helpOv').hidden = true; save.help = true; store(); actx(); });
   for (const b of document.querySelectorAll('.back')) b.addEventListener('click', () => { Sfx.tap(); if (screen === 'game') { if (mode !== 'edit') stop(); show('levels'); } else show('home'); });
 
-  // ---- boyut ----
   let dpr = 1;
   function fit() {
     dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -405,7 +387,6 @@
   }
   addEventListener('resize', fit);
 
-  // ---- bölüm listesi ----
   function drawLevels() {
     const box = $('lvList'); box.innerHTML = '';
     let sum = 0; for (const lv of LEVELS) sum += (save.lv[lv.id] && save.lv[lv.id].s) || 0;
@@ -428,7 +409,6 @@
     }
   }
 
-  // ---- ana ekran: kendi kendine çözülen bir bölüm ----
   const DEMO = ['12', '5', '3', '7'];
   let demo = null, dk = 20, dcv = $('demo'), dcx = dcv.getContext('2d'), demoN = 0;
   function startDemo() {
@@ -463,7 +443,6 @@
   for (const b of document.querySelectorAll('.sndBtn')) b.addEventListener('click', () => { save.sfx = !save.sfx; store(); sndIcon(); if (save.sfx) { actx(); Sfx.tap(); } });
   sndIcon();
 
-  // Android geri tuşu yok; tarayıcı geri tuşu sayfadan çıkar. Escape ile bir geri.
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('winOv').hidden) { $('winOv').hidden = true; show('levels'); } else if (screen === 'game') { stop(); show('levels'); } else if (screen === 'levels') show('home'); } });
 
   window.__zn = { open: (i) => openLevel(i), get pieces() { return pieces; }, set pieces(v) { pieces = v; checkBad(); updateBar(); }, start: () => start(), get sim() { return sim; }, get mode() { return mode; } };
