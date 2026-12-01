@@ -352,9 +352,10 @@ const GAMES = [
   { slug: 'bezik', name: "Bezik", img: '../assets/bezik.jpg?v=1', rules: true, cpu: true },
   { slug: 'blof', name: "Blöf", img: '../assets/blof.jpg?v=1', rules: true, cpu: true },
   { slug: 'pocket-tilt', name: "Pocket Tilt", img: '../assets/kapak/pocket-tilt-ikon.webp' },
-  { slug: 'hece-patlat', name: "Hece Patlat", img: '../assets/kapak/hece-patlat-ikon.webp' }
+  { slug: 'hece-patlat', name: "Hece Patlat", img: '../assets/kapak/hece-patlat-ikon.webp' },
+  { slug: 'zincirleme', name: "Zincirleme", img: '../assets/kapak/zincirleme-ikon.webp' }
 ];
-const PAGES = { 'ana-sayfa': 'Ana sayfa', 'pocket-tilt': 'Pocket Tilt', 'hece-patlat': 'Hece Patlat', 'kizma-birader': 'Kızma Birader', 'civi-futbolu': 'Çivi Futbolu', 'solo-test': 'Solo Test', 'sulu-halka': 'Sulu Halka', mangala: 'Mangala', 'yilan-merdiven': 'Yılan Merdiven', saniye: 'Cuk', bomba: 'Dilimin Ucunda', 'mayin-tarlasi': 'Mayın Tarlası', dama: 'Türk Daması', pisti: 'Pişti', 'pis-yedili': 'Pis Yedili', batak: 'Batak', 'king': "King", 'sayi-bulmaca': "Sayı Bulmaca", 'adam-asmaca': "Adam Asmaca", 'hafiza': "Hafıza", 'dort-tas': "Dört Taş", 'dokuz-tas': "Dokuz Taş", 'amiral-batti': "Amiral Battı", 'isim-sehir': "İsim Şehir", 'domino': "Domino", 'tombala': "Tombala", 'tavla': "Tavla", 'okey': "Okey", 'konken': "Konken (51)", 'sudoku': "Sudoku", 'tas-cevirme': "Taş Çevirme", 'papaz-kacti': "Papaz Kaçtı", 'sabir': "Sabır", 'cin-damasi': "Çin Daması", 'kelime-avi': "Kelime Avı", 'blof': "Blöf", 'gomoku': "Gomoku", 'bezik': "Bezik", 'satranc': "Satranç" };
+const PAGES = { 'ana-sayfa': 'Ana sayfa', 'pocket-tilt': 'Pocket Tilt', 'hece-patlat': 'Hece Patlat', zincirleme: 'Zincirleme', 'kizma-birader': 'Kızma Birader', 'civi-futbolu': 'Çivi Futbolu', 'solo-test': 'Solo Test', 'sulu-halka': 'Sulu Halka', mangala: 'Mangala', 'yilan-merdiven': 'Yılan Merdiven', saniye: 'Cuk', bomba: 'Dilimin Ucunda', 'mayin-tarlasi': 'Mayın Tarlası', dama: 'Türk Daması', pisti: 'Pişti', 'pis-yedili': 'Pis Yedili', batak: 'Batak', 'king': "King", 'sayi-bulmaca': "Sayı Bulmaca", 'adam-asmaca': "Adam Asmaca", 'hafiza': "Hafıza", 'dort-tas': "Dört Taş", 'dokuz-tas': "Dokuz Taş", 'amiral-batti': "Amiral Battı", 'isim-sehir': "İsim Şehir", 'domino': "Domino", 'tombala': "Tombala", 'tavla': "Tavla", 'okey': "Okey", 'konken': "Konken (51)", 'sudoku': "Sudoku", 'tas-cevirme': "Taş Çevirme", 'papaz-kacti': "Papaz Kaçtı", 'sabir': "Sabır", 'cin-damasi': "Çin Daması", 'kelime-avi': "Kelime Avı", 'blof': "Blöf", 'gomoku': "Gomoku", 'bezik': "Bezik", 'satranc': "Satranç" };
 const SIZES = { phone: 'Telefon', tablet: 'Tablet', desktop: 'Bilgisayar', desktophd: 'Büyük ekran', unknown: 'Bilinmiyor' };
 // Süre dilimleri (olcum.js ile aynı): yol dilimin üst sınırını taşır, toplamda dilimin ortası kullanılır
 const MID = { 1: 0.5, 2: 1.5, 3: 2.5, 5: 4, 7: 6, 10: 8.5, 15: 12.5, 20: 17.5, 30: 25, 45: 37.5, 60: 52.5, 90: 75, 120: 105 };
@@ -625,6 +626,7 @@ function modeLabel(slug, m) {
   if (slug === 'pis-yedili') return `bilgisayara karşı, ${p[0]} · ${p[1] || ''} rakip · ${p[2] === 'tek' ? 'tek el' : (p[2] || '') + ' ceza'}`;
   if (slug === 'pisti') return 'bilgisayara karşı, ' + p[0] + ' · ' + (p[1] === 'tek' ? 'tek el' : (p[1] || '') + ' sayı');
   if (slug === 'pocket-tilt') return m === 'gunluk' ? 'Günün labirenti' : 'Dünya ' + m.replace('d', '');
+  if (slug === 'zincirleme') return 'Bölüm ' + m.replace('b', '');
   if (slug === 'hece-patlat') return `${p[0] === 'blok' ? 'Blok' : 'Kelime'} modu · ${p[1] === 'en' ? 'İngilizce' : 'Türkçe'}`;
   return m;
 }

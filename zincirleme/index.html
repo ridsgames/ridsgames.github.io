@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Zincirleme | RIDS Games</title>
+<meta name="description" content="Rampaları ve yayları yerleştir, Başlat'a bas, zincirleme tepkimeyle zili çaldır. Ücretsiz fizik bulmacası.">
+<meta name="theme-color" content="#2f4b78">
+<link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
+<link rel="stylesheet" href="css/zn.css?v=1">
+<!-- Ziyaret sayacı (GoatCounter): çerez kullanmaz -->
+<script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
+<script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../assets/olcum.js" data-page="zincirleme" data-name="Zincirleme"></script>
+<script>window.rgSay = function (olay, ad) { try { window.goatcounter.count({ path: "zincirleme/" + olay, title: "Zincirleme: " + ad, event: true }); } catch (e) {} };</script>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <header class="topbar">
+    <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
+    <div class="sp"></div>
+    <button class="ib sndBtn" type="button" aria-label="Ses"><img src="../pocket-tilt/img/b-sound.webp" alt=""></button>
+  </header>
+  <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Zincirleme</span></h1>
+  <div class="demo" id="demoBox"><canvas id="demo"></canvas></div>
+  <div class="homeBtns">
+    <button class="btn primary big" id="playBtn" type="button"><b>OYNA</b><small id="playSub"></small></button>
+    <button class="btn" id="levelsBtn" type="button"><span>Bölümler</span></button>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <header class="topbar">
+    <button class="ib back" type="button" aria-label="Geri"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2>Bölümler</h2>
+    <div class="sp"></div>
+    <div class="starPill"><img src="../pocket-tilt/img/ic-star.webp" alt=""><span id="starSum">0</span></div>
+  </header>
+  <div class="scroll" id="lvList"></div>
+</section>
+
+<section id="game" class="screen">
+  <header class="hud">
+    <button class="ib back" type="button" aria-label="Bölümler"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <div class="hudMid"><b id="lvName"></b><span id="lvGoal"></span></div>
+    <button class="ib" id="hintBtn" type="button" aria-label="İpucu"><img src="../pocket-tilt/img/b-bulb.webp" alt=""></button>
+    <button class="ib" id="resetBtn" type="button" aria-label="Parçaları topla"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
+  </header>
+  <div class="stage" id="stage">
+    <canvas id="board"></canvas>
+    <div class="tip" id="tip" hidden></div>
+    <div class="pcCtl" id="pcCtl" hidden>
+      <button type="button" id="rotL" aria-label="Sola çevir"><svg viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 1.5 8"/><path d="M4 3v6h6"/></svg></button>
+      <button type="button" id="rotR" aria-label="Sağa çevir"><svg viewBox="0 0 24 24"><path d="M20 9a9 9 0 1 0-1.5 8"/><path d="M20 3v6h-6"/></svg></button>
+      <button type="button" id="delPc" class="del" aria-label="Geri koy"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="bar" id="bar">
+    <div id="slots" style="display:flex;gap:8px"></div>
+    <button class="btn primary go" id="goBtn" type="button"></button>
+  </div>
+</section>
+
+<div class="ov" id="winOv" hidden><div class="sheet">
+  <h2 class="rb" id="winTitle">Zil çaldı!</h2>
+  <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
+  <div class="goals" id="goals"></div>
+  <button class="btn primary" id="winNext" type="button"><span>Sonraki bölüm</span></button>
+  <div class="row2">
+    <button class="btn" id="winRetry" type="button"><span>Tekrar dene</span></button>
+    <button class="btn" id="winLevels" type="button"><span>Bölümler</span></button>
+  </div>
+</div></div>
+
+<div class="ov" id="helpOv" hidden><div class="sheet">
+  <h2 class="rb">Nasıl oynanır?</h2>
+  <p>Alttaki mavi parçaları tahtaya sürükle. Bir parçaya dokununca onu çevirebilir ya da geri koyabilirsin.</p>
+  <p>Hazır olunca <b>Başlat</b>'a bas: toplar yuvarlanır, dominolar devrilir. Zinciri hedefe ulaştır.</p>
+  <p>Yıldızı topla ve az parça kullan: 3 yıldız.</p>
+  <button class="btn primary" id="helpOk" type="button"><span>Anladım</span></button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/planck.min.js"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/levels.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
