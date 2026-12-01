@@ -108,7 +108,7 @@ function polarMaze(R, seed, opts = {}) {
   const merged = [];
   for (const w of arcs) {
     const p = merged[merged.length - 1];
-    if (p && p.r === w.r && Math.abs(p.a1 - w.a0) < 1e-9) p.a1 = w.a1; else merged.push({ ...w });
+    if (p && p.r === w.r && Math.abs(p.a1 - w.a0) < 1e-9) p.a1 = w.a1; else merged.push(Object.assign({}, w));
   }
   const centre = (c) => {
     if (c === id(0)) return [0, 0];
@@ -377,19 +377,17 @@ function die(k, colors) { // colors: yuva renkleri ve sırasıyla bilye renkleri
 }
 const MAZE_PAL = [['#2f6fd8', '#e9cf9c'], ['#7b3fa0', '#bfe3c0'], ['#e8463a', '#cfe3f7'], ['#f08c00', '#eadcff'], ['#1f9e89', '#ffe3c2']];
 function M(i, n, seed, opts, extra) { // kare labirent bölümü
-  return { shape: 'square', rim: MAZE_PAL[i % 5][0], bg: MAZE_PAL[i % 5][1], wall: '#ffffff', art: artMaze, maze: [n, seed, opts], ...extra };
+  return Object.assign({}, { shape: 'square', rim: MAZE_PAL[i % 5][0], bg: MAZE_PAL[i % 5][1], wall: '#ffffff', art: artMaze, maze: [n, seed, opts] }, extra);
 }
 const SPACE_PAL = [['#ff922b', '#1d2b53', '#ffd8a8', '#ff922b'], ['#22b8cf', '#1b2a4a', '#c5f6fa', '#3bc9db'], ['#f06595', '#2b1d4f', '#ffdeeb', '#f783ac'], ['#fab005', '#123d4a', '#fff3bf', '#ffd43b']];
 const onCircle = (r, deg, cy = 0) => [Math.cos(deg * Math.PI / 180) * r, Math.sin(deg * Math.PI / 180) * r + cy];
 function space(i) { const [rim, bg, wall, planet] = SPACE_PAL[i % 4]; return { shape: 'round', rim, bg, wall, planet, art: artSpace }; }
-function P(i, R, seed, opts, extra) { return { ...space(i), polar: [R, seed, opts], ...extra }; } // halkalı labirent bölümü
+function P(i, R, seed, opts, extra) { return Object.assign({}, space(i), { polar: [R, seed, opts] }, extra); } // halkalı labirent bölümü
 // Elle çizilmiş halkalar: rings [yarıçap, boşluk açısı, boşluk genişliği], bars [açı, iç, dış] (derece), holes [açı, yarıçap]
 // path: başlangıçtan hedefe sırayla [yarıçap, başlangıç açısı, bitiş açısı] yayları
 function ringsLevel(i, rings, bars, holes, path, extra) {
   const D = Math.PI / 180;
-  return { ...space(i), dimples: [[0, 0]], balls: [onCircle(path[0][0], path[0][1])],
-    walls: [...rings.map(([r, at, gap]) => ring(0, 0, r, at * D, gap)), ...bars.map(([a, r0, r1]) => seg(...onCircle(r0, a), ...onCircle(r1, a)))],
-    holes: holes.map(([a, r]) => onCircle(r, a)), route: [...path.flatMap(([r, a0, a1]) => arcRoute(r, a0 * D, a1 * D)), [0, 0]], ...extra };
+  return Object.assign({}, space(i), { dimples: [[0, 0]], balls: [onCircle(path[0][0], path[0][1])], walls: [...rings.map(([r, at, gap]) => ring(0, 0, r, at * D, gap)), ...bars.map(([a, r0, r1]) => seg(...onCircle(r0, a), ...onCircle(r1, a)))], holes: holes.map(([a, r]) => onCircle(r, a)), route: [...path.flatMap(([r, a0, a1]) => arcRoute(r, a0 * D, a1 * D)), [0, 0]] }, extra);
 }
 const corners = [[-1, -1, 1], [1, -1, 2], [-1, 1, 3], [1, 1, 4]];
 const WORLDS = [
@@ -445,8 +443,7 @@ const WORLDS = [
     { name: t('lvSnowman', 'Kardan Adam'), shape: 'round', rim: '#1c7ed6', bg: '#cfe8ff', wall: '#7a4a24', art: artSnowman,
       walls: [seg(-36, 6, -76, -28), seg(36, 6, 76, -28)],
       dimples: [[0, 12], [0, 38], [0, 64]], balls: [[-72, 46], [72, 46], [-40, 80]] },
-    { name: t('lvRooms3', 'Üç Oda'), shape: 'round', rim: '#14a3a3', bg: '#fff1d6', wall: '#5f3dc4', art: artRooms,
-      ...rooms(3), balls: cluster(3, 10) },
+    Object.assign({}, { name: t('lvRooms3', 'Üç Oda'), shape: 'round', rim: '#14a3a3', bg: '#fff1d6', wall: '#5f3dc4', art: artRooms }, rooms(3), { balls: cluster(3, 10) }),
     { name: t('lvGoal', 'Gol!'), shape: 'square', rim: '#1f2a44', bg: '#2f9e44', wall: '#ffffff', art: artPitch,
       walls: [seg(-36, -100, -36, -64), seg(36, -100, 36, -64), seg(-36, -64, -20, -64), seg(36, -64, 20, -64),
         post(-48, -22, 6, '#2f6fd8'), post(0, -36, 6, '#2f6fd8'), post(48, -22, 6, '#2f6fd8'), post(-24, 14, 6, '#2f6fd8'), post(24, 14, 6, '#2f6fd8')],
@@ -457,8 +454,7 @@ const WORLDS = [
     { name: t('lvClock', 'Saat'), shape: 'round', rim: '#e8463a', bg: '#fffdf5', wall: '#1f2a44', art: artClock,
       walls: [post(0, 0, 6), seg(0, 0, ...onCircle(40, -150), 3), seg(0, 0, ...onCircle(58, -30), 2.5)],
       dimples: [-90, 0, 90, 180].map((d) => onCircle(62, d)), balls: [[0, 26], [-24, 14], [24, 14], [0, -24]] },
-    { name: t('lvRooms4', 'Dört Oda'), shape: 'round', rim: '#5f3dc4', bg: '#e5dbff', wall: '#ffffff', art: artRooms,
-      ...rooms(4, 58), balls: cluster(4, 16) },
+    Object.assign({}, { name: t('lvRooms4', 'Dört Oda'), shape: 'round', rim: '#5f3dc4', bg: '#e5dbff', wall: '#ffffff', art: artRooms }, rooms(4, 58), { balls: cluster(4, 16) }),
     { name: t('lvPinball', 'Pinball'), shape: 'square', rim: '#e64980', bg: '#1b2a4a', wall: '#dee2e6', art: artPinball,
       walls: [post(-40, -18, 9, '#ff6b6b'), post(40, -18, 9, '#4dabf7'), post(0, 14, 9, '#ffd43b'), post(-62, 30, 7, '#69db7c'), post(62, 30, 7, '#da77f2'),
         seg(-94, 52, -50, 72), seg(94, 52, 50, 72)],
@@ -466,8 +462,7 @@ const WORLDS = [
     { name: t('lvRink2', 'Buz Pisti 2'), shape: 'square', rim: '#1c7ed6', bg: '#e7f5ff', art: artTint, ice: [{ x1: -100, y1: -100, x2: 100, y2: 100 }],
       walls: [post(0, -50, 8), post(50, 0, 8), post(0, 50, 8), post(-50, 0, 8)],
       holes: [[-84, -84], [84, -84], [-84, 84], [84, 84]], dimples: corners.map(([sx, sy]) => [sx * 50, sy * 50]), balls: cluster(4, 14) },
-    { name: t('lvIcyRooms', 'Buzlu Odalar'), shape: 'round', rim: '#14a3a3', bg: '#e3fafc', wall: '#1c7ed6', art: artRooms, ice: [{ x: 0, y: 0, r: 100 }],
-      ...rooms(4, 58, true), holes: [45, 135, 225, 315].map((d) => onCircle(62, d)), balls: cluster(4, 16) },
+    Object.assign({}, { name: t('lvIcyRooms', 'Buzlu Odalar'), shape: 'round', rim: '#14a3a3', bg: '#e3fafc', wall: '#1c7ed6', art: artRooms, ice: [{ x: 0, y: 0, r: 100 }] }, rooms(4, 58, true), { holes: [45, 135, 225, 315].map((d) => onCircle(62, d)), balls: cluster(4, 16) }),
     die(5),
     { name: t('lvDomino', 'Domino'), shape: 'square', rim: '#1f2a44', bg: '#2b8a3e', wall: '#495057', art: artDomino,
       walls: [seg(-58, 0, -16, 0), seg(16, 0, 58, 0)],
@@ -475,8 +470,7 @@ const WORLDS = [
     { name: t('lvDaisy', 'Papatya'), shape: 'round', rim: '#1c7ed6', bg: '#c0eb75', art: artDaisy,
       walls: [post(0, -8, 17, '#fab005')],
       dimples: [-90, -18, 54, 126, 198].map((d) => onCircle(58, d, -8)), balls: [[-36, 76], [-12, 84], [12, 84], [36, 76], [0, 62]] },
-    { name: t('lvRooms5', 'Beş Oda'), shape: 'round', rim: '#e64980', bg: '#fff0f6', wall: '#862e9c', art: artRooms,
-      ...rooms(5, 58), balls: cluster(5, 20) },
+    Object.assign({}, { name: t('lvRooms5', 'Beş Oda'), shape: 'round', rim: '#e64980', bg: '#fff0f6', wall: '#862e9c', art: artRooms }, rooms(5, 58), { balls: cluster(5, 20) }),
     die(6),
     { name: t('lvEggs', 'Yumurta Kutusu'), shape: 'square', rim: '#f08c00', bg: '#fff5f5', wall: '#cdb894', art: artEggs,
       walls: [seg(0, -90, 0, 36), ...[-90, -48, -6, 36].map((y) => seg(-56, y, 56, y))],
@@ -488,8 +482,7 @@ const WORLDS = [
     { name: t('lvBowling', 'Bovling'), shape: 'square', rim: '#e8463a', bg: '#e2b779', wall: '#8b5a2b', art: artBowling,
       walls: [seg(-62, -30, -62, 100), seg(62, -30, 62, 100)],
       dimples: [[0, -20], [-16, -46], [16, -46], [-32, -72], [0, -72], [32, -72]], balls: [-40, -24, -8, 8, 24, 40].map((x) => [x, 84]) },
-    { name: t('lvRooms6', 'Altı Oda'), shape: 'round', rim: '#1f2a44', bg: '#e3fafc', wall: '#e8590c', art: artRooms,
-      ...rooms(6, 58, true), balls: cluster(6, 20) }
+    Object.assign({}, { name: t('lvRooms6', 'Altı Oda'), shape: 'round', rim: '#1f2a44', bg: '#e3fafc', wall: '#e8590c', art: artRooms }, rooms(6, 58, true), { balls: cluster(6, 20) })
   ] },
   { name: t('w3', 'Halkalar'), levels: [
     // çukur sayısı hiç geri düşmez; aynı sayıda az halkalıdan çok halkalıya, buzlu olan sonda. Renkler konuma göre döner
@@ -529,17 +522,15 @@ const WORLDS = [
     M(3, 5, 600, { starts: [[4, 0, 1], [4, 4, 2]], goals: [[0, 4, 1], [0, 0, 2]] }, { name: t('lvPair2', 'Çift Labirent 2'), par: 90 }),
     { name: t('lvThree', 'Üç Renk'), shape: 'round', rim: '#1c7ed6', bg: '#f1f3f5', art: artTint,
       dimples: [[0, -52, 1], [45, 26, 2], [-45, 26, 3]], balls: cluster(3, 10, [2, 3, 1]) },
-    { ...die(3, [[1, 3, 4], [4, 3, 1]]), name: t('lvColorDice', 'Renkli Zar'), rim: '#e8463a' },
-    { name: t('lvColorRooms', 'Renkli Odalar'), shape: 'round', rim: '#14a3a3', bg: '#fff1d6', wall: '#5f3dc4', art: artRooms,
-      ...rooms(3, 54, false, [1, 2, 3]), balls: cluster(3, 10, [3, 1, 2]) },
+    Object.assign({}, die(3, [[1, 3, 4], [4, 3, 1]]), { name: t('lvColorDice', 'Renkli Zar'), rim: '#e8463a' }),
+    Object.assign({}, { name: t('lvColorRooms', 'Renkli Odalar'), shape: 'round', rim: '#14a3a3', bg: '#fff1d6', wall: '#5f3dc4', art: artRooms }, rooms(3, 54, false, [1, 2, 3]), { balls: cluster(3, 10, [3, 1, 2]) }),
     { name: t('lvTraffic', 'Trafik Lambası'), shape: 'square', rim: '#2f9e44', bg: '#a5d8ff', wall: '#868e96', art: artTraffic,
       walls: [-56, 0, 56].map((y) => ({ t: 'a', cx: 0, cy: y, r: 23, a0: 1.12 * Math.PI, a1: 1.88 * Math.PI, hw: 3 })),
       dimples: [[0, -56, 1], [0, 0, 3], [0, 56, 4]], balls: [[-72, 72, 1], [72, 72, 3], [-72, -72, 4]] },
     M(4, 5, 62, { starts: [[4, 0, 1], [4, 2, 2], [4, 4, 3]], goals: [[0, 4, 1], [0, 2, 2], [0, 0, 3]] }, { name: t('lvTriple', 'Üçlü Labirent'), par: 100 }),
     M(3, 6, 5, { starts: [[5, 0, 1], [5, 2, 2], [5, 5, 3]], goals: [[0, 5, 1], [0, 3, 2], [0, 0, 3]], dead: 3 }, { name: t('lvTriple2', 'Üçlü Labirent 2'), par: 110 }),
-    { ...die(4, [[1, 2, 3, 4], [2, 1, 4, 3]]), name: t('lvColorDice2', 'Renkli Zar 2'), rim: '#1c7ed6' },
-    { name: t('lvColorRooms4', 'Renkli Dört Oda'), shape: 'round', rim: '#5f3dc4', bg: '#e5dbff', wall: '#ffffff', art: artRooms,
-      ...rooms(4, 58, false, [1, 2, 3, 4]), balls: cluster(4, 16, [3, 4, 1, 2]) },
+    Object.assign({}, die(4, [[1, 2, 3, 4], [2, 1, 4, 3]]), { name: t('lvColorDice2', 'Renkli Zar 2'), rim: '#1c7ed6' }),
+    Object.assign({}, { name: t('lvColorRooms4', 'Renkli Dört Oda'), shape: 'round', rim: '#5f3dc4', bg: '#e5dbff', wall: '#ffffff', art: artRooms }, rooms(4, 58, false, [1, 2, 3, 4]), { balls: cluster(4, 16, [3, 4, 1, 2]) }),
     { name: t('lvWheel', 'Renk Çarkı'), shape: 'round', rim: '#e8463a', bg: '#fff9db', wall: '#ffffff', art: artWheel,
       walls: [45, 135, 225, 315].map((d) => seg(...onCircle(50, d), ...onCircle(100, d))),
       dimples: [[74, 0, 1], [0, 74, 2], [-74, 0, 3], [0, -74, 4]], balls: cluster(4, 14, [3, 4, 1, 2]) },
@@ -553,7 +544,7 @@ const WORLDS = [
     { name: t('lvRainbow', 'Gökkuşağı'), shape: 'round', rim: '#1f9e89', bg: '#e7f5ff', art: artRainbow,
       walls: [[84, 0.35, '#fa5252'], [62, 0, '#fcc419'], [40, 0, '#40c057']].map(([r, cut, color]) => ({ t: 'a', cx: 0, cy: 40, r, a0: Math.PI + cut, a1: TAU - cut, hw: 3, color })),
       dimples: [[0, -62, 1], [0, -33, 3], [0, -11, 4], [0, 18, 2]], balls: [[-40, 74, 4], [-14, 82, 1], [14, 82, 2], [40, 74, 3]] },
-    { name: t('lvPalette', 'Boya Paleti'), shape: 'square', rim: '#2f9e44', bg: '#f8f9fa', art: artPalette, walls: [{ ...seg(-66, 66, 10, -6, 4), color: '#8b5a2b' }], // fırça sapı
+    { name: t('lvPalette', 'Boya Paleti'), shape: 'square', rim: '#2f9e44', bg: '#f8f9fa', art: artPalette, walls: [Object.assign({}, seg(-66, 66, 10, -6, 4), { color: '#8b5a2b' })], // fırça sapı
       dimples: [[-50, -46, 1], [-6, -66, 3], [42, -54, 2], [66, -8, 4]], balls: [[30, 80, 2], [52, 64, 1], [70, 44, 3], [8, 84, 4]] },
     { name: t('lvTarget', 'Renkli Hedef'), shape: 'round', rim: '#1f2a44', bg: '#ffffff', wall: '#495057', art: artTarget,
       walls: [ring(0, 0, 76, Math.PI, 0.3), ring(0, 0, 51, -20 * Math.PI / 180, 0.43), ring(0, 0, 27, 200 * Math.PI / 180, 0.82)],
@@ -570,20 +561,18 @@ const WORLDS = [
     { name: t('lvColorDaisy', 'Renkli Papatya'), shape: 'round', rim: '#1c7ed6', bg: '#c0eb75', art: artDaisy, walls: [post(0, -8, 17, '#fab005')],
       dimples: [[-90, 1], [-18, 2], [54, 3], [126, 4], [198, 1]].map(([d, k]) => [...onCircle(58, d, -8), k]),
       balls: [[-36, 76, 3], [-12, 84, 4], [12, 84, 1], [36, 76, 2], [0, 62, 1]] },
-    { name: t('lvColorRooms5', 'Renkli Beş Oda'), shape: 'round', rim: '#e64980', bg: '#fff0f6', wall: '#862e9c', art: artRooms,
-      ...rooms(5, 58, false, [1, 2, 3, 4, 1]), balls: cluster(5, 20, [2, 3, 4, 1, 1]) },
+    Object.assign({}, { name: t('lvColorRooms5', 'Renkli Beş Oda'), shape: 'round', rim: '#e64980', bg: '#fff0f6', wall: '#862e9c', art: artRooms }, rooms(5, 58, false, [1, 2, 3, 4, 1]), { balls: cluster(5, 20, [2, 3, 4, 1, 1]) }),
     { name: t('lvColorPool', 'Renkli Bilardo'), shape: 'square', rim: '#7a4a24', bg: '#0f5132', wall: '#14532d', art: artPool,
       walls: [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => seg(sx * 100, sy * 70, sx * 70, sy * 100, 3)),
       dimples: [[-78, -78, 1], [78, -78, 2], [-88, 0, 2], [88, 0, 1], [-78, 78, 3], [78, 78, 4]],
       balls: [[0, -14, 3], [-7, -2, 1], [7, -2, 2], [-14, 10, 4], [0, 10, 2], [14, 10, 1]] },
-    { name: t('lvMaster', 'Usta'), shape: 'round', rim: '#1f2a44', bg: '#e3fafc', wall: '#e8590c', art: artRooms,
-      ...rooms(6, 58, true, [1, 2, 3, 4, 1, 2]), balls: cluster(6, 20, [2, 1, 4, 3, 2, 1]), holes: [-60, 0, 60, 120, 180, 240].map((d) => onCircle(86, d)) }
+    Object.assign({}, { name: t('lvMaster', 'Usta'), shape: 'round', rim: '#1f2a44', bg: '#e3fafc', wall: '#e8590c', art: artRooms }, rooms(6, 58, true, [1, 2, 3, 4, 1, 2]), { balls: cluster(6, 20, [2, 1, 4, 3, 2, 1]), holes: [-60, 0, 60, 120, 180, 240].map((d) => onCircle(86, d)) })
   ] }
 ];
 const LEVELS = [];
 WORLDS.forEach((w, wi) => {
   w.levels = w.levels.map((d, k) => {
-    const L = { wall: '#fffaf0', walls: [], holes: [], ice: [], name: '', ...d, w: wi, num: k + 1, id: `${wi + 1}-${k + 1}` };
+    const L = Object.assign({}, { wall: '#fffaf0', walls: [], holes: [], ice: [], name: '' }, d, { w: wi, num: k + 1, id: `${wi + 1}-${k + 1}` });
     if (d.maze) Object.assign(L, maze(...d.maze));
     if (d.polar) Object.assign(L, polarMaze(...d.polar));
     for (const w of L.walls) { // çarpışma için kaba kutu
@@ -624,7 +613,7 @@ function dailyLevel(date = today()) {
   for (const ch of date) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const seed = (h >>> 0) % 100000 + 1, dow = new Date(date + 'T12:00:00').getDay(), hard = [3, 1, 1, 2, 2, 3, 3][dow];
   const d = seed % 2 ? P(seed, [2, 3, 3, 4][hard], seed, { dead: hard + 1 }) : M(seed, [5, 6, 6, 7][hard], seed, { every: 3, dead: hard + 1 });
-  const lv = { wall: '#fffaf0', walls: [], holes: [], ice: [], ...d, name: t('dailyMaze'), w: -1, num: 0, id: 'daily-' + date, daily: true };
+  const lv = Object.assign({}, { wall: '#fffaf0', walls: [], holes: [], ice: [] }, d, { name: t('dailyMaze'), w: -1, num: 0, id: 'daily-' + date, daily: true });
   Object.assign(lv, d.maze ? maze(...d.maze) : polarMaze(...d.polar));
   for (const w of lv.walls) {
     const m = w.hw + BALL_R;

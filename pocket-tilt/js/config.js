@@ -1,3 +1,14 @@
+// --- Eski tarayıcılar için eksik dizi/söz işlevleri (yalnız yoksa eklenir) ---
+if (!Array.prototype.flat) Object.defineProperty(Array.prototype, 'flat', { configurable: true, writable: true, value: function (d) {
+  d = d === undefined ? 1 : Number(d) || 0; const out = [];
+  (function f(a, n) { for (let i = 0; i < a.length; i++) { if (!(i in a)) continue; if (Array.isArray(a[i]) && n > 0) f(a[i], n - 1); else out.push(a[i]); } })(this, d);
+  return out;
+} });
+if (!Array.prototype.flatMap) Object.defineProperty(Array.prototype, 'flatMap', { configurable: true, writable: true, value: function (fn, th) { return this.map(fn, th).flat(1); } });
+if (typeof Promise !== 'undefined' && !Promise.prototype.finally) Object.defineProperty(Promise.prototype, 'finally', { configurable: true, writable: true, value: function (fn) {
+  return this.then((v) => Promise.resolve(fn()).then(() => v), (e) => Promise.resolve(fn()).then(() => { throw e; }));
+} });
+
 // --- Ayarlar ---
 // Oyuncak içi 200 birim: yuvarlakta merkezden kenara 100, karede -100..100
 const BALL_R = 6, DIMPLE_R = 8, HOLE_R = 7.5;  // bilye, yuva ve tuzak deliği yarıçapı

@@ -132,9 +132,13 @@
   function sade(s) {
     return s.toLocaleLowerCase('tr').replace(/i̇|[çğıöşü013457@$€]/g, (c) => HARF[c]).normalize('NFD').replace(/[̀-ͯ]/g, '');
   }
+  // \p{L} kalıbını tanımayan eski tarayıcıda betiğin tamamı açılmasın diye kalıp sonradan kurulur
+  let AD_KALIP;
+  try { AD_KALIP = new RegExp('^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*[\\p{L}\\p{N}.]$', 'u'); }
+  catch (e) { AD_KALIP = /^[^\s ._-][^\s]*(?: [^\s]+)*$/; }
   function adDenetle(ham) {
     const ad = String(ham || '').replace(/\s+/g, ' ').trim();
-    if (ad.length < 3 || ad.length > 16 || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*[\p{L}\p{N}.]$/u.test(ad)) return { hata: 'adKisa' };
+    if (ad.length < 3 || ad.length > 16 || !AD_KALIP.test(ad)) return { hata: 'adKisa' };
     const kelimeler = sade(ad).split(/[^a-z]+/).filter(Boolean).map((w) => w.replace(/(.)\1+/g, '$1'));
     // "o r o s p u" gibi harf harf yazımda kelimeler birleştirilip de bakılır
     const parcalar = kelimeler.some((w) => w.length <= 2) ? kelimeler.concat(kelimeler.join('')) : kelimeler;

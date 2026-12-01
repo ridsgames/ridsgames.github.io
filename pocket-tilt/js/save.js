@@ -14,7 +14,7 @@ function mergeSave(base, data) {
   const out = JSON.parse(JSON.stringify(base));
   if (!data || typeof data !== 'object') return out;
   for (const k of Object.keys(data)) {
-    out[k] = base[k] && typeof base[k] === 'object' && !Array.isArray(base[k]) ? { ...base[k], ...data[k] } : data[k];
+    out[k] = base[k] && typeof base[k] === 'object' && !Array.isArray(base[k]) ? Object.assign({}, base[k], data[k]) : data[k];
   }
   // İlk dünyaya beş bölüm eklendi; yıldızlar değişen numaraya değil aynı labirente ait kalsın.
   if (!(data.layoutVersion >= 1)) {
