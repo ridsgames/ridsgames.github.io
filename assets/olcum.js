@@ -96,6 +96,8 @@
       return asil.apply(window, arguments).catch((e) => { sonAg = { u: kisaAdres(u && u.url ? u.url : u), t: Date.now() }; throw e; });
     };
   }
+  // yüklenemeyen dosya (resim, betik, stil, ses): aynı şekilde son başarısız adres sayılır
+  addEventListener('error', (e) => { const el = e.target; if (el && el !== window && el.tagName) { const u = el.currentSrc || el.src || el.href; if (u) sonAg = { u: kisaAdres(u), t: Date.now() }; } }, true);
   const AG = /load failed|failed to fetch|networkerror|network ?error|abort|timed? ?out/i;
   let errs = 0;
   // hatanın çıktığı dosya ve satır (yığının ilk adresi); sorgu dizesi eklenmez
@@ -109,5 +111,12 @@
     errs++; send(`${page}/hata`, `${name}: ${m}`);
   }
   addEventListener('error', (e) => { if (e instanceof ErrorEvent) onErr(e.message, e.filename ? kisaAdres(e.filename) + ':' + e.lineno : yer(e.error && e.error.stack)); });
-  addEventListener('unhandledrejection', (e) => { const r = e.reason; onErr(r && (r.message || r), r && yer(r.stack)); });
+  // yakalanmayan söz reddi: hata türü (TypeError, DOMException/NetworkError...) ve sayfa açıldıktan sonraki saniye de eklenir
+  addEventListener('unhandledrejection', (e) => {
+    const r = e.reason, msg = r && (r.message || r);
+    let tip = r && typeof r === 'object' ? (r.name || (r.constructor && r.constructor.name) || '') : typeof r;
+    if (r && r.constructor && r.constructor.name && r.constructor.name !== tip) tip = r.constructor.name + '/' + tip;
+    const w = (r && yer(r.stack)) || ((r && r.stack ? 'yığın' : 'yığın yok') + ' ' + Math.round(performance.now() / 1000) + 'sn');
+    onErr((tip && !String(msg).startsWith(tip) ? tip + ': ' : '') + msg, w);
+  });
 })();
