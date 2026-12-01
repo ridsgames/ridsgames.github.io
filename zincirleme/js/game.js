@@ -411,7 +411,7 @@
     let sum = 0; for (const lv of LEVELS) sum += (save.lv[lv.id] && save.lv[lv.id].s) || 0;
     $('starSum').textContent = sum + '/' + LEVELS.length * 3;
     const next = LEVELS.findIndex((lv, i) => !done(i));
-    const groups = [['Atölye', 0, 6], ['Oyuncak odası', 6, 12]];
+    const groups = [['Atölye', 0, 6], ['Oyuncak odası', 6, 12], ['Fabrika', 12, 18]];
     for (const [name, a, b] of groups) {
       if (a >= LEVELS.length) continue;
       const h = document.createElement('h3'); h.className = 'wTitle'; h.textContent = name; box.appendChild(h);

@@ -128,7 +128,7 @@
       for (const [f, g] of [[fa, fb], [fb, fa]]) {
         const u = f.getUserData();
         if (!u || g.getBody().getType() !== 'dynamic') continue;
-        if (u.k === 'bell' && !S.won) { S.won = true; S.wonT = S.t; S.ring = 1; }
+        if (u.k === 'bell' && !S.won) { S.won = true; S.wonT = S.t; S.ring = 1; S.winBody = g.getBody(); }
         if (u.k === 'star' && !S.star) { S.star = true; S.starT = S.t; S.starBody = f.getBody(); }
         if (u.k === 'spring') springHits.push([u.p, g.getBody()]);
       }
