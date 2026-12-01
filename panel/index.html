@@ -347,15 +347,17 @@ const GAMES = [
   { slug: 'sabir', name: "Sabır", img: '../assets/sabir.jpg?v=1', rules: true, clear: true, clearLbl: 'Oyunu bitirme' },
   { slug: 'cin-damasi', name: "Çin Daması", img: '../assets/cin-damasi.jpg?v=1', rules: true, cpu: true },
   { slug: 'kelime-avi', name: "Kelime Avı", img: '../assets/kelime-avi.jpg?v=1', rules: true, clear: true, clearLbl: 'Bütün kelimeleri bulma' },
+  { slug: 'hece-merdiveni', name: "Hece Merdiveni", img: '../assets/hece-merdiveni.jpg?v=1', rules: true, clear: true, clearLbl: 'Merdiveni tamamlama' },
   { slug: 'satranc', name: "Satranç", img: '../assets/satranc.jpg?v=1', rules: true, cpu: true },
   { slug: 'gomoku', name: "Gomoku", img: '../assets/gomoku.jpg?v=1', rules: true, cpu: true },
   { slug: 'bezik', name: "Bezik", img: '../assets/bezik.jpg?v=1', rules: true, cpu: true },
   { slug: 'blof', name: "Blöf", img: '../assets/blof.jpg?v=1', rules: true, cpu: true },
   { slug: 'pocket-tilt', name: "Pocket Tilt", img: '../assets/kapak/pocket-tilt-ikon.webp' },
   { slug: 'hece-patlat', name: "Hece Patlat", img: '../assets/kapak/hece-patlat-ikon.webp' },
-  { slug: 'zincirleme', name: "Zincirleme", img: '../assets/kapak/zincirleme-ikon.webp' }
+  { slug: 'zincirleme', name: "Zincirleme", img: '../assets/kapak/zincirleme-ikon.webp' },
+  { slug: 'isik-yolu', name: "Işık Yolu", img: '../assets/kapak/isik-yolu-ikon.webp' }
 ];
-const PAGES = { 'ana-sayfa': 'Ana sayfa', 'pocket-tilt': 'Pocket Tilt', 'hece-patlat': 'Hece Patlat', zincirleme: 'Zincirleme', 'kizma-birader': 'Kızma Birader', 'civi-futbolu': 'Çivi Futbolu', 'solo-test': 'Solo Test', 'sulu-halka': 'Sulu Halka', mangala: 'Mangala', 'yilan-merdiven': 'Yılan Merdiven', saniye: 'Cuk', bomba: 'Dilimin Ucunda', 'mayin-tarlasi': 'Mayın Tarlası', dama: 'Türk Daması', pisti: 'Pişti', 'pis-yedili': 'Pis Yedili', batak: 'Batak', 'king': "King", 'sayi-bulmaca': "Sayı Bulmaca", 'adam-asmaca': "Adam Asmaca", 'hafiza': "Hafıza", 'dort-tas': "Dört Taş", 'dokuz-tas': "Dokuz Taş", 'amiral-batti': "Amiral Battı", 'isim-sehir': "İsim Şehir", 'domino': "Domino", 'tombala': "Tombala", 'tavla': "Tavla", 'okey': "Okey", 'konken': "Konken (51)", 'sudoku': "Sudoku", 'tas-cevirme': "Taş Çevirme", 'papaz-kacti': "Papaz Kaçtı", 'sabir': "Sabır", 'cin-damasi': "Çin Daması", 'kelime-avi': "Kelime Avı", 'blof': "Blöf", 'gomoku': "Gomoku", 'bezik': "Bezik", 'satranc': "Satranç" };
+const PAGES = { 'ana-sayfa': 'Ana sayfa', 'pocket-tilt': 'Pocket Tilt', 'hece-patlat': 'Hece Patlat', zincirleme: 'Zincirleme', 'isik-yolu': 'Işık Yolu', 'kizma-birader': 'Kızma Birader', 'civi-futbolu': 'Çivi Futbolu', 'solo-test': 'Solo Test', 'sulu-halka': 'Sulu Halka', mangala: 'Mangala', 'yilan-merdiven': 'Yılan Merdiven', saniye: 'Cuk', bomba: 'Dilimin Ucunda', 'mayin-tarlasi': 'Mayın Tarlası', dama: 'Türk Daması', pisti: 'Pişti', 'pis-yedili': 'Pis Yedili', batak: 'Batak', 'king': "King", 'sayi-bulmaca': "Sayı Bulmaca", 'adam-asmaca': "Adam Asmaca", 'hafiza': "Hafıza", 'dort-tas': "Dört Taş", 'dokuz-tas': "Dokuz Taş", 'amiral-batti': "Amiral Battı", 'isim-sehir': "İsim Şehir", 'domino': "Domino", 'tombala': "Tombala", 'tavla': "Tavla", 'okey': "Okey", 'konken': "Konken (51)", 'sudoku': "Sudoku", 'tas-cevirme': "Taş Çevirme", 'papaz-kacti': "Papaz Kaçtı", 'sabir': "Sabır", 'cin-damasi': "Çin Daması", 'kelime-avi': "Kelime Avı", 'hece-merdiveni': "Hece Merdiveni", 'blof': "Blöf", 'gomoku': "Gomoku", 'bezik': "Bezik", 'satranc': "Satranç" };
 const SIZES = { phone: 'Telefon', tablet: 'Tablet', desktop: 'Bilgisayar', desktophd: 'Büyük ekran', unknown: 'Bilinmiyor' };
 // Süre dilimleri (olcum.js ile aynı): yol dilimin üst sınırını taşır, toplamda dilimin ortası kullanılır
 const MID = { 1: 0.5, 2: 1.5, 3: 2.5, 5: 4, 7: 6, 10: 8.5, 15: 12.5, 20: 17.5, 30: 25, 45: 37.5, 60: 52.5, 90: 75, 120: 105 };
@@ -617,6 +619,7 @@ function modeLabel(slug, m) {
   if (slug === 'papaz-kacti') return `${(p[0] || '').replace('k', ' kişi')} · ${p[1] || ''}`;
   if (slug === 'sabir') return `${(p[0] || '').replace('kart', ' kart')} çekiş`;
   if (slug === 'cin-damasi') return p[0] === 'cpu' ? `bilgisayara karşı · ${(p[1] || '').replace('k', ' kişi')} · ${p[2] || ''}` : `aynı cihazda · ${(p[1] || '').replace('k', ' kişi')}`;
+  if (slug === 'hece-merdiveni') return m === 'gunluk' ? 'Günün merdiveni' : 'Serbest · ' + (p[1] || '') + ' adım';
   if (slug === 'kelime-avi') return `${p[0] || ''} · ${{ karisik: 'karışık', hayvan: 'hayvanlar', yiyecek: 'meyve, sebze', sehir: 'şehirler', meslek: 'meslekler', spor: 'spor', ev: 'ev eşyaları', doga: 'doğa' }[p[1]] || p[1] || ''}`;
   if (slug === 'satranc') return p[0] === 'cpu' ? `bilgisayara karşı · ${p[1] || ''} · ${p[2] || ''}` : 'iki kişi';
   if (slug === 'bezik') return 'bilgisayara karşı, ' + p[0] + ' · ' + (p[1] || '') + ' sayı';
@@ -626,7 +629,7 @@ function modeLabel(slug, m) {
   if (slug === 'pis-yedili') return `bilgisayara karşı, ${p[0]} · ${p[1] || ''} rakip · ${p[2] === 'tek' ? 'tek el' : (p[2] || '') + ' ceza'}`;
   if (slug === 'pisti') return 'bilgisayara karşı, ' + p[0] + ' · ' + (p[1] === 'tek' ? 'tek el' : (p[1] || '') + ' sayı');
   if (slug === 'pocket-tilt') return m === 'gunluk' ? 'Günün labirenti' : 'Dünya ' + m.replace('d', '');
-  if (slug === 'zincirleme') return 'Bölüm ' + m.replace('b', '');
+  if (slug === 'zincirleme' || slug === 'isik-yolu') return 'Bölüm ' + m.replace('b', '');
   if (slug === 'hece-patlat') return `${p[0] === 'blok' ? 'Blok' : 'Kelime'} modu · ${p[1] === 'en' ? 'İngilizce' : 'Türkçe'}`;
   return m;
 }
