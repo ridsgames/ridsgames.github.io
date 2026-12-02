@@ -45,6 +45,12 @@
   try {
     if (!sessionStorage.getItem('rids_giris')) { sessionStorage.setItem('rids_giris', '1'); send('site/giris', 'Site: yeni ziyaret'); }
   } catch (e) {}
+  try {
+    const cq = new URLSearchParams(location.search).get('cihaz');
+    if (cq != null) { const ad = cq.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24); if (ad && ad !== 'sil') localStorage.setItem('rids_cihaz', ad); else localStorage.removeItem('rids_cihaz'); }
+    const ad = localStorage.getItem('rids_cihaz');
+    if (ad && sessionStorage.getItem('rids_cihaz_g') !== ad) { sessionStorage.setItem('rids_cihaz_g', ad); send('site/cihaz/' + ad, 'Cihaz: ' + ad); }
+  } catch (e) {}
 
   let active = 0, last = performance.now(), input = last, sentOnce = false;
   const mark = () => { input = performance.now(); };

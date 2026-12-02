@@ -123,6 +123,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; color: #E
 .visit { --cut: 8px; background: rgba(7, 8, 11, .35); padding: 10px 12px; }
 .visit .vh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13.5px; color: var(--steel-dim); }
 .visit .vh b { font-family: var(--display); font-size: 16px; font-weight: 700; color: #fff; }
+.visit .vh b.own { font-family: inherit; font-size: inherit; color: #7dd3fc; }
 .visit .vh .vd { margin-left: auto; color: var(--steel); }
 .visit .steps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .st { font-size: 13px; line-height: 1.55; padding: 1px 8px; border-radius: 6px; background: rgba(201, 210, 223, .08); color: var(--steel); }
@@ -448,6 +449,7 @@ function summarize(hits, list) {
     const p = clean(h.path), parts = p.split('/'), slug = parts[0], kind = parts[1], val = parts.slice(2).join('/');
     if (!h.event) { pageviews += h.count; add(h, pageDays, pageHours); if (g[p]) g[p].opens += h.count; continue; }
     if (p === 'site/giris') { entries += h.count; add(h, entryDays, entryHours); continue; }
+    if (slug === 'site') continue;
     if (slug === 'kampanya' && parts.length >= 3) {
       const c = camps[parts[1]] || (camps[parts[1]] = { giris: 0, starts: 0, ends: 0, time: 0 }), k = parts[2], m = MID[+parts[3]];
       if (k === 'giris') c.giris += h.count; else if (k === 'basladi') c.starts += h.count; else if (k === 'bitti') c.ends += h.count;
@@ -788,7 +790,7 @@ function visitSteps(v) {
   ev.forEach((e, i) => {
     const x = v[i];
     if (!x[2]) { const slug = e.p || 'ana-sayfa'; if (slug !== page) push('pg', esc(PAGES[slug] || e.p)); page = slug; return; }
-    if (e.p === 'site/giris' || e.slug === 'kampanya' || !e.kind) return;
+    if (e.slug === 'site' || e.slug === 'kampanya' || !e.kind) return;
     const k = e.kind, val = e.val;
     if (k === 'basladi') { const m = near(i, k, 'mod'); push('go', 'başlattı' + (m >= 0 ? ` <small>· ${esc(modeLabel(e.slug, ev[m].val))}</small>` : '')); }
     else if (k === 'bitti') { const r = near(i, k, 'sonuc'); push('ok', 'bitirdi' + (r >= 0 ? ` <small>· ${esc(resultLabel(ev[r].val))}</small>` : '')); }
@@ -816,7 +818,8 @@ function drawVisits(rows, warn) {
     const first = v.find((x) => !x[2]) || v[0], code = String(first[8] || '').slice(0, 2);
     let place = code || 'Bilinmiyor';
     try { if (regionName && /^[A-Z]{2}$/i.test(code)) place = regionName.of(code.toUpperCase()) || place; } catch (e) {}
-    const dev = [sizeOf(first[5]), first[7], first[6]].filter(Boolean).map(esc).join(' · ');
+    const own = v.map((x) => x[2] && clean(x[1]).match(/^site\/cihaz\/([a-z0-9-]+)$/)).find(Boolean);
+    const dev = [own ? '<b class="own">' + esc(own[1].charAt(0).toUpperCase() + own[1].slice(1)) + '</b>' : '', [sizeOf(first[5]), first[7], first[6]].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join(' · ');
     const ref = refLabel(first[9], first[10]);
     const camp = v.map((x) => clean(x[1]).match(/^kampanya\/([^/]+)\/giris$/)).find(Boolean);
     let active = 0, games = 0;
