@@ -197,3 +197,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .sw.on::after { transform: translateX(24px); }
 .lv.hid::after { content: '?'; position: absolute; top: -9px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #ffd43b; font: 800 15px/24px var(--display); text-align: center; }
 .ov .lose h2.rb { background: linear-gradient(180deg, #a5b4c8, #6b7a90 55%, #56657a); }
+#lbSlot.lb-yuva { width: 100%; color: var(--text-dark); font: 700 15px/1.35 var(--display); }
+#lbSlot.lb-yuva b { color: var(--text-dark); }
+#lbSlot.lb-yuva .lb-kucuk { color: #8a7a63; }
+#lbSlot.lb-yuva .lb-uyari { color: #c0392b; }
+#lbSlot .lb-bag { color: #b86e00; }
+#lbSlot:empty { display: none; }

@@ -555,9 +555,19 @@
   const unlocked = (i) => i === 0 || done(i - 1);
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const daySeed = (s) => s.split('-').reduce((a, x) => a * 100 + +x, 0);
+  const ovOpen = () => !!document.querySelector('.ov:not([hidden])');
+  const tenths = () => Math.min(99999, Math.max(10, Math.round(G.tm * 10)));
+  const clock = (d) => { const sn = Math.floor(d / 10); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0') + '.' + (d % 10); };
+  const LB = window.RidsSiralama ? RidsSiralama({
+    panolar: [{ id: 'rt-gunluk-' + today().replace(/-/g, ''), tr: 'Günün Bulmacası', en: 'Daily Puzzle' }, ...LEVELS.map((L) => ({ id: 'rt-' + L.id, tr: 'Bölüm ' + L.id, en: 'Level ' + L.id }))],
+    renk: '#f04a34',
+    bicim: (k, dl) => k.p + (dl === 'en' ? ' moves · ' : ' hamle · ') + RidsSiralama.sure(k.d),
+    olay: (ad) => say('siralama/' + ad, 'sıralama: ' + ad),
+  }) : null;
+  const lbBoard = (d) => d.kind === 'lv' ? 'rt-' + d.id : 'rt-gunluk-' + d.d.replace(/-/g, '');
 
   function start(def) {
-    G = { def, moves: 0, hist: [], extra: 0, won: false, stuckShown: false, hints: 0 };
+    G = { def, moves: 0, hist: [], extra: 0, won: false, stuckShown: false, hints: 0, tm: 0 };
     board.theme = def.theme; setTheme(def.theme);
     board.load(def.tubes, def.hid);
     $('lvName').textContent = def.title;
@@ -636,6 +646,8 @@
     [...$('winStars').children].forEach((im, j) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', j < s); });
     $('winMoves').textContent = G.moves; $('winPar').textContent = '≤ ' + d.par;
     $('winCoin').textContent = '+' + coin;
+    const dz = tenths(); $('winTime').textContent = clock(dz);
+    if (LB) LB.bitti($('lbSlot'), lbBoard(d), { s: G.moves * 100000 + dz, d: dz, p: G.moves });
     $('winOv').hidden = false;
   }
 
@@ -757,6 +769,7 @@
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? LEVELS.length - 1 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });
+  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); LB.ac(); }); else $('lbBtn').hidden = true;
   $('dailyBtn').addEventListener('click', () => { actx(); Sfx.tap(); openDaily(); });
 
   const DEMO_LV = [7, 12, 18];
@@ -799,6 +812,7 @@
     drawBg(t, dt);
     if (screen === 'home') { demoFrame(t, dt); return; }
     if (screen !== 'game' || !G) return;
+    if (G.moves && !G.won && !ovOpen()) G.tm += dt;
     board.step(dt, t);
     if (G.won && G.winAt && now >= G.winAt && !board.anims.length) winSeq();
     if (tipT > 0) { tipT -= dt; if (tipT <= 0) showTip(''); }

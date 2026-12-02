@@ -610,9 +610,19 @@
   const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => ymd(new Date());
   const daySeed = (s) => s.split('-').reduce((a, x) => a * 100 + +x, 0);
+  const ovOpen = () => !!document.querySelector('.ov:not([hidden])');
+  const tenths = () => Math.min(99999, Math.max(10, Math.round(G.tm * 10)));
+  const clock = (d) => { const sn = Math.floor(d / 10); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0') + '.' + (d % 10); };
+  const LB = window.RidsSiralama ? RidsSiralama({
+    panolar: [{ id: 'vu-gunluk-' + today().replace(/-/g, ''), tr: 'Günün Bulmacası', en: 'Daily Puzzle' }, ...LEVELS.map((L) => ({ id: 'vu-' + L.id, tr: 'Bölüm ' + L.id, en: 'Level ' + L.id }))],
+    renk: '#e8590c',
+    bicim: (k, dl) => RidsSiralama.sure(k.d) + (k.p > 1 ? ' · ' + (k.p - 1) + (dl === 'en' ? ' help' : ' yardım') : ''),
+    olay: (ad) => say('siralama/' + ad, 'sıralama: ' + ad),
+  }) : null;
+  const lbBoard = (d) => d.kind === 'lv' ? 'vu-' + d.id : 'vu-gunluk-' + d.d.replace(/-/g, '');
 
   function start(def) {
-    G = { def, hist: [], undos: 0, usedUndo: false, usedHint: false, usedSlot: false, won: false, lostShown: false, picks: 0 };
+    G = { def, hist: [], undos: 0, usedUndo: false, usedHint: false, usedSlot: false, won: false, lostShown: false, picks: 0, hintN: 0, tm: 0 };
     board.setTheme(def.theme); setTheme(def.theme);
     show('game');
     board.load(def.lv);
@@ -690,6 +700,8 @@
     [...$('winStars').children].forEach((im, j) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', j < s); });
     $('winScrews').textContent = board.S.screws.length; $('winPeak').textContent = board.S.peak + '/' + board.S.tray.length;
     $('winCoin').textContent = '+' + coin;
+    const dz = tenths(), p = 1 + G.undos + G.hintN + (G.usedSlot ? 1 : 0); $('winTime').textContent = clock(dz);
+    if (LB) LB.bitti($('lbSlot'), lbBoard(d), { s: p * 100000 + dz, d: dz, p });
     $('winOv').hidden = false;
   }
 
@@ -746,7 +758,7 @@
     const r = VU.solve(board.S, 12000);
     if (!r || !r.moves.length) { toast('Bu durumdan çıkış yok. Geri al ya da yuva ekle.', 3000); Sfx.bad(); return; }
     if (save.hints > 0) save.hints--; else { save.coins -= HINT_COST; coinsUI(); }
-    store(); board.hintSid = r.moves[0]; G.usedHint = true;
+    store(); board.hintSid = r.moves[0]; G.usedHint = true; G.hintN++;
     Sfx.hint(); say('ipucu', 'ipucu aldı'); hud();
   }
   $('undoBtn').addEventListener('click', () => { actx(); undo(); });
@@ -811,6 +823,7 @@
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? LEVELS.length - 1 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });
+  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); LB.ac(); }); else $('lbBtn').hidden = true;
   $('dailyBtn').addEventListener('click', () => { actx(); Sfx.tap(); openDaily(); });
 
   const DEMO_LV = [14, 22, 30];
@@ -853,6 +866,7 @@
     drawBg(t, dt);
     if (screen === 'home') { demoFrame(t, dt); return; }
     if (screen !== 'game' || !G) return;
+    if (G.picks && !G.won && !board.S.over && !ovOpen()) G.tm += dt;
     board.step(dt, t);
     checkEnd();
     if (G.won && G.winAt && now >= G.winAt) winSeq();

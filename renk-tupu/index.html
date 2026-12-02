@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1b1f4b">
 <link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
-<link rel="stylesheet" href="css/rt.css?v=1">
+<link rel="stylesheet" href="css/rt.css?v=2">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js" data-page="renk-tupu" data-name="Renk Tüpü"></script>
@@ -22,6 +22,7 @@
     <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
     <div class="sp"></div>
     <div class="coinPill"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span class="coinN">0</span></div>
+    <button class="ib" id="lbBtn" type="button" aria-label="Sıralama"><img src="../pocket-tilt/img/b-trophy.webp" alt=""></button>
     <button class="ib setBtn" type="button" aria-label="Ayarlar"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
   </header>
   <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Renk Tüpü</span></h1>
@@ -65,7 +66,8 @@
 <div class="ov" id="winOv" hidden><div class="sheet">
   <h2 class="rb" id="winTitle">Harika!</h2>
   <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
-  <div class="statRow"><div><span id="winMoves">0</span><small>hamle</small></div><div><span id="winPar">0</span><small>3 yıldız için</small></div></div>
+  <div class="statRow"><div><span id="winMoves">0</span><small>hamle</small></div><div><span id="winPar">0</span><small>3 yıldız için</small></div><div><span id="winTime">0</span><small>süre</small></div></div>
+  <div id="lbSlot"></div>
   <div class="reward"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span id="winCoin">+0</span></div>
   <button class="btn primary" id="winNext" type="button"><span>Sonraki bölüm</span></button>
   <div class="row2">
@@ -104,8 +106,9 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="../assets/siralama.js?v=3"></script>
 <script src="js/core.js?v=1"></script>
 <script src="js/levels.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
