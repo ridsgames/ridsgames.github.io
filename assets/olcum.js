@@ -43,7 +43,17 @@
   }
 
   try {
-    if (!sessionStorage.getItem('rids_giris')) { sessionStorage.setItem('rids_giris', '1'); send('site/giris', 'Site: yeni ziyaret'); }
+    if (!sessionStorage.getItem('rids_giris')) {
+      sessionStorage.setItem('rids_giris', '1'); send('site/giris', 'Site: yeni ziyaret');
+      const now = Date.now();
+      let z = null; try { z = JSON.parse(localStorage.getItem('rids_ziyaret')); } catch (e) {}
+      if (!z || typeof z !== 'object') z = {};
+      if (!(z.ilk > 0)) z.ilk = now;
+      if (!(z.son > 0) || now - z.son > 1800000) z.n = (z.n || 0) + 1;
+      z.son = now;
+      localStorage.setItem('rids_ziyaret', JSON.stringify(z));
+      if (z.n > 1) send('site/donus/' + Math.min(z.n, 999), 'Dönüş: ' + z.n + '. geliş, ilk ' + Math.floor((now - z.ilk) / 86400000) + ' gün önce');
+    }
   } catch (e) {}
   try {
     const cq = new URLSearchParams(location.search).get('cihaz');
