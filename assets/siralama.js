@@ -19,7 +19,7 @@
       adNot: 'Tabloda yalnızca takma adın ve skorun görünür.',
       adKisa: 'Ad 3-16 karakter olmalı; harf, rakam, boşluk, nokta, tire kullanabilirsin.', adUygunsuz: 'Bu ad kullanılamaz, başka bir ad dene.',
       gonderiliyor: 'Sıralamaya gönderiliyor…', gonderilemedi: 'Sıralamaya gönderilemedi.',
-      yeni: 'Yeni rekorun tabloya yazıldı.', ayni: 'Rekorun daha iyi:', sira: (h, t) => `Bu hafta ${h}. · Tüm zamanlar ${t}.`,
+      yeni: 'Yeni rekorun tabloya yazıldı.', ayni: 'Rekorun daha iyi:', sira: (h, t) => `Sıralaman: ${t}.`,
       gor: 'Tabloyu gör', gizlilik: 'Gizlilik',
     },
     en: {
@@ -33,7 +33,7 @@
       adNot: 'Only your nickname and score are shown on the board.',
       adKisa: 'Use 3-16 characters: letters, digits, spaces, dots, dashes.', adUygunsuz: 'This name is not allowed, try another one.',
       gonderiliyor: 'Sending to the leaderboard…', gonderilemedi: 'Could not send to the leaderboard.',
-      yeni: 'Your new record is on the board.', ayni: 'Your record is better:', sira: (h, t) => `This week #${h} · All time #${t}`,
+      yeni: 'Your new record is on the board.', ayni: 'Your record is better:', sira: (h, t) => `Your rank: ${t}.`,
       gor: 'View board', gizlilik: 'Privacy',
     },
   };
@@ -242,7 +242,7 @@
     const olay = (ad) => { try { ayar.olay && ayar.olay(ad); } catch (e) {} };
     const vurgu = ayar.renk || '#22d3ee';
 
-    let ort = null, secili = ayar.panolar[0].id, sekme = 'hafta', istekNo = 0, oncekiOdak = null;
+    let ort = null, secili = ayar.panolar[0].id, sekme = 'tum', istekNo = 0, oncekiOdak = null;
 
     function kapat() {
       if (!ort) return;
@@ -322,7 +322,6 @@
 
     function ac(panoId, ilkSekme) {
       stilEkle();
-      if (ilkSekme === 'hafta' || ilkSekme === 'tum') sekme = ilkSekme;
       if (panoId && ayar.panolar.some((p) => p.id === panoId)) secili = panoId;
       kapat();
       olay('acildi');
@@ -336,7 +335,6 @@
       ort.setAttribute('aria-modal', 'true');
       ort.setAttribute('aria-labelledby', 'lb-baslik');
       ort.innerHTML = '<div class="lb-kutu"><div class="lb-ust"><h2 id="lb-baslik"></h2><button type="button" class="lb-x">✕</button></div>' +
-        '<div class="lb-sekme" role="tablist"><button type="button" role="tab" data-s="hafta"></button><button type="button" role="tab" data-s="tum"></button></div>' +
         '<ol class="lb-liste"></ol><p class="lb-not"></p><div class="lb-alt"></div></div>';
       ort.querySelector('h2').textContent = '🏅 ' + t.baslik;
       const x = ort.querySelector('.lb-x');
@@ -362,7 +360,6 @@
         b.onclick = () => { sekme = b.dataset.s; sekmeCiz(); listeyiDoldur(); };
       });
       sekmeCiz();
-      ort.querySelector('.lb-not').textContent = t.haftaNot;
       document.body.appendChild(ort);
       document.addEventListener('keydown', tus, true);
       altiCiz();
