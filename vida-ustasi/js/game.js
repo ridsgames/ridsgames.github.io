@@ -93,9 +93,9 @@
   }
   function catBgUI() {
     const lvCat = screen === 'game' && G ? catSrc(G.def.kind === 'lv' ? G.def.id : G.def.cat) : '';
-    const n = save.kb, src = screen === 'game' ? lvCat : n && owned(n) && save.pg.includes(pageOf(n)) ? catSrc(n) : '';
-    const el = $('catBg'), on = !!src && (screen === 'home' || screen === 'game');
-    board.reveal = !!lvCat; if (lvCat) board.pa = 0.75;
+    const n = save.kb, src = screen === 'home' && n && owned(n) && save.pg.includes(pageOf(n)) ? catSrc(n) : '';
+    const el = $('catBg'), on = !!src;
+    if (screen === 'game') board.setCat(lvCat);
     if (src) el.style.backgroundImage = `url(${src})`;
     el.hidden = !on; document.body.classList.toggle('hasCat', on);
   }
@@ -531,17 +531,29 @@
       }
     }
 
-    B.reveal = false; B.pa = 1; let paT = 0;
+    B.reveal = false; B.pa = 1; let paT = 0, catImg = null;
+    B.setCat = function (src) {
+      B.reveal = !!src; B.pa = 0.55;
+      if (!src) { catImg = null; return; }
+      if (catImg && catImg.dataset.s === src) return;
+      catImg = new Image(); catImg.dataset.s = src; catImg.src = src;
+    };
     B.draw = function (t) {
       const c = B.c, L = B.L, d = B.dpr;
       c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, B.w, B.h);
       if (!L) return;
       if (B.reveal) {
-        const n = B.S.screws.length, left = B.S.screws.filter((s) => s.on).length, goal = left && n ? 0.3 + 0.45 * left / n : 0;
+        const n = B.S.screws.length, left = B.S.screws.filter((s) => s.on).length, goal = left && n ? 0.22 + 0.33 * left / n : 0;
         const dt = Math.min(0.05, paT ? t - paT : 0); B.pa += (goal - B.pa) * Math.min(1, dt * 3);
       } else B.pa = 1;
       paT = t;
-      if (B.pa > 0.01) { c.globalAlpha = B.pa; c.drawImage(B.panel.pc, L.ox + B.panel.x, L.oy + B.panel.y, B.panel.W, B.panel.H); c.globalAlpha = 1; }
+      c.drawImage(B.panel.pc, L.ox + B.panel.x, L.oy + B.panel.y, B.panel.W, B.panel.H);
+      if (B.reveal && catImg && catImg.complete && catImg.naturalWidth) {
+        const R = L.R, x = L.ox + R.x0 * L.u, y = L.oy + R.y0 * L.u, w = R.w * L.u, h = R.h * L.u;
+        const iw = catImg.naturalWidth, ih = catImg.naturalHeight, k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k;
+        c.save(); c.globalAlpha = 1 - B.pa; c.beginPath(); c.roundRect(x, y, w, h, L.u * 0.7); c.clip();
+        c.drawImage(catImg, (iw - sw) / 2, (ih - sh) * 0.4, sw, sh, x, y, w, h); c.restore();
+      }
       const order = B.S.plates.map((p, i) => i).sort((a, b) => B.S.plates[a].layer - B.S.plates[b].layer);
       for (const i of order) {
         const v = B.pv[i], pl = B.S.plates[i];
@@ -660,7 +672,7 @@
   const lbBoard = (d) => d.kind === 'lv' ? 'vu-' + d.id : 'vu-gunluk-' + d.d.replace(/-/g, '');
 
   function start(def) {
-    board.reveal = false;
+    board.setCat('');
     G = { def, hist: [], undos: 0, usedUndo: false, usedHint: false, usedSlot: false, won: false, lostShown: false, picks: 0, hintN: 0, tm: 0 };
     board.setTheme(def.theme); setTheme(def.theme);
     show('game');
