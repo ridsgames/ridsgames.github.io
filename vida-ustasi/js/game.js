@@ -107,6 +107,7 @@
     if (id === 'home') { startDemo(); updateHome(); }
     if (id === 'levels') drawLevels();
     if (id === 'cats') drawCats();
+    if (id === 'records') renderRecords();
     catBgUI();
     coinsUI();
     requestAnimationFrame(fit);
@@ -945,7 +946,52 @@
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? LEVELS.length - 1 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });
-  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); LB.ac(); }); else $('lbBtn').hidden = true;
+  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('records'); }); else $('lbBtn').hidden = true;
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let recTab = -1, recNo = 0;
+  function renderRecords() {
+    if (recTab < 0) { const n = LEVELS.findIndex((lv, i) => !done(i)); recTab = Math.min(3, Math.floor(Math.max(0, n) / GROUP)); }
+    const tabs = $('recTabs'); tabs.innerHTML = '';
+    THEMES.forEach((th, ti) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(ti === recTab));
+      b.innerHTML = `<span>${['Atölye', 'Hangar', 'Neon', 'Bahçe'][ti]}</span><small>${ti * GROUP + 1}-${(ti + 1) * GROUP}</small>`;
+      b.addEventListener('click', () => { if (ti === recTab) return; Sfx.tap(); recTab = ti; renderRecords(); });
+      tabs.appendChild(b);
+    });
+    fillRecords();
+  }
+  async function fillRecords() {
+    const list = $('recList'), ti = recTab, no = ++recNo;
+    list.scrollTop = 0;
+    list.innerHTML = '<p class="recNone">Yükleniyor…</p>';
+    const ids = LEVELS.slice(ti * GROUP, (ti + 1) * GROUP).map((L) => L.id), dk = 'vu-gunluk-' + today().replace(/-/g, '');
+    let res;
+    try { res = await Promise.all([dk, ...ids.map((id) => 'vu-' + id)].map((b) => LB.tumListe(b))); }
+    catch (e) {
+      if (no !== recNo) return;
+      list.innerHTML = '<p class="recNone">Sıralama yüklenemedi.<br><button type="button" class="btn recRetry"><span>Tekrar dene</span></button></p>';
+      list.querySelector('.recRetry').addEventListener('click', () => { Sfx.tap(); fillRecords(); });
+      return;
+    }
+    if (no !== recNo || screen !== 'records') return;
+    const uid = LB.benimUid(), help = (k) => k.p > 1 ? `<small>${k.p - 1} yardım</small>` : '';
+    let n = 0;
+    const box = document.createElement('div'); box.className = 'recBox';
+    const add = (v, board, label, thumb) => {
+      if (!v || !v.length) return; n++;
+      const top = v[0], mine = uid && v.find((x) => x.uid === uid), r = mine ? 1 + v.filter((x) => x.s < mine.s).length : 0;
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'recRow' + (r === 1 ? ' me' : '');
+      row.setAttribute('aria-label', `${label}: ${top.n} ${RidsSiralama.sure(top.d)}`);
+      row.innerHTML = `<span class="recIc">${thumb ? `<img src="${thumb}" alt="" loading="lazy">` : ''}<b>${label}</b></span><span class="recWho"><span class="recName"><i>🥇</i>${esc(top.n)}</span>${mine ? `<small>Sen: ${r}. · ${RidsSiralama.sure(mine.d)}</small>` : ''}</span><span class="recT">${RidsSiralama.sure(top.d)}${help(top)}</span>`;
+      row.addEventListener('click', () => { Sfx.tap(); LB.ac(board, 'tum'); });
+      box.appendChild(row);
+    };
+    const wd = 100 + (new Date().getDay() + 6) % 7 + 1;
+    add(res[0], dk, 'Günün', catSrc(wd, true));
+    ids.forEach((id, k) => add(res[k + 1], 'vu-' + id, String(id), catSrc(id, true)));
+    list.innerHTML = '';
+    if (n) list.appendChild(box); else list.innerHTML = '<p class="recNone">Bu bölümleri henüz kimse sıralamaya girerek bitirmedi.</p>';
+  }
   $('dailyBtn').addEventListener('click', () => { actx(); Sfx.tap(); openDaily(); });
 
   const DEMO_LV = [14, 22, 30];
