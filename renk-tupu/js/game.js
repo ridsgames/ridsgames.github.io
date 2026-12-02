@@ -125,7 +125,7 @@
   const gradCache = new Map();
   function liquidGrad(c, r, col) {
     const g = c.createLinearGradient(-r, 0, r, 0);
-    g.addColorStop(0, col[2]); g.addColorStop(0.22, col[0]); g.addColorStop(0.38, col[1]); g.addColorStop(0.55, col[0]); g.addColorStop(1, col[2]);
+    g.addColorStop(0, col[2]); g.addColorStop(0.2, col[0]); g.addColorStop(0.34, col[0]); g.addColorStop(0.41, col[1]); g.addColorStop(0.48, col[0]); g.addColorStop(0.85, col[0]); g.addColorStop(1, col[2]);
     return g;
   }
   const HIDCOL = ['#4a5268', '#79819a', '#2b3040'];
@@ -225,8 +225,8 @@
     }
     c.restore();
     const hl = c.createLinearGradient(-r, 0, r, 0);
-    hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.16, 'rgba(255,255,255,.75)'); hl.addColorStop(0.3, 'rgba(255,255,255,0)');
-    hl.addColorStop(0.78, 'rgba(255,255,255,0)'); hl.addColorStop(0.86, 'rgba(255,255,255,.28)'); hl.addColorStop(0.92, 'rgba(255,255,255,0)');
+    hl.addColorStop(0.08, 'rgba(255,255,255,0)'); hl.addColorStop(0.16, 'rgba(255,255,255,.4)'); hl.addColorStop(0.24, 'rgba(255,255,255,0)');
+    hl.addColorStop(0.78, 'rgba(255,255,255,0)'); hl.addColorStop(0.86, 'rgba(255,255,255,.14)'); hl.addColorStop(0.92, 'rgba(255,255,255,0)');
     c.fillStyle = hl; c.beginPath(); c.moveTo(-r, lh * 0.25); c.lineTo(r, lh * 0.25); c.lineTo(r, D - r * 1.1); c.lineTo(-r, D - r * 1.1); c.fill();
     c.beginPath(); c.ellipse(r * 0.18, D - r * 0.45, r * 0.32, r * 0.16, -0.5, 0, 7); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill();
     c.beginPath(); tubePath(c, g, wall * 0.5);
