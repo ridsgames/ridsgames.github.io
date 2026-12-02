@@ -1,0 +1,35 @@
+name: Kedi resimleri
+on:
+  workflow_dispatch:
+    inputs:
+      bas:
+        default: '1'
+      son:
+        default: '100'
+      model:
+        default: ''
+permissions:
+  contents: write
+concurrency: kedi
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - name: Resimleri üret
+        run: python .github/kedi.py "${{ inputs.bas }}" "${{ inputs.son }}" "${{ inputs.model }}"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Kaydet
+        if: always()
+        run: |
+          git add vida-ustasi/kedi
+          if git diff --cached --quiet; then echo "Yeni resim yok."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Güncelleme"
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 5; done
+          exit 1
