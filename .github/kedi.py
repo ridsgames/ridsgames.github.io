@@ -82,6 +82,11 @@ def save(raw, path):
 def main():
     if not KEY:
         sys.exit('GEMINI_API_KEY yok')
+    if MODELS == ['liste']:
+        req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', headers={'x-goog-api-key': KEY})
+        for m in json.load(urllib.request.urlopen(req, timeout=60)).get('models', []):
+            print(m['name'], ','.join(m.get('supportedGenerationMethods', [])), flush=True)
+        return
     ref = base64.b64encode(open(REF, 'rb').read()).decode()
     P = plan()
     os.makedirs(OUT, exist_ok=True)
@@ -102,7 +107,7 @@ def main():
                 break
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors='replace')
-                print(f'{n} {models[0]} HTTP {e.code}: {msg[:400]}', flush=True)
+                print(f'{n} {models[0]} HTTP {e.code}: {" ".join(msg.split())[:1500]}', flush=True)
                 if e.code == 400 and aspect and ('imageConfig' in msg or 'aspect' in msg.lower()):
                     aspect = False
                     continue
