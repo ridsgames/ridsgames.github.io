@@ -212,9 +212,9 @@ body.hasCat #home .demo { visibility: hidden; }
 .catsBtn img:not([src]) { display: none; }
 .catsBtn small { font: 800 15px var(--display); padding: 1px 9px 0; border-radius: 10px; background: rgba(0,0,0,.22); }
 .catPill { padding: 2px 14px 0; }
-.pgHead { display: flex; align-items: baseline; gap: 8px; margin: 18px 2px 8px; text-shadow: var(--o-sm); }
+.pgHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 18px 2px 8px; text-shadow: var(--o-sm); }
 .pgHead:first-child { margin-top: 2px; }
-.pgHead b { font: 800 18px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.pgHead b { white-space: nowrap; font: 800 18px var(--display); letter-spacing: .06em; text-transform: uppercase; }
 .pgHead span { font: 800 15px var(--display); opacity: .9; }
 .pgHead em { margin-left: auto; font: 800 13px var(--display); font-style: normal; padding: 2px 9px 0; border-radius: 10px; background: rgba(0,0,0,.3); white-space: nowrap; }
 .pgHead em.ok { background: #2f9e44; }

@@ -20,9 +20,10 @@
   const SLOT_COST = 60, HINT_COST = 25, UNDO_FREE = 3;
 
   const SAVE_KEY = 'vidaustasi_v1';
-  let save = { lv: {}, pg: [], kb: 0, coins: 80, sfx: true, vib: true, cb: false, help: false, hints: 3, daily: { d: '', done: false, streak: 0, last: '' } };
+  let save = { lv: {}, pg: [], kb: 0, hk: {}, coins: 80, sfx: true, vib: true, cb: false, help: false, hints: 3, daily: { d: '', done: false, streak: 0, last: '' } };
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') { save = Object.assign(save, s); save.daily = Object.assign({ d: '', done: false, streak: 0, last: '' }, s.daily || {}); } } catch (e) {}
   if (!Array.isArray(save.pg)) save.pg = [];
+  if (!save.hk || typeof save.hk !== 'object') save.hk = {};
   const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
   const say = (olay, ad) => { if (window.rgSay) window.rgSay(olay, ad); };
   const vib = (ms) => { if (!save.vib) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
@@ -72,19 +73,27 @@
   };
 
   const KEDI = new Set([...Array.from({ length: 42 }, (_, i) => i + 1), 60, 90]);
-  const PAGE = 10, PAGE_BONUS = 150;
-  const catSrc = (n, thumb) => KEDI.has(n) ? 'kedi/' + (thumb ? 'k/' : '') + n + '.webp' : '';
-  const pageDone = (p) => { for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) if (!(save.lv[n] && save.lv[n].s)) return false; return true; };
-  const catCount = () => Object.keys(save.lv).filter((k) => save.lv[k] && save.lv[k].s && +k >= 1 && +k <= 100).length;
+  const PAGE = 10, PAGE_BONUS = 150, WP = 10, TOTAL = 107;
+  const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], DSH = ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt', 'Pzr'];
+  const BREED = ['British Shorthair', 'Persian', 'Maine Coon', 'Ragdoll', 'Scottish Fold', 'Siberian', 'Ankara Kedisi'];
+  const isW = (n) => n > 100 && n <= 107;
+  const catSrc = (n, thumb) => isW(n) ? 'kedi/g/' + (thumb ? 'k/' : '') + (n - 100) + '.webp' : KEDI.has(n) ? 'kedi/' + (thumb ? 'k/' : '') + n + '.webp' : '';
+  const recOf = (n) => isW(n) ? (save.hk[n - 100] ? { s: save.hk[n - 100] } : null) : save.lv[n];
+  const owned = (n) => !!(recOf(n) && recOf(n).s);
+  const pageOf = (n) => isW(n) ? WP : Math.floor((n - 1) / PAGE);
+  const pageIds = (p) => Array.from({ length: p === WP ? 7 : PAGE }, (_, i) => p === WP ? 101 + i : p * PAGE + 1 + i);
+  const pageDone = (p) => pageIds(p).every(owned);
+  const catName = (n) => isW(n) ? BREED[n - 101] : 'Kedi ' + n;
+  const catCount = () => { let c = 0; for (let n = 1; n <= TOTAL; n++) if (owned(n)) c++; return c; };
   function claimPages() {
     const got = [];
-    for (let p = 0; p * PAGE < 100; p++) if (pageDone(p) && !save.pg.includes(p)) { save.pg.push(p); save.coins += PAGE_BONUS; got.push(p); }
+    for (let p = 0; p <= WP; p++) if (pageDone(p) && !save.pg.includes(p)) { save.pg.push(p); save.coins += PAGE_BONUS; got.push(p); }
     if (got.length) store();
     return got;
   }
   function catBgUI() {
-    const lvCat = screen === 'game' && G && G.def.kind === 'lv' ? catSrc(G.def.id) : '';
-    const n = save.kb, src = screen === 'game' ? lvCat : n && done(n - 1) && save.pg.includes(Math.floor((n - 1) / PAGE)) ? catSrc(n) : '';
+    const lvCat = screen === 'game' && G ? catSrc(G.def.kind === 'lv' ? G.def.id : G.def.cat) : '';
+    const n = save.kb, src = screen === 'game' ? lvCat : n && owned(n) && save.pg.includes(pageOf(n)) ? catSrc(n) : '';
     const el = $('catBg'), on = !!src && (screen === 'home' || screen === 'game');
     board.reveal = !!lvCat; if (lvCat) board.pa = 0.75;
     if (src) el.style.backgroundImage = `url(${src})`;
@@ -682,7 +691,9 @@
   function openDaily() {
     const r = dailyDef();
     if (!r) { toast('Günün bulmacası hazırlanamadı'); return; }
-    start({ kind: 'daily', d: r.d, lv: r.lv, title: 'Günün Bulmacası', theme: THEMES[r.seed % 4], tip: '' });
+    const cat = 100 + (new Date(r.d + 'T12:00:00').getDay() + 6) % 7 + 1;
+    new Image().src = catSrc(cat);
+    start({ kind: 'daily', d: r.d, lv: r.lv, title: 'Günün Bulmacası', theme: THEMES[r.seed % 4], tip: '', cat });
     say('basladi', 'bölüm başladı'); say('mod/gunluk', 'mod: günün bulmacası');
   }
   function hud() {
@@ -706,24 +717,13 @@
   }
   function finish() {
     const s = stars(), d = G.def;
-    let coin = 0, pages = [];
+    let coin = 0;
+    const cn = d.kind === 'lv' ? d.id : d.cat, had = owned(cn);
     $('winCat').hidden = true; $('winPage').hidden = true;
     if (d.kind === 'lv') {
       const rec = save.lv[d.id] || {}, first = !rec.s;
       coin = 10 + s * 5 + Math.floor(d.i / 10) * 2; if (!first && (rec.s || 0) >= s) coin = Math.round(coin * 0.3);
       save.lv[d.id] = { s: Math.max(rec.s || 0, s) };
-      pages = claimPages(); coin += pages.length * PAGE_BONUS; save.coins -= pages.length * PAGE_BONUS;
-      if (KEDI.has(d.id)) {
-        $('winCatImg').src = catSrc(d.id); $('winCat').hidden = false;
-        $('winCat').classList.toggle('gold', save.lv[d.id].s === 3);
-        $('winCatNew').hidden = !first; $('winCatNew').textContent = first ? 'YENİ KEDİ!' : '';
-        if (first) say('kedi/' + d.id, 'kedi kazandı: ' + d.id);
-      }
-      if (pages.length) {
-        const p = pages[pages.length - 1];
-        $('winPage').textContent = `Albüm sayfa ${p + 1} tamam! +${PAGE_BONUS} altın. Bu sayfanın kedileri artık ana ekran arka planı olabilir.`;
-        $('winPage').hidden = false; say('sayfa/' + (p + 1), 'albüm sayfası tamam: ' + (p + 1));
-      }
       say('bitti', 'bölüm bitti'); say('sonuc/' + s + 'y', 'sonuç: ' + s + ' yıldız');
       if (first && [1, 10, 25, 50, 75, 100].includes(d.id)) say('ilk/' + d.id, 'ilk kez bitirdi: ' + d.id);
       $('winTitle').textContent = s === 3 ? 'Usta işi!' : 'Harika!';
@@ -737,8 +737,21 @@
         coin = 40 + Math.min(10, D.streak) * 5;
       }
       say('bitti', 'bölüm bitti'); say('gunluk/bitti', 'günün bulmacası bitti');
-      $('winTitle').textContent = 'Günün bulmacası tamam!';
+      const wd = cn - 100; save.hk[wd] = Math.max(save.hk[wd] || 0, s);
+      $('winTitle').textContent = 'Tebrikler!';
       $('winNext').hidden = false; $('winNext').firstChild.textContent = 'Bölümlere devam';
+    }
+    const pages = claimPages(); save.coins -= pages.length * PAGE_BONUS; coin += pages.length * PAGE_BONUS;
+    if (catSrc(cn)) {
+      $('winCatImg').src = catSrc(cn); $('winCat').hidden = false;
+      $('winCat').classList.toggle('gold', recOf(cn).s === 3);
+      $('winCatNew').hidden = had; $('winCatNew').textContent = had ? '' : 'YENİ KEDİ!';
+      if (!had) say('kedi/' + cn, 'kedi kazandı: ' + catName(cn));
+    }
+    if (pages.length) {
+      const p = pages[pages.length - 1];
+      $('winPage').textContent = `${p === WP ? 'Haftanın Kedileri' : 'Albüm sayfa ' + (p + 1)} tamam! +${PAGE_BONUS} altın. Bu sayfanın kedileri artık ana ekran arka planı olabilir.`;
+      $('winPage').hidden = false; say('sayfa/' + (p === WP ? 'hafta' : p + 1), 'albüm sayfası tamam: ' + (p === WP ? 'hafta' : p + 1));
     }
     save.coins += coin; store(); coinsUI();
     [...$('winStars').children].forEach((im, j) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', j < s); });
@@ -820,7 +833,7 @@
   });
   $('winRetry').addEventListener('click', () => { $('winOv').hidden = true; Sfx.tap(); say('tekrar', 'tekrar oynadı'); restart(); });
   $('winLevels').addEventListener('click', () => { $('winOv').hidden = true; Sfx.tap(); show('levels'); });
-  $('winCat').addEventListener('click', () => { if (G && G.def.kind === 'lv') { Sfx.tap(); openCat(G.def.id); } });
+  $('winCat').addEventListener('click', () => { if (G) { Sfx.tap(); openCat(G.def.kind === 'lv' ? G.def.id : G.def.cat); } });
   $('helpOk').addEventListener('click', () => { $('helpOv').hidden = true; save.help = true; store(); actx(); });
   for (const b of document.querySelectorAll('.back')) b.addEventListener('click', () => { Sfx.tap(); $('loseOv').hidden = true; show(screen === 'game' && G && G.def.kind === 'lv' ? 'levels' : 'home'); });
   addEventListener('keydown', (e) => {
@@ -862,24 +875,24 @@
     const got = claimPages();
     if (got.length) { coinsUI(); toast(`Albüm sayfası tamam! +${got.length * PAGE_BONUS} altın`, 2600); Sfx.buy(); }
     const box = $('catList'); box.innerHTML = '';
-    $('catSum').textContent = catCount() + '/100';
-    for (let p = 0; p * PAGE < 100; p++) {
-      let have = 0; for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) if (save.lv[n] && save.lv[n].s) have++;
-      const full = save.pg.includes(p);
+    $('catSum').textContent = catCount() + '/' + TOTAL;
+    for (const p of [WP, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      const ids = pageIds(p), have = ids.filter(owned).length, full = save.pg.includes(p);
       const h = document.createElement('div'); h.className = 'pgHead';
-      h.innerHTML = `<b>Sayfa ${p + 1}</b><span>${have}/${PAGE}</span><em class="${full ? 'ok' : ''}">${full ? 'Arka plan açık' : '+' + PAGE_BONUS + ' altın'}</em>`;
+      h.innerHTML = `<b>${p === WP ? 'Haftanın Kedileri' : 'Sayfa ' + (p + 1)}</b><span>${have}/${ids.length}</span><em class="${full ? 'ok' : ''}">${full ? 'Arka plan açık' : '+' + PAGE_BONUS + ' altın'}</em>`;
       box.appendChild(h);
       const g = document.createElement('div'); g.className = 'catGrid'; box.appendChild(g);
-      for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) {
-        const rec = save.lv[n], own = !!(rec && rec.s), src = catSrc(n, true);
+      for (const n of ids) {
+        const rec = recOf(n), own = owned(n), src = catSrc(n, true);
         const el = document.createElement('button'); el.type = 'button';
         el.className = 'cc' + (!src ? ' soon' : own ? '' : ' lock') + (own && rec.s === 3 ? ' gold' : '') + (save.kb === n && full ? ' bgOn' : '');
-        el.innerHTML = (src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : '') + `<span class="no">${n}</span>`;
-        el.setAttribute('aria-label', `Kedi ${n}${own ? '' : ', kilitli'}`);
+        el.innerHTML = (src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : '') + `<span class="no">${isW(n) ? DSH[n - 101] : n}</span>`;
+        el.setAttribute('aria-label', `${catName(n)}${own ? '' : ', kilitli'}`);
         el.addEventListener('click', () => {
           Sfx.tap();
           if (own && src) openCat(n);
-          else toast(own ? 'Bu kedi yakında gelecek' : `Bölüm ${n}'i bitir, bu kedi senin olsun`, 2000);
+          else if (own) toast('Bu kedi yakında gelecek', 2000);
+          else toast(isW(n) ? `${DAYS[n - 101]} günü Günün Bulmacası'nı bitir, bu kedi senin olsun` : `Bölüm ${n}'i bitir, bu kedi senin olsun`, 2400);
         });
         g.appendChild(el);
       }
@@ -888,8 +901,8 @@
   let catN = 0;
   function openCat(n) {
     catN = n;
-    const rec = save.lv[n] || {}, p = Math.floor((n - 1) / PAGE), full = save.pg.includes(p);
-    $('catTitle').textContent = 'Kedi ' + n;
+    const rec = recOf(n) || {}, full = save.pg.includes(pageOf(n));
+    $('catTitle').textContent = catName(n);
     $('catBigImg').src = catSrc(n);
     $('catBig').classList.toggle('gold', rec.s === 3);
     const b = $('catBgBtn');
@@ -907,8 +920,9 @@
   $('catsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('cats'); });
 
   function updateHome() {
-    const cc = catCount(); $('catsSub').textContent = cc + '/100';
-    let last = 0; for (let n = 100; n >= 1; n--) if (KEDI.has(n) && save.lv[n] && save.lv[n].s) { last = n; break; }
+    const cc = catCount(); $('catsSub').textContent = cc + '/' + TOTAL;
+    let last = 0; for (let n = 100; n >= 1; n--) if (KEDI.has(n) && owned(n)) { last = n; break; }
+    if (!last) for (let n = 101; n <= TOTAL; n++) if (owned(n)) { last = n; break; }
     if (last) $('catsIc').src = catSrc(last, true); else $('catsIc').removeAttribute('src');
     const next = LEVELS.findIndex((lv, i) => !done(i));
     $('playSub').textContent = next < 0 ? 'Bütün bölümler bitti' : `Bölüm ${next + 1}`;
