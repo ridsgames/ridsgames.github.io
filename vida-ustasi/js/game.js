@@ -883,10 +883,9 @@
     $('catTitle').textContent = 'Kedi ' + n;
     $('catBigImg').src = catSrc(n);
     $('catBig').classList.toggle('gold', rec.s === 3);
-    $('catInfo').textContent = rec.s === 3 ? `Bölüm ${n}'i 3 yıldızla bitirdin, altın çerçeve senin.` : `Bölüm ${n}'de kazandın. 3 yıldızla bitirirsen altın çerçeve alır.`;
     const b = $('catBgBtn');
-    b.disabled = !full;
-    b.firstChild.textContent = !full ? `Sayfa ${p + 1} bitince arka plan olur` : save.kb === n ? 'Arka plandan kaldır' : 'Ana ekran arka planı yap';
+    b.hidden = !full;
+    b.firstChild.textContent = save.kb === n ? 'Arka plandan kaldır' : 'Ana ekran arka planı yap';
     $('catOv').hidden = false;
   }
   $('catBgBtn').addEventListener('click', () => {
