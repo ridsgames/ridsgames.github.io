@@ -20,8 +20,9 @@
   const SLOT_COST = 60, HINT_COST = 25, UNDO_FREE = 3;
 
   const SAVE_KEY = 'vidaustasi_v1';
-  let save = { lv: {}, coins: 80, sfx: true, vib: true, cb: false, help: false, hints: 3, daily: { d: '', done: false, streak: 0, last: '' } };
+  let save = { lv: {}, pg: [], kb: 0, coins: 80, sfx: true, vib: true, cb: false, help: false, hints: 3, daily: { d: '', done: false, streak: 0, last: '' } };
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === 'object') { save = Object.assign(save, s); save.daily = Object.assign({ d: '', done: false, streak: 0, last: '' }, s.daily || {}); } } catch (e) {}
+  if (!Array.isArray(save.pg)) save.pg = [];
   const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
   const say = (olay, ad) => { if (window.rgSay) window.rgSay(olay, ad); };
   const vib = (ms) => { if (!save.vib) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
@@ -70,12 +71,32 @@
     buy: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.12, 0.07, 'triangle', i * 0.06)); },
   };
 
+  const KEDI = new Set([...Array.from({ length: 42 }, (_, i) => i + 1), 60, 90]);
+  const PAGE = 10, PAGE_BONUS = 150;
+  const catSrc = (n, thumb) => KEDI.has(n) ? 'kedi/' + (thumb ? 'k/' : '') + n + '.webp' : '';
+  const pageDone = (p) => { for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) if (!(save.lv[n] && save.lv[n].s)) return false; return true; };
+  const catCount = () => Object.keys(save.lv).filter((k) => save.lv[k] && save.lv[k].s && +k >= 1 && +k <= 100).length;
+  function claimPages() {
+    const got = [];
+    for (let p = 0; p * PAGE < 100; p++) if (pageDone(p) && !save.pg.includes(p)) { save.pg.push(p); save.coins += PAGE_BONUS; got.push(p); }
+    if (got.length) store();
+    return got;
+  }
+  function catBgUI() {
+    const n = save.kb, src = n && done(n - 1) && save.pg.includes(Math.floor((n - 1) / PAGE)) ? catSrc(n) : '';
+    const el = $('catBg'), on = !!src && screen === 'home';
+    if (src) el.style.backgroundImage = `url(${src})`;
+    el.hidden = !on; document.body.classList.toggle('hasCat', on);
+  }
+
   let screen = 'home';
   function show(id) {
     for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
     screen = id;
     if (id === 'home') { startDemo(); updateHome(); }
     if (id === 'levels') drawLevels();
+    if (id === 'cats') drawCats();
+    catBgUI();
     coinsUI();
     requestAnimationFrame(fit);
   }
@@ -634,6 +655,7 @@
   const TIPS = { 0: 'Vidaya dokun, aynı renkli kutuya gitsin', 1: 'Üstünde plaka olan vida sökülmez', 3: 'Uyan kutu yoksa vida alttaki tepsiye gider. Tepsi dolarsa bölüm biter', 6: 'Tek vidası kalan plaka sallanır, yeri değişir' };
   function openLevel(i) {
     const L = LEVELS[i];
+    if (KEDI.has(L.id)) new Image().src = catSrc(L.id);
     start({ kind: 'lv', i, id: L.id, lv: VU.unpack(L.o), title: `Bölüm ${L.id}`, theme: themeOf(i), tip: TIPS[i] || '' });
     say('basladi', 'bölüm başladı'); say('mod/b' + L.id, 'mod: bölüm ' + L.id);
   }
@@ -675,11 +697,24 @@
   }
   function finish() {
     const s = stars(), d = G.def;
-    let coin = 0;
+    let coin = 0, pages = [];
+    $('winCat').hidden = true; $('winPage').hidden = true;
     if (d.kind === 'lv') {
       const rec = save.lv[d.id] || {}, first = !rec.s;
       coin = 10 + s * 5 + Math.floor(d.i / 10) * 2; if (!first && (rec.s || 0) >= s) coin = Math.round(coin * 0.3);
       save.lv[d.id] = { s: Math.max(rec.s || 0, s) };
+      pages = claimPages(); coin += pages.length * PAGE_BONUS; save.coins -= pages.length * PAGE_BONUS;
+      if (KEDI.has(d.id)) {
+        $('winCatImg').src = catSrc(d.id); $('winCat').hidden = false;
+        $('winCat').classList.toggle('gold', save.lv[d.id].s === 3);
+        $('winCatNew').hidden = !first; $('winCatNew').textContent = first ? 'YENİ KEDİ!' : '';
+        if (first) say('kedi/' + d.id, 'kedi kazandı: ' + d.id);
+      }
+      if (pages.length) {
+        const p = pages[pages.length - 1];
+        $('winPage').textContent = `Albüm sayfa ${p + 1} tamam! +${PAGE_BONUS} altın. Bu sayfanın kedileri artık ana ekran arka planı olabilir.`;
+        $('winPage').hidden = false; say('sayfa/' + (p + 1), 'albüm sayfası tamam: ' + (p + 1));
+      }
       say('bitti', 'bölüm bitti'); say('sonuc/' + s + 'y', 'sonuç: ' + s + ' yıldız');
       if (first && [1, 10, 25, 50, 75, 100].includes(d.id)) say('ilk/' + d.id, 'ilk kez bitirdi: ' + d.id);
       $('winTitle').textContent = s === 3 ? 'Usta işi!' : 'Harika!';
@@ -776,10 +811,11 @@
   });
   $('winRetry').addEventListener('click', () => { $('winOv').hidden = true; Sfx.tap(); say('tekrar', 'tekrar oynadı'); restart(); });
   $('winLevels').addEventListener('click', () => { $('winOv').hidden = true; Sfx.tap(); show('levels'); });
+  $('winCat').addEventListener('click', () => { if (G && G.def.kind === 'lv') { Sfx.tap(); openCat(G.def.id); } });
   $('helpOk').addEventListener('click', () => { $('helpOv').hidden = true; save.help = true; store(); actx(); });
   for (const b of document.querySelectorAll('.back')) b.addEventListener('click', () => { Sfx.tap(); $('loseOv').hidden = true; show(screen === 'game' && G && G.def.kind === 'lv' ? 'levels' : 'home'); });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { for (const id of ['winOv', 'loseOv', 'setOv', 'helpOv']) $(id).hidden = true; if (screen !== 'home') show(screen === 'game' && G && G.def.kind === 'lv' ? 'levels' : 'home'); }
+    if (e.key === 'Escape') { if (!$('catOv').hidden) { $('catOv').hidden = true; return; } for (const id of ['winOv', 'loseOv', 'setOv', 'helpOv']) $(id).hidden = true; if (screen !== 'home') show(screen === 'game' && G && G.def.kind === 'lv' ? 'levels' : 'home'); }
     if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey) && screen === 'game') undo();
   });
 
@@ -813,7 +849,59 @@
     if (next >= 0) setTimeout(() => { const el = box.querySelector('.lv.next'); if (el) el.scrollIntoView({ block: 'center' }); }, 30);
   }
 
+  function drawCats() {
+    const got = claimPages();
+    if (got.length) { coinsUI(); toast(`Albüm sayfası tamam! +${got.length * PAGE_BONUS} altın`, 2600); Sfx.buy(); }
+    const box = $('catList'); box.innerHTML = '';
+    $('catSum').textContent = catCount() + '/100';
+    for (let p = 0; p * PAGE < 100; p++) {
+      let have = 0; for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) if (save.lv[n] && save.lv[n].s) have++;
+      const full = save.pg.includes(p);
+      const h = document.createElement('div'); h.className = 'pgHead';
+      h.innerHTML = `<b>Sayfa ${p + 1}</b><span>${have}/${PAGE}</span><em class="${full ? 'ok' : ''}">${full ? 'Arka plan açık' : '+' + PAGE_BONUS + ' altın'}</em>`;
+      box.appendChild(h);
+      const g = document.createElement('div'); g.className = 'catGrid'; box.appendChild(g);
+      for (let n = p * PAGE + 1; n <= (p + 1) * PAGE; n++) {
+        const rec = save.lv[n], own = !!(rec && rec.s), src = catSrc(n, true);
+        const el = document.createElement('button'); el.type = 'button';
+        el.className = 'cc' + (!src ? ' soon' : own ? '' : ' lock') + (own && rec.s === 3 ? ' gold' : '') + (save.kb === n && full ? ' bgOn' : '');
+        el.innerHTML = (src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : '') + `<span class="no">${n}</span>`;
+        el.setAttribute('aria-label', `Kedi ${n}${own ? '' : ', kilitli'}`);
+        el.addEventListener('click', () => {
+          Sfx.tap();
+          if (own && src) openCat(n);
+          else toast(own ? 'Bu kedi yakında gelecek' : `Bölüm ${n}'i bitir, bu kedi senin olsun`, 2000);
+        });
+        g.appendChild(el);
+      }
+    }
+  }
+  let catN = 0;
+  function openCat(n) {
+    catN = n;
+    const rec = save.lv[n] || {}, p = Math.floor((n - 1) / PAGE), full = save.pg.includes(p);
+    $('catTitle').textContent = 'Kedi ' + n;
+    $('catBigImg').src = catSrc(n);
+    $('catBig').classList.toggle('gold', rec.s === 3);
+    $('catInfo').textContent = rec.s === 3 ? `Bölüm ${n}'i 3 yıldızla bitirdin, altın çerçeve senin.` : `Bölüm ${n}'de kazandın. 3 yıldızla bitirirsen altın çerçeve alır.`;
+    const b = $('catBgBtn');
+    b.disabled = !full;
+    b.firstChild.textContent = !full ? `Sayfa ${p + 1} bitince arka plan olur` : save.kb === n ? 'Arka plandan kaldır' : 'Ana ekran arka planı yap';
+    $('catOv').hidden = false;
+  }
+  $('catBgBtn').addEventListener('click', () => {
+    save.kb = save.kb === catN ? 0 : catN; store(); Sfx.buy();
+    say(save.kb ? 'arkaplan/sec' : 'arkaplan/kaldir', save.kb ? 'kedi arka plan seçti' : 'kedi arka planı kaldırdı');
+    toast(save.kb ? 'Ana ekranda bu kedi görünecek' : 'Arka plan kaldırıldı', 1600);
+    $('catOv').hidden = true; if (screen === 'cats') drawCats();
+  });
+  $('catOk').addEventListener('click', () => { $('catOv').hidden = true; Sfx.tap(); });
+  $('catsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('cats'); });
+
   function updateHome() {
+    const cc = catCount(); $('catsSub').textContent = cc + '/100';
+    let last = 0; for (let n = 100; n >= 1; n--) if (KEDI.has(n) && save.lv[n] && save.lv[n].s) { last = n; break; }
+    if (last) $('catsIc').src = catSrc(last, true); else $('catsIc').removeAttribute('src');
     const next = LEVELS.findIndex((lv, i) => !done(i));
     $('playSub').textContent = next < 0 ? 'Bütün bölümler bitti' : `Bölüm ${next + 1}`;
     const D = save.daily, ok = D.d === today() && D.done;
@@ -875,7 +963,7 @@
   }
 
   window.__vu = {
-    open: (i) => openLevel(i), daily: () => openDaily(), get B() { return board; }, get G() { return G; },
+    open: (i) => openLevel(i), cats: () => show('cats'), cat: (n) => openCat(n), daily: () => openDaily(), get B() { return board; }, get G() { return G; },
     tapScrew: (sid) => { const sc = board.S.screws[sid], p = VU.screwW(board.S, sid), L = board.L, r = board.cv.getBoundingClientRect(); stage.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + L.ox + p[0] * L.u, clientY: r.top + L.oy + p[1] * L.u, bubbles: true })); return sc.on; },
     solve: () => VU.solve(board.S, 20000),
   };
