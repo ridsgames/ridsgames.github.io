@@ -1,4 +1,4 @@
-import base64, io, json, os, random, sys, time, urllib.error, urllib.request
+import base64, io, json, os, random, sys, time, urllib.error, urllib.parse, urllib.request
 from PIL import Image
 
 KEY = os.environ.get('GEMINI_API_KEY', '')
@@ -50,7 +50,16 @@ def prompt(n, c):
             'Use the attached image only as a reference for the art style, rendering, lighting and proportions. Draw a different kitten as described.')
 
 
+def poll(n, text):
+    q = urllib.parse.quote(text.split('\nUse the attached')[0].replace('\n', ' '))
+    req = urllib.request.Request(f'https://image.pollinations.ai/prompt/{q}?width=768&height=1152&model=flux&nologo=true&seed={n}', headers={'user-agent': 'kedi-uretici'})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return r.read()
+
+
 def call(model, text, ref, aspect):
+    if model == 'pollinations':
+        return poll(call.n, text)
     cfg = {'responseModalities': ['TEXT', 'IMAGE']}
     if aspect:
         cfg['imageConfig'] = {'aspectRatio': '2:3'}
@@ -80,7 +89,7 @@ def save(raw, path):
 
 
 def main():
-    if not KEY:
+    if not KEY and MODELS != ['pollinations']:
         sys.exit('GEMINI_API_KEY yok')
     if MODELS == ['liste']:
         req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', headers={'x-goog-api-key': KEY})
@@ -99,6 +108,7 @@ def main():
         tries = 0
         while models:
             try:
+                call.n = n
                 raw = call(models[0], prompt(n, P[n]), ref, aspect)
                 save(raw, path)
                 made += 1
@@ -119,7 +129,7 @@ def main():
                 if tries > 5:
                     print(f'{n} atlandı', flush=True)
                     break
-                time.sleep(30 if e.code == 429 else 10)
+                time.sleep(30 if e.code in (429, 502, 503) else 10)
             except Exception as e:
                 print(f'{n} hata: {e}', flush=True)
                 tries += 1
