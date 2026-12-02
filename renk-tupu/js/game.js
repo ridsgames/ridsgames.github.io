@@ -74,6 +74,7 @@
     screen = id;
     if (id === 'home') { startDemo(); updateHome(); }
     if (id === 'levels') drawLevels();
+    if (id === 'records') renderRecords();
     coinsUI();
     requestAnimationFrame(fit);
   }
@@ -769,7 +770,51 @@
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? LEVELS.length - 1 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });
-  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); LB.ac(); }); else $('lbBtn').hidden = true;
+  if (LB) $('lbBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('records'); }); else $('lbBtn').hidden = true;
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let recTab = -1, recNo = 0;
+  function renderRecords() {
+    if (recTab < 0) { const n = LEVELS.findIndex((lv, i) => !done(i)); recTab = Math.min(3, Math.floor(Math.max(0, n) / GROUP)); }
+    const tabs = $('recTabs'); tabs.innerHTML = '';
+    THEMES.forEach((th, ti) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(ti === recTab));
+      b.innerHTML = `<span>${['Lab', 'Mercan', 'Bahçe', 'Kuzey'][ti]}</span><small>${ti * GROUP + 1}-${(ti + 1) * GROUP}</small>`;
+      b.addEventListener('click', () => { if (ti === recTab) return; Sfx.tap(); recTab = ti; renderRecords(); });
+      tabs.appendChild(b);
+    });
+    fillRecords();
+  }
+  async function fillRecords() {
+    const list = $('recList'), ti = recTab, no = ++recNo;
+    list.scrollTop = 0;
+    list.innerHTML = '<p class="recNone">Yükleniyor…</p>';
+    const ids = LEVELS.slice(ti * GROUP, (ti + 1) * GROUP).map((L) => L.id), dk = 'rt-gunluk-' + today().replace(/-/g, '');
+    let res;
+    try { res = await Promise.all([dk, ...ids.map((id) => 'rt-' + id)].map((b) => LB.tumListe(b))); }
+    catch (e) {
+      if (no !== recNo) return;
+      list.innerHTML = '<p class="recNone">Sıralama yüklenemedi.<br><button type="button" class="btn recRetry"><span>Tekrar dene</span></button></p>';
+      list.querySelector('.recRetry').addEventListener('click', () => { Sfx.tap(); fillRecords(); });
+      return;
+    }
+    if (no !== recNo || screen !== 'records') return;
+    const uid = LB.benimUid(), th = THEMES[ti];
+    let n = 0;
+    const box = document.createElement('div'); box.className = 'recBox';
+    const add = (v, board, label, wide) => {
+      if (!v || !v.length) return; n++;
+      const top = v[0], mine = uid && v.find((x) => x.uid === uid), r = mine ? 1 + v.filter((x) => x.s < mine.s).length : 0;
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'recRow' + (r === 1 ? ' me' : '');
+      row.setAttribute('aria-label', `${label}: ${top.n} ${top.p} hamle ${RidsSiralama.sure(top.d)}`);
+      row.innerHTML = `<b class="recNo${wide ? ' wide' : ''}" style="--c1:${th.g[1]};--c2:${th.g[2]}">${label}</b><span class="recWho"><span class="recName"><i>🥇</i>${esc(top.n)}</span>${mine ? `<small>Sen: ${r}. · ${mine.p} hamle · ${RidsSiralama.sure(mine.d)}</small>` : ''}</span><span class="recT">${top.p} hamle<small>${RidsSiralama.sure(top.d)}</small></span>`;
+      row.addEventListener('click', () => { Sfx.tap(); LB.ac(board, 'tum'); });
+      box.appendChild(row);
+    };
+    add(res[0], dk, 'Günün', true);
+    ids.forEach((id, k) => add(res[k + 1], 'rt-' + id, String(id)));
+    list.innerHTML = '';
+    if (n) list.appendChild(box); else list.innerHTML = '<p class="recNone">Bu bölümleri henüz kimse sıralamaya girerek bitirmedi.</p>';
+  }
   $('dailyBtn').addEventListener('click', () => { actx(); Sfx.tap(); openDaily(); });
 
   const DEMO_LV = [7, 12, 18];
