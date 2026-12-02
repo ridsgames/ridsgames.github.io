@@ -17,3 +17,10 @@
 
 - Kodun içine hiçbir yorum yazma: JS (`//`, `/* */`), CSS (`/* */`), HTML (`<!-- -->`), YAML (`#`).
 - Üçüncü taraf lisans notları (`/*! ... */`) ve küçültülmüş kütüphaneler olduğu gibi kalır.
+
+# Önbellek ve eski tarayıcılar
+
+- Değişen her JS/CSS dosyasının çağrıldığı yerde `?v=` numarasını artır; eski sayfayı tutan cihazlar eski ve yeni dosyayı karıştırmasın.
+- Dosya adını, kayıt anahtarını (`localStorage`) ve kayıt yapısını eskisiyle uyumlu tut; eski kayıt yeni kodda açılabilsin.
+- Yeni yazılan kodda eski tarayıcıların okuyamadığı yazımı kullanma: nesne yayma `{...a}`, `?.`, `??`. Yerine `Object.assign`, açık kontrol kullan.
+- Çalışan eski koda bu yüzden toplu dokunma; sadece panelde hata görünen dosyayı düzelt.
