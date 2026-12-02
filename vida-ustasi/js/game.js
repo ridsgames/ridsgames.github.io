@@ -83,8 +83,10 @@
     return got;
   }
   function catBgUI() {
-    const n = save.kb, src = n && done(n - 1) && save.pg.includes(Math.floor((n - 1) / PAGE)) ? catSrc(n) : '';
-    const el = $('catBg'), on = !!src && screen === 'home';
+    const lvCat = screen === 'game' && G && G.def.kind === 'lv' ? catSrc(G.def.id) : '';
+    const n = save.kb, src = screen === 'game' ? lvCat : n && done(n - 1) && save.pg.includes(Math.floor((n - 1) / PAGE)) ? catSrc(n) : '';
+    const el = $('catBg'), on = !!src && (screen === 'home' || screen === 'game');
+    board.reveal = !!lvCat; if (lvCat) board.pa = 0.75;
     if (src) el.style.backgroundImage = `url(${src})`;
     el.hidden = !on; document.body.classList.toggle('hasCat', on);
   }
@@ -520,11 +522,17 @@
       }
     }
 
+    B.reveal = false; B.pa = 1; let paT = 0;
     B.draw = function (t) {
       const c = B.c, L = B.L, d = B.dpr;
       c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, B.w, B.h);
       if (!L) return;
-      c.drawImage(B.panel.pc, L.ox + B.panel.x, L.oy + B.panel.y, B.panel.W, B.panel.H);
+      if (B.reveal) {
+        const n = B.S.screws.length, left = B.S.screws.filter((s) => s.on).length, goal = left && n ? 0.3 + 0.45 * left / n : 0;
+        const dt = Math.min(0.05, paT ? t - paT : 0); B.pa += (goal - B.pa) * Math.min(1, dt * 3);
+      } else B.pa = 1;
+      paT = t;
+      if (B.pa > 0.01) { c.globalAlpha = B.pa; c.drawImage(B.panel.pc, L.ox + B.panel.x, L.oy + B.panel.y, B.panel.W, B.panel.H); c.globalAlpha = 1; }
       const order = B.S.plates.map((p, i) => i).sort((a, b) => B.S.plates[a].layer - B.S.plates[b].layer);
       for (const i of order) {
         const v = B.pv[i], pl = B.S.plates[i];
@@ -643,6 +651,7 @@
   const lbBoard = (d) => d.kind === 'lv' ? 'vu-' + d.id : 'vu-gunluk-' + d.d.replace(/-/g, '');
 
   function start(def) {
+    board.reveal = false;
     G = { def, hist: [], undos: 0, usedUndo: false, usedHint: false, usedSlot: false, won: false, lostShown: false, picks: 0, hintN: 0, tm: 0 };
     board.setTheme(def.theme); setTheme(def.theme);
     show('game');
