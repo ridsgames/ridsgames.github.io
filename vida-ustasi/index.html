@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vida Ustası | RIDS Games</title>
+<meta name="description" content="Plakaları tutan vidaları doğru sırayla sök, her vidayı kendi renkli kutusuna yerleştir. 100 bölüm ve günün bulmacası ile ücretsiz vida bulmacası.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2a1a12">
+<link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
+<link rel="stylesheet" href="css/vu.css?v=1">
+<script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
+<script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../assets/olcum.js" data-page="vida-ustasi" data-name="Vida Ustası"></script>
+<script>window.rgSay = function (olay, ad) { try { window.goatcounter.count({ path: "vida-ustasi/" + olay, title: "Vida Ustası: " + ad, event: true }); } catch (e) {} };</script>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<section id="home" class="screen on">
+  <header class="topbar">
+    <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
+    <div class="sp"></div>
+    <div class="coinPill"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span class="coinN">0</span></div>
+    <button class="ib setBtn" type="button" aria-label="Ayarlar"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
+  </header>
+  <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Vida Ustası</span></h1>
+  <div class="demo" id="demoBox"><canvas id="demo"></canvas></div>
+  <div class="homeBtns">
+    <button class="btn primary big" id="playBtn" type="button"><b>OYNA</b><small id="playSub"></small></button>
+    <div class="row2">
+      <button class="btn" id="levelsBtn" type="button"><span>Bölümler</span></button>
+      <button class="btn daily" id="dailyBtn" type="button"><span>Günün Bulmacası</span><small id="dailySub"></small></button>
+    </div>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <header class="topbar">
+    <button class="ib back" type="button" aria-label="Geri"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2>Bölümler</h2>
+    <div class="sp"></div>
+    <div class="starPill"><img src="../pocket-tilt/img/ic-star.webp" alt=""><span id="starSum">0</span></div>
+  </header>
+  <div class="scroll" id="lvList"></div>
+</section>
+
+<section id="game" class="screen">
+  <header class="hud">
+    <button class="ib back" type="button" aria-label="Bölümler"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <div class="hudMid"><b id="lvName"></b><span id="lvGoal"></span></div>
+    <button class="ib" id="restartBtn" type="button" aria-label="Baştan başla"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
+  </header>
+  <div class="stage" id="stage">
+    <canvas id="board"></canvas>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="undoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span>Geri al</span><i class="cost free" id="undoCost"></i></button>
+    <button class="tool" id="hintBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></svg><span>İpucu</span><i class="cost" id="hintCost"></i></button>
+    <button class="tool" id="slotBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="13" r="6"/><path d="M6.5 13h5M9 10.5v5"/><path d="M19 4v6M16 7h6"/></svg><span>Yuva ekle</span><i class="cost" id="slotCost"></i></button>
+  </div>
+</section>
+
+<div class="ov" id="winOv" hidden><div class="sheet">
+  <h2 class="rb" id="winTitle">Harika!</h2>
+  <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
+  <div class="statRow"><div><span id="winScrews">0</span><small>vida söküldü</small></div><div><span id="winPeak">0</span><small>tepside en çok</small></div></div>
+  <p class="small">Geri al, ipucu ya da yuva kullanmadan bitirirsen 3 yıldız.</p>
+  <div class="reward"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span id="winCoin">+0</span></div>
+  <button class="btn primary" id="winNext" type="button"><span>Sonraki bölüm</span></button>
+  <div class="row2">
+    <button class="btn" id="winRetry" type="button"><span>Tekrar oyna</span></button>
+    <button class="btn" id="winLevels" type="button"><span>Bölümler</span></button>
+  </div>
+</div></div>
+
+<div class="ov" id="loseOv" hidden><div class="sheet lose">
+  <h2 class="rb">Tepsi doldu</h2>
+  <p>Sökülebilecek vidaların hiçbirine yer kalmadı. Bir yuva ekle, son hamleni geri al ya da baştan başla.</p>
+  <button class="btn gold" id="loseSlot" type="button"><span>Yuva ekle</span></button>
+  <div class="row2">
+    <button class="btn" id="loseUndo" type="button"><span>Geri al</span></button>
+    <button class="btn" id="loseRestart" type="button"><span>Baştan</span></button>
+  </div>
+</div></div>
+
+<div class="ov" id="setOv" hidden><div class="sheet">
+  <h2 class="rb">Ayarlar</h2>
+  <button class="setRow" id="setSfx" type="button"><span>Ses</span><i class="sw"></i></button>
+  <button class="setRow" id="setVib" type="button"><span>Titreşim</span><i class="sw"></i></button>
+  <button class="setRow" id="setCb" type="button"><span>Renk körü modu<small>Her renge ayrı bir şekil çizer</small></span><i class="sw"></i></button>
+  <button class="btn" id="setHelp" type="button"><span>Nasıl oynanır?</span></button>
+  <button class="btn primary" id="setOk" type="button"><span>Tamam</span></button>
+</div></div>
+
+<div class="ov" id="helpOv" hidden><div class="sheet">
+  <h2 class="rb">Nasıl oynanır?</h2>
+  <p>Bir vidaya dokun, sökülsün. Vida aynı renkteki kutuya gider. Her kutu 3 vida alır, dolunca yerine yenisi gelir.</p>
+  <p>Üstünde başka bir plaka olan vida sökülmez. Önce üstteki plakayı boşalt.</p>
+  <p>Uyan kutu yoksa vida alttaki tepsiye iner. Tepsi dolarsa bölüm biter, sırayı iyi seç.</p>
+  <p>Bütün vidalar sökülünce bölüm biter.</p>
+  <button class="btn primary" id="helpOk" type="button"><span>Anladım</span></button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/core.js?v=1"></script>
+<script src="js/levels.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
