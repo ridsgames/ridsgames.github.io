@@ -610,7 +610,26 @@
       G.won = true; G.winAt = performance.now() + (pending ? 500 : 200);
       return;
     }
-    if (!board.anims.length && !RT.moves(board.T).length && !RT.solved(board.T)) { setTimeout(() => { if (G && !G.won && !board.anims.length && !RT.moves(board.T).length) $('stuckOv').hidden = false; }, 450); }
+    if (!board.anims.length && !RT.solved(board.T) && dead()) { setTimeout(() => { if (G && !G.won && !board.anims.length && dead()) $('stuckOv').hidden = false; }, 450); }
+  }
+  function dead() {
+    const hid = (c) => c.charAt(0) === '#';
+    const S = board.T.map((t, i) => t.map((c, j) => (board.H[i] && board.H[i][j] ? '#' + i + '.' + j : String(c))));
+    const k = (T) => T.map((t) => t.join(',')).join('|');
+    const seen = new Set([k(S)]), q = [S];
+    while (q.length) {
+      const T = q.shift();
+      for (const m of RT.moves(T)) {
+        const R = RT.apply(T, m[0], m[1]), A = R[m[0]];
+        if (A.length && hid(A[A.length - 1])) return false;
+        if (RT.solved(R)) return false;
+        const kk = k(R);
+        if (seen.has(kk)) continue;
+        if (seen.size > 4000) return false;
+        seen.add(kk); q.push(R);
+      }
+    }
+    return true;
   }
   function winSeq() {
     G.winAt = null;
