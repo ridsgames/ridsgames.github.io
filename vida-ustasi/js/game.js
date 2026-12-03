@@ -72,7 +72,7 @@
     buy: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.12, 0.07, 'triangle', i * 0.06)); },
   };
 
-  const KEDI = new Set(Array.from({ length: 95 }, (_, i) => i + 1)), KV = { 25: 2, 60: 2 };
+  const KEDI = new Set(Array.from({ length: 100 }, (_, i) => i + 1)), KV = { 25: 2, 60: 2 };
   const PAGE = 10, PAGE_BONUS = 150, WP = 10, TOTAL = 107;
   const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], DSH = ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt', 'Pzr'];
   const BREED = ['British Shorthair', 'Persian', 'Maine Coon', 'Ragdoll', 'Scottish Fold', 'Siberian', 'Ankara Kedisi'];
@@ -83,7 +83,7 @@
   const pageOf = (n) => isW(n) ? WP : Math.floor((n - 1) / PAGE);
   const pageIds = (p) => Array.from({ length: p === WP ? 7 : PAGE }, (_, i) => p === WP ? 101 + i : p * PAGE + 1 + i);
   const pageDone = (p) => pageIds(p).every(owned);
-  const catName = (n) => isW(n) ? BREED[n - 101] : 'Kedi ' + n;
+  const catName = (n) => isW(n) ? BREED[n - 101] : n === 99 ? 'Ankara Kedisi' : n === 100 ? 'Van Kedisi' : 'Kedi ' + n;
   const catCount = () => { let c = 0; for (let n = 1; n <= TOTAL; n++) if (owned(n)) c++; return c; };
   function claimPages() {
     const got = [];
