@@ -45,7 +45,7 @@
     for (const q of S.plates) {
       if (!q.on || q.layer <= pl.layer) continue;
       const ps = S.pose[q.id], l = rot([P[0] - ps.x, P[1] - ps.y], -ps.a);
-      if (coreDist(l, q.core) < q.rr + RS * 0.8) return true;
+      if (coreDist(l, q.core) < q.rr + RS * 1.1) return true;
     }
     return false;
   }

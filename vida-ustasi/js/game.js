@@ -329,7 +329,7 @@
     };
     B.blockers = function (sid) {
       const sc = B.S.screws[sid], P = VU.screwW(B.S, sid), lay = B.S.plates[sc.p].layer, out = [];
-      for (const q of B.S.plates) { if (!q.on || q.layer <= lay) continue; const ps = B.S.pose[q.id], l = VU.rot([P[0] - ps.x, P[1] - ps.y], -ps.a); if (VU.coreDist(l, q.core) < q.rr + RS * 0.8) out.push(q.id); }
+      for (const q of B.S.plates) { if (!q.on || q.layer <= lay) continue; const ps = B.S.pose[q.id], l = VU.rot([P[0] - ps.x, P[1] - ps.y], -ps.a); if (VU.coreDist(l, q.core) < q.rr + RS * 1.1) out.push(q.id); }
       return out;
     };
     B.pick = function (sid) {
