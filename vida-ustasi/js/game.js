@@ -72,7 +72,7 @@
     buy: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.12, 0.07, 'triangle', i * 0.06)); },
   };
 
-  const KEDI = new Set(Array.from({ length: 75 }, (_, i) => i + 1).concat([90])), KV = { 25: 2, 60: 2 };
+  const KEDI = new Set(Array.from({ length: 95 }, (_, i) => i + 1)), KV = { 25: 2, 60: 2 };
   const PAGE = 10, PAGE_BONUS = 150, WP = 10, TOTAL = 107;
   const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], DSH = ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt', 'Pzr'];
   const BREED = ['British Shorthair', 'Persian', 'Maine Coon', 'Ragdoll', 'Scottish Fold', 'Siberian', 'Ankara Kedisi'];
