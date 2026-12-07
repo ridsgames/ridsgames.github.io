@@ -344,7 +344,7 @@
     };
     B.canPick = (i) => B.T[i].length > 0 && !B.busy.has(i) && !(RT.full(B.T[i]));
     B.pour = function (a, b) {
-      const g = B.lay.g, n = Math.min(RT.run(B.T[a]), CAP - B.T[b].length);
+      const g = B.lay.g, n = Math.min(RT.run(B.T[a], B.H[a]), CAP - B.T[b].length);
       const src = B.T[a].slice(), srcH = B.H[a].slice(), tgtBase = B.T[b].length, color = RT.top(B.T[a]);
       for (let i = 0; i < n; i++) { B.T[b].push(B.T[a].pop()); B.H[a].pop(); B.H[b].push(false); }
       let reveal = false;
@@ -700,7 +700,7 @@
     const a = board.sel;
     if (a === i) { board.vis[a].sel = 0; board.sel = -1; Sfx.drop(); return; }
     if (board.busy.has(i)) return;
-    if (RT.canPour(board.T, a, i)) {
+    if (RT.canPour(board.T, a, i, CAP, board.H[a])) {
       G.hist.push(snapshot()); if (G.hist.length > 60) G.hist.shift();
       board.hint = null;
       board.pour(a, i); board.sel = -1; G.moves++; hud();

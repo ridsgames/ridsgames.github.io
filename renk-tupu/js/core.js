@@ -8,10 +8,10 @@
     for (let i = t.length - 1; i >= 0 && t[i] === c && !(hid && hid[i]); i--) n++;
     return n;
   }
-  function canPour(T, a, b, cap) {
+  function canPour(T, a, b, cap, hid) {
     cap = cap || CAP;
     if (a === b || !T[a].length || T[b].length >= cap) return false;
-    if (run(T[a]) > cap - T[b].length) return false;
+    if (run(T[a], hid) > cap - T[b].length) return false;
     return !T[b].length || top(T[b]) === top(T[a]);
   }
   function full(t, cap) { if (t.length !== (cap || CAP)) return false; for (const c of t) if (c !== t[0]) return false; return true; }
