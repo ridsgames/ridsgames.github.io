@@ -291,6 +291,7 @@ a.btn { display: inline-flex; align-items: center; padding: 0 22px; text-decorat
         <p class="hint">Ana sayfadaki "Google Play'den indir" düğmesine basanlar. Sayım 28 Kasım 2026'da başladı.</p></div>
       <div class="card cut"><div class="card-head"><h2>Ülkeler</h2></div><ul class="rows" id="locs"></ul></div>
       <div class="card cut"><div class="card-head"><h2>Diller</h2><span class="sub-h">tarayıcı dili</span></div><ul class="rows" id="langs"></ul></div>
+      <div class="card cut"><div class="card-head"><h2>Dil istekleri</h2><span class="sub-h">ana sayfadaki 🌐 düğmesi</span></div><ul class="rows" id="lreq"></ul></div>
       <div class="card cut"><div class="card-head"><h2>Cihaz ve sistem</h2></div><ul class="rows" id="sizes"></ul><ul class="rows" id="systems"></ul></div>
     </div>
 
@@ -361,6 +362,7 @@ let regionName = null;
 try { regionName = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch (e) {}
 let langName = null;
 try { langName = new Intl.DisplayNames(['tr'], { type: 'language' }); } catch (e) {}
+function reqName(c) { return /^diger-/.test(c) ? 'Diğer: ' + c.slice(6).replace(/-/g, ' ') : dilAdi(c); }
 function dilAdi(c) { let n = c; try { if (langName && c) n = langName.of(c) || c; } catch (e) {} return n; }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
@@ -441,7 +443,7 @@ function summarize(hits, list) {
   const g = {}; for (const x of [...GAMES.map((x) => x.slug), 'ana-sayfa']) g[x] = blank();
   const pageDays = {}, entryDays = {}, startDays = {}, pageHours = new Array(24).fill(0), entryHours = new Array(24).fill(0), startHours = new Array(24).fill(0);
   let pageviews = 0, entries = 0, starts = 0, ends = 0;
-  const camps = {}, langs = {};
+  const camps = {}, langs = {}, lreq = {};
   const today = list.length === 1 ? dayKey(list[0]) : null;
   const add = (h, days, hours, extra) => {
     for (const s of h.stats || []) {
@@ -454,7 +456,7 @@ function summarize(hits, list) {
     const p = clean(h.path), parts = p.split('/'), slug = parts[0], kind = parts[1], val = parts.slice(2).join('/');
     if (!h.event) { pageviews += h.count; add(h, pageDays, pageHours); if (g[p]) g[p].opens += h.count; continue; }
     if (p === 'site/giris') { entries += h.count; add(h, entryDays, entryHours); continue; }
-    if (slug === 'site') { if (kind === 'dil' && val) langs[val] = (langs[val] || 0) + h.count; continue; }
+    if (slug === 'site') { if (kind === 'dil' && val) langs[val] = (langs[val] || 0) + h.count; else if (kind === 'dilistek' && val) lreq[val] = (lreq[val] || 0) + h.count; continue; }
     if (slug === 'kampanya' && parts.length >= 3) {
       const c = camps[parts[1]] || (camps[parts[1]] = { giris: 0, starts: 0, ends: 0, time: 0 }), k = parts[2], m = MID[+parts[3]];
       if (k === 'giris') c.giris += h.count; else if (k === 'basladi') c.starts += h.count; else if (k === 'bitti') c.ends += h.count;
@@ -489,7 +491,7 @@ function summarize(hits, list) {
   const siteTime = gameTime + g['ana-sayfa'].time;
   const visits = useEntries ? entries : pageviews;
   return {
-    g, visits, pageviews, starts, ends, useEntries, camps, langs,
+    g, visits, pageviews, starts, ends, useEntries, camps, langs, lreq,
     visitDays: useEntries ? entryDays : pageDays, visitHours: useEntries ? entryHours : pageHours, startDays, startHours,
     gameTime, gameAvg: gameVisits ? gameTime / gameVisits : 0, siteTime, siteAvg: visits ? siteTime / visits : 0, hasTime: siteTime > 0
   };
@@ -749,6 +751,7 @@ function drawLists(cur, lists) {
   const lg = {};
   for (const [c, n] of Object.entries(cur.langs || {})) { const k = c.split('-')[0]; lg[k] = (lg[k] || 0) + n; }
   rows($('langs'), Object.entries(lg).map(([c, count]) => ({ label: esc(dilAdi(c)), count })).sort((a, b) => b.count - a.count).slice(0, 8), { pctOnly: true, empty: 'Henüz dil verisi yok. Kayıt 7 Aralık 2026\'da başladı.' });
+  rows($('lreq'), Object.entries(cur.lreq || {}).map(([c, count]) => ({ label: esc(reqName(c)), count })).sort((a, b) => b.count - a.count).slice(0, 8), { noPct: true, empty: 'Henüz dil isteği yok.' });
   rows($('sizes'), lists.sizes.filter((s) => s.count).map((s) => ({ label: SIZES[s.id] || esc(s.name || s.id), count: s.count })), P);
   rows($('systems'), lists.systems.slice(0, 6).map((s) => ({ label: esc(s.name || 'Bilinmiyor'), count: s.count })), { ...P, total: lists.systems.reduce((a, s) => a + s.count, 0) });
 }
@@ -798,6 +801,7 @@ function visitSteps(v) {
   ev.forEach((e, i) => {
     const x = v[i];
     if (!x[2]) { const slug = e.p || 'ana-sayfa'; if (slug !== page) push('pg', esc(PAGES[slug] || e.p)); page = slug; return; }
+    if (e.slug === 'site' && e.kind === 'dilistek' && e.val) { push('go', 'dil istedi: ' + esc(reqName(e.val))); return; }
     if (e.slug === 'site' || e.slug === 'kampanya' || !e.kind) return;
     const k = e.kind, val = e.val;
     if (k === 'basladi') { const m = near(i, k, 'mod'); push('go', 'başlattı' + (m >= 0 ? ` <small>· ${esc(modeLabel(e.slug, ev[m].val))}</small>` : '')); }

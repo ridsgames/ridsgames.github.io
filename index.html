@@ -81,7 +81,8 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .langs { display: flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
 .langs button { border: 0; background: none; padding: 0 8px; height: 36px; font: 900 12.5px/1 var(--bd); color: var(--dim); }
 .langs [aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
-@media (max-width: 440px) { .nav .n1 { display: none; } .logo img { height: 40px; } .nav a { padding: 9px 7px; font-size: 14px; } }
+@media (max-width: 440px) { .nav .n1 { display: none; } .logo img { height: 40px; } .nav a { padding: 9px 7px; font-size: 14px; } .langs button { padding: 0 6px; } .langs .lreq { padding: 0 6px; } }
+@media (max-width: 400px) { .nav a { padding: 9px 4px; } }
 @media (min-width: 980px) { .logo img { height: 54px; } .nav { gap: 8px; } .nav a { font-size: 17px; } }
 
 .msec { position: relative; padding-top: 14px; padding-bottom: 18px; scroll-margin-top: 62px; }
@@ -246,6 +247,24 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
   .pat, .rozet, .dcell .dice, .tbtn svg, .nres.yeni { animation: none !important; }
   .die { transition: none; }
 }
+.langs .lreq { display: grid; place-items: center; padding: 0 7px; border-left: 2px solid var(--line); color: var(--acc); }
+.langs .lreq svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lr-ov { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,12,30,.62); }
+.lr-ov[hidden] { display: none; }
+.lr-box { position: relative; width: 100%; max-width: 400px; max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); color: var(--text); border: 2px solid var(--line); border-radius: 20px; padding: 22px 18px 18px; box-shadow: 0 18px 50px rgba(0,0,0,.4); }
+.lr-box h3 { margin: 0 34px 6px 0; font: 800 21px/1.2 var(--hd); }
+.lr-box p { margin: 0 0 14px; color: var(--dim); font: 600 14.5px/1.45 var(--bd); }
+.lr-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--line); background: none; color: var(--dim); font: 800 18px/1 var(--bd); }
+.lr-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.lr-list button { border: 2px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 999px; padding: 8px 13px; font: 800 14px/1.1 var(--bd); }
+.lr-list button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.lr-list button small { display: block; font: 700 11px/1.2 var(--bd); opacity: .75; margin-top: 2px; }
+.lr-other { width: 100%; box-sizing: border-box; border: 2px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 12px; padding: 10px 12px; font: 700 15px/1.2 var(--bd); margin-bottom: 14px; }
+.lr-other[hidden] { display: none; }
+.lr-send { width: 100%; border: 0; border-radius: 14px; background: var(--acc); color: var(--acc-ink); padding: 13px; font: 900 16px/1 var(--bd); }
+.lr-send:disabled { opacity: .45; }
+.lr-done { text-align: center; padding: 10px 0 4px; font: 800 16px/1.4 var(--bd); }
+.lr-done b { display: block; font-size: 34px; margin-bottom: 6px; color: var(--acc); }
 </style>
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -261,10 +280,21 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
     <a href="#misket" data-i18n="navMisket">Misket</a>
     <a href="#destek" data-i18n="support">Destek</a>
     <button class="ibtn tbtn" type="button" aria-label="Temayı değiştir" data-i18n-aria="themeAria"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></svg></button>
-    <span class="langs"><button type="button" data-set-lang="tr" lang="tr" aria-pressed="true">TR</button><button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button></span>
+    <span class="langs"><button type="button" data-set-lang="tr" lang="tr" aria-pressed="true">TR</button><button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button><button type="button" class="lreq" aria-haspopup="dialog" aria-label="Başka dil iste" data-i18n-aria="lrAria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg></button></span>
   </nav>
 </header>
 
+<div class="lr-ov" id="lrOv" hidden><div class="lr-box" role="dialog" aria-modal="true" aria-labelledby="lrH">
+  <button class="lr-x" type="button" id="lrX" aria-label="Kapat" data-i18n-aria="lrClose">✕</button>
+  <div id="lrForm">
+    <h3 id="lrH" data-i18n="lrTitle">Kendi dilinde oynamak ister misin?</h3>
+    <p data-i18n="lrText">İstediğin dili seç. En çok istenen dilleri siteye ekleyeceğiz.</p>
+    <div class="lr-list" id="lrList"></div>
+    <input class="lr-other" id="lrOther" type="text" maxlength="24" autocomplete="off" placeholder="Hangi dil?" data-i18n-ph="lrPh" hidden>
+    <button class="lr-send" type="button" id="lrSend" disabled data-i18n="lrSend">İsteği gönder</button>
+  </div>
+  <div class="lr-done" id="lrDone" hidden><b>✓</b><span data-i18n="lrThanks">Teşekkürler! İsteğin kaydedildi.</span></div>
+</div></div>
 <main>
   <section class="msec wrap" id="mobil" data-cat="mobil" aria-labelledby="h-mobil">
     <div class="ihead"><h2 class="mh" id="h-mobil" data-i18n="mobEyebrow">Mobil oyunlar</h2><span class="cnt">6 <span data-i18n="gamesWord">oyun</span></span></div>
@@ -491,6 +521,7 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 
 <script>
 const I18N_EN = {
+  lrAria: 'Request another language', lrClose: 'Close', lrTitle: 'Want to play in your language?', lrText: 'Pick the language you want. We will add the most requested ones to the site.', lrPh: 'Which language?', lrSend: 'Send request', lrThanks: 'Thank you! Your request has been saved.', lrOther: 'Other',
   title: 'RIDS Games: Games', home: 'RIDS Games home', sections: 'Sections', games: 'Games', support: 'Support',
   featured: 'Featured game', misketName: 'Classic Marbles',
   misketDesc: 'The traditional street marbles game, with glass marbles and no internet needed. Play the street classics Triangle, Line and Hole. In Maze, tilt your phone and guide the marbles past obstacles into their holes: 4 worlds, 105 levels. In Golf, sink your marble in the fewest shots on courses of concrete, grass, sand and water channels.',
@@ -744,6 +775,49 @@ document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('
   setLang(b.dataset.setLang);
   try { localStorage.setItem('lang', b.dataset.setLang); } catch (e) {}
 }));
+(function () {
+  const ov = document.getElementById('lrOv'), list = document.getElementById('lrList'), other = document.getElementById('lrOther'), send = document.getElementById('lrSend');
+  const LR = [['ms', 'Bahasa Melayu'], ['id', 'Bahasa Indonesia'], ['ar', 'العربية'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français'], ['pt', 'Português'], ['ru', 'Русский'], ['az', 'Azərbaycanca'], ['hi', 'हिन्दी']];
+  const own = String(navigator.language || '').toLowerCase().split('-')[0];
+  if (own && own !== 'tr' && own !== 'en' && /^[a-z]{2,3}$/.test(own)) {
+    const i = LR.findIndex((x) => x[0] === own);
+    let nm = own; try { nm = new Intl.DisplayNames([own], { type: 'language' }).of(own) || own; } catch (e) {}
+    nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+    if (i >= 0) nm = LR.splice(i, 1)[0][1];
+    LR.unshift([own, nm]);
+  }
+  let pick = '';
+  function draw() {
+    const en = document.documentElement.lang === 'en';
+    let tn = null; try { tn = new Intl.DisplayNames([en ? 'en' : 'tr'], { type: 'language' }); } catch (e) {}
+    list.innerHTML = LR.map((x) => { let t = ''; try { t = tn ? tn.of(x[0]) : ''; } catch (e) {} return `<button type="button" data-c="${x[0]}" aria-pressed="${pick === x[0]}">${x[1]}${t && t !== x[1] ? `<small>${t}</small>` : ''}</button>`; }).join('')
+      + `<button type="button" data-c="diger" aria-pressed="${pick === 'diger'}">${en ? I18N_EN.lrOther : 'Diğer'}</button>`;
+  }
+  function ready() { send.disabled = !pick || (pick === 'diger' && !other.value.trim()); }
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick = b.dataset.c; draw(); other.hidden = pick !== 'diger'; if (pick === 'diger') other.focus(); ready();
+  });
+  other.addEventListener('input', ready);
+  function open() {
+    let done = null; try { done = localStorage.getItem('rids_dilistek'); } catch (e) {}
+    document.getElementById('lrForm').hidden = !!done; document.getElementById('lrDone').hidden = !done;
+    if (!done && !pick && LR[0][0] === own) pick = own;
+    draw(); ready(); ov.hidden = false;
+  }
+  function close() { ov.hidden = true; }
+  document.querySelector('.lreq').addEventListener('click', open);
+  document.getElementById('lrX').addEventListener('click', close);
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) close(); });
+  send.addEventListener('click', () => {
+    let c = pick;
+    if (pick === 'diger') c = 'diger-' + other.value.trim().toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    try { if (window.goatcounter && typeof window.goatcounter.count === 'function') window.goatcounter.count({ path: 'site/dilistek/' + c, title: 'Dil isteği: ' + c, event: true }); } catch (e) {}
+    try { localStorage.setItem('rids_dilistek', c); } catch (e) {}
+    document.getElementById('lrForm').hidden = true; document.getElementById('lrDone').hidden = false;
+  });
+})();
 </script>
 </body>
 </html>
