@@ -45,6 +45,8 @@
   try {
     if (!sessionStorage.getItem('rids_giris')) {
       sessionStorage.setItem('rids_giris', '1'); send('site/giris', 'Site: yeni ziyaret');
+      const dl = String(navigator.language || '').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 12);
+      if (dl) send('site/dil/' + dl, 'Dil: ' + dl);
       const now = Date.now();
       let z = null; try { z = JSON.parse(localStorage.getItem('rids_ziyaret')); } catch (e) {}
       if (!z || typeof z !== 'object') z = {};
