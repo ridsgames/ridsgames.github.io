@@ -571,6 +571,7 @@
     G = { def, moves: 0, hist: [], extra: 0, won: false, stuckShown: false, hints: 0, tm: 0 };
     board.theme = def.theme; setTheme(def.theme);
     board.load(def.tubes, def.hid);
+    G.seen = new Set([skey(cells())]);
     $('lvName').textContent = def.title;
     show('game');
     hud();
@@ -610,11 +611,24 @@
       G.won = true; G.winAt = performance.now() + (pending ? 500 : 200);
       return;
     }
-    if (!board.anims.length && !RT.solved(board.T) && dead()) { setTimeout(() => { if (G && !G.won && !board.anims.length && dead()) $('stuckOv').hidden = false; }, 450); }
+    if (board.anims.length || RT.solved(board.T)) return;
+    if (!G.seen) G.seen = new Set();
+    G.seen.add(skey(cells()));
+    if (onlyLoops() && dead()) { setTimeout(() => { if (G && !G.won && !board.anims.length && onlyLoops() && dead()) $('stuckOv').hidden = false; }, 450); }
+  }
+  function cells() { return board.T.map((t, i) => t.map((c, j) => (board.H[i] && board.H[i][j] ? '#' + i + '.' + j : String(c)))); }
+  function skey(T) { return T.map((t) => t.join(',')).sort().join('|'); }
+  function onlyLoops() {
+    const S = cells();
+    for (let a = 0; a < S.length; a++) for (let b = 0; b < S.length; b++) {
+      if (S[a].length && S[a][S[a].length - 1].charAt(0) === '#') continue;
+      if (RT.canPour(S, a, b) && !G.seen.has(skey(RT.apply(S, a, b)))) return false;
+    }
+    return true;
   }
   function dead() {
     const hid = (c) => c.charAt(0) === '#';
-    const S = board.T.map((t, i) => t.map((c, j) => (board.H[i] && board.H[i][j] ? '#' + i + '.' + j : String(c))));
+    const S = cells();
     const k = (T) => T.map((t) => t.join(',')).join('|');
     const seen = new Set([k(S)]), q = [S];
     while (q.length) {
