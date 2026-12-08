@@ -126,15 +126,26 @@
     const t = BGS[bg];
     return bg ? ':root{--bg:' + t.bg + ';--bg-glow:' + t.glow + ';--card-a:' + t.card[0] + ';--card-b:' + t.card[1] + ';--card-end:' + t.card[2] + ';--au1:' + t.au[0] + ';--au2:' + t.au[1] + ';--au3:' + t.au[2] + '}' : '';
   }
-  function joins(has, r, c) {
-    const t = has(r - 1, c), rr = has(r, c + 1), b = has(r + 1, c), l = has(r, c - 1);
-    const n = (t && l && !has(r - 1, c - 1) ? ' ntl' : '') + (t && rr && !has(r - 1, c + 1) ? ' ntr' : '') + (b && rr && !has(r + 1, c + 1) ? ' nbr' : '') + (b && l && !has(r + 1, c - 1) ? ' nbl' : '');
-    return (t ? ' jt' : '') + (rr ? ' jr' : '') + (b ? ' jb' : '') + (l ? ' jl' : '') + (n ? ' nc' + n : '');
+  const INK = '#1e2547';
+  const BCOL = [
+    ['#ff4d5e', '#ffa3ab', '#b3122a'], ['#ff922b', '#ffc98f', '#c2410c'], ['#ffd43b', '#fff3a3', '#c98a00'],
+    ['#51cf66', '#c3f7cb', '#2b8a3e'], ['#22d3c5', '#b1f5ee', '#0e8f86'], ['#4dabf7', '#bfe1ff', '#1864ab'],
+    ['#5c7cfa', '#c5d0ff', '#364fc7'], ['#b06cf0', '#e8cfff', '#7a2fb8'], ['#ff6fb5', '#ffcbe4', '#c2186b'],
+  ];
+  const BSTONE = ['#9aa5b4', '#dde3ea', '#5b6472'];
+  const svgUrl = (m) => 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + m + '</svg>') + '")';
+  function blockSvg(C, kind) {
+    let m = "<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='5' x2='0' y2='85'><stop offset='0' stop-color='" + C[1] + "'/><stop offset='.42' stop-color='" + C[0] + "'/><stop offset='1' stop-color='" + C[0] + "'/></linearGradient></defs>";
+    m += "<rect x='1' y='1' width='98' height='98' rx='20' fill='" + INK + "'/><rect x='5' y='5' width='90' height='90' rx='17' fill='" + C[2] + "'/><rect x='8.5' y='7.5' width='83' height='77' rx='14' fill='url(#g)'/>";
+    if (kind) m += "<g fill='#3c4454' fill-opacity='.35'><circle cx='30' cy='55' r='7'/><circle cx='62' cy='38' r='5'/><circle cx='70' cy='66' r='8'/><circle cx='42' cy='75' r='4'/></g>";
+    m += "<rect x='24' y='15' width='52' height='12' rx='6' fill='#fff' fill-opacity='.5'/><circle cx='19' cy='21' r='4.5' fill='#fff' fill-opacity='.85'/>";
+    if (kind === 'k') m += "<path d='M18 34L40 46L34 60L55 72L60 86M40 46L62 40L80 50' fill='none' stroke='" + INK + "' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/>";
+    return svgUrl(m);
   }
-  function pieceJoins(cells, idx) {
-    const s = {};
-    cells.forEach((x) => { s[x[0] * 16 + x[1]] = 1; });
-    return joins((r, c) => r >= 0 && c >= 0 && !!s[r * 16 + c], cells[idx][0], cells[idx][1]);
+  function blockCss() {
+    const gem = "<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='27' x2='0' y2='75.3'><stop offset='0' stop-color='#f2feff'/><stop offset='.45' stop-color='#67e8f9'/><stop offset='1' stop-color='#0b7fc2'/></linearGradient></defs><path d='M25 40.8L36 27H64L75 40.8L50 75.3Z' fill='url(#g)' stroke='" + INK + "' stroke-width='4.5' stroke-linejoin='round'/><path d='M25 40.8H75M44 27L40 40.8L50 73M56 27L60 40.8' fill='none' stroke='#fff' stroke-opacity='.75' stroke-width='2.5'/>";
+    const spk = "<path d='M50 0Q50 50 100 50Q50 50 50 100Q50 50 0 50Q50 50 50 0Z' fill='#fff'/>";
+    return ':root{--gem:' + svgUrl(gem) + ';--spk:' + svgUrl(spk) + '}' + BCOL.map((C, n) => '.bk.q' + n + '{--spr:' + blockSvg(C, '') + '}').join('') + '.bk.stone{--spr:' + blockSvg(BSTONE, 's') + '}.bk.stone.cracked{--spr:' + blockSvg(BSTONE, 'k') + '}';
   }
 
   function Sound() { this.on = true; this.ctx = null; this.master = null; this.noise = null; this.lastPop = 0; }
@@ -329,8 +340,9 @@
   let massEl = null, massKey = '', layerToken = 0, menuFromHome = false;
 
   const root = document.getElementById('app');
-  const themeEl = el('style'), bgEl = el('style');
-  document.head.append(themeEl, bgEl);
+  const themeEl = el('style'), bgEl = el('style'), sprEl = el('style');
+  sprEl.textContent = blockCss();
+  document.head.append(themeEl, bgEl, sprEl);
   const bgfx = el('div', 'bgfx'), fxTop = el('div', 'fxtop');
   const hud = el('header', 'hud'), scoreEl = el('span', 'num'), bestEl = el('span', 'num'), scoreLbl = el('span', 'lbl'), bestLbl = el('span', 'sr'), boardChip = el('span', 'bchip');
   const coinsEl = el('div', 'coins'), goalEl = el('div', 'goal'), comboEl = el('div', 'combo off');
@@ -424,20 +436,18 @@
     return 'B';
   }
   const kcls = (o) => 'k' + (((o % 6) + 6) % 6);
-  function mkTile(owner, kind, j) {
-    if (kind === 'S' || kind === 'K') {
-      const s = el('div', 'tile stone' + (kind === 'K' ? ' cracked' : ''));
-      s.innerHTML = kind === 'K' ? IC.crackT : IC.stoneT;
-      return s;
-    }
-    const t = el('div', 'tile ' + kcls(owner) + (kind === 'G' ? ' gem' : '') + (j || ''));
-    if (kind === 'G') t.innerHTML = IC.gem;
+  const OCOL = [0, 1, 3, 5, 7, 8];
+  function mkTile(ci, kind) {
+    if (kind === 'S' || kind === 'K') return el('div', 'tile bk stone' + (kind === 'K' ? ' cracked' : ''));
+    const c = ci >= 0 && ci < BCOL.length ? ci : 0, t = el('div', 'tile bk q' + c + (kind === 'G' ? ' gem' : ''));
+    t.dataset.c = String(c);
+    if (kind === 'G') { const g = el('i', 'gm'); g.style.setProperty('--gd', (-Math.random() * 2.6).toFixed(2) + 's'); t.append(g); }
     return t;
   }
-  function pieceEl(pid, owner, extra) {
+  function pieceEl(pid, extra) {
     const p = P[pid], e = el('div', 'piece' + (extra ? ' ' + extra : '') + ' l');
-    p.cells.forEach((q, i) => {
-      const t = mkTile(owner, 'B', pieceJoins(p.cells, i));
+    p.cells.forEach((q) => {
+      const t = mkTile(p.col, 'B');
       t.style.gridRow = String(q[0] + 1); t.style.gridColumn = String(q[1] + 1);
       e.append(t);
     });
@@ -453,16 +463,14 @@
     if (!G) return;
     const st = G.st, ms = {}, mc = G.mass ? G.mass.cls : '';
     massCells().forEach((k) => { ms[k] = 1; });
-    const has = (r, c, o) => r >= 0 && r < N && c >= 0 && c < N && kindAt(st, r * 8 + c) === 'B' && !ms[r * 8 + c] && G.own[r * 8 + c] === o;
     for (let k = 0; k < 64; k++) {
       const cell = cells[k], cur = cell.firstElementChild, kd = kindAt(st, k);
       if (!kd) { if (cur) cur.remove(); continue; }
-      const o = G.own[k], u = ms[k] ? mc : '';
-      const j = kd === 'B' && !u ? joins((r, c) => has(r, c, o), k >> 3, k & 7) : '';
-      const key = kd + '|' + o + '|' + j + '|' + u;
+      const o = G.own[k], u = ms[k] ? mc : '', ci = G.col[k];
+      const key = kd + '|' + o + '|' + ci + '|' + u;
       if (cur && cur.dataset.k === key && !cur.classList.contains('dead')) continue;
       if (cur) cur.remove();
-      const t = mkTile(o, kd, j);
+      const t = mkTile(ci, kd);
       if (u) t.classList.add('ms', u);
       t.dataset.k = key;
       cell.append(t);
@@ -487,31 +495,19 @@
     renderMass(true); renderBoard(); persist();
   }
 
-  const runsOf = (a) => {
-    const f = [];
-    a.slice().sort((x, y) => x - y).forEach((d) => { const m = f[f.length - 1]; if (m && d === m[1] + 1) m[1] = d; else f.push([d, d]); });
-    return f;
-  };
+  const cellRect = (k) => { const e = Math.max(1, cs * 0.03); return [16 + (k & 7) * cs + e, 16 + (k >> 3) * cs + e, cs - 2 * e, cs - 2 * e, true]; };
   function lineShape(rows, cols, cls, extra) {
-    const o = cs, i = 16;
-    const l = runsOf(rows).map((x) => [i, i + x[0] * o, N * o, (x[1] - x[0] + 1) * o, true]).concat(runsOf(cols).map((x) => [i + x[0] * o, i, (x[1] - x[0] + 1) * o, N * o, true]));
+    const seen = {};
+    rows.forEach((x) => { for (let q = 0; q < N; q++) seen[x * N + q] = 1; });
+    cols.forEach((x) => { for (let q = 0; q < N; q++) seen[q * N + x] = 1; });
     const c = rows.length && cols.length ? 'x' : cols.length ? 'v' : 'h';
-    return maskShape(l, c, cls, extra);
+    return maskShape(Object.keys(seen).map((k) => cellRect(+k)), c, cls, extra);
   }
   function massShape(list, cls, extra) {
-    const n = cs, o = 16, has = {}, r = [];
-    list.forEach((k) => { has[k] = 1; });
-    list.forEach((l) => {
-      const c = o + (l & 7) * n, h = o + (l >> 3) * n;
-      r.push([c, h, n, n, true]);
-      if ((l & 7) < N - 1 && has[l + 1]) r.push([c + n / 2, h, n, n, false]);
-      if ((l >> 3) < N - 1 && has[l + N]) r.push([c, h + n / 2, n, n, false]);
-      if ((l & 7) < N - 1 && (l >> 3) < N - 1 && has[l + 1] && has[l + N] && has[l + N + 1]) r.push([c + n / 2, h + n / 2, n, n, false]);
-    });
-    return maskShape(r, 'h', cls, extra);
+    return maskShape(list.map(cellRect), 'h', cls, extra);
   }
   function maskShape(t, dir, cls, extra) {
-    const o = cs, i = 16, r = o * 0.26, l = 3, c = N * o + 2 * i;
+    const o = cs, i = 16, r = o * 0.18, l = 3, c = N * o + 2 * i;
     const h = (v) => {
       const E = t.map((q) => "<rect x='" + (q[0] + v) + "' y='" + (q[1] + v) + "' width='" + (q[2] - 2 * v) + "' height='" + (q[3] - 2 * v) + "' rx='" + (q[4] ? Math.max(0, r - v) : 0) + "'/>").join('');
       const M = "<svg xmlns='http://www.w3.org/2000/svg' width='" + c + "' height='" + c + "' viewBox='0 0 " + c + ' ' + c + "'>" + E + '</svg>';
@@ -543,8 +539,8 @@
     const p = P[G.tray[s]], out = {};
     let host = ghosts;
     if (cls === 'shadow') { host = el('div', 'gpiece'); ghosts.append(host); }
-    p.cells.forEach((q, i) => {
-      const k = (r + q[0]) * 8 + c + q[1], t = mkTile(G.tid[s], 'B', pieceJoins(p.cells, i));
+    p.cells.forEach((q) => {
+      const k = (r + q[0]) * 8 + c + q[1], t = mkTile(p.col, 'B');
       t.classList.add(cls);
       const ps = cellPos(k);
       t.style.left = ps[0] + 'px'; t.style.top = ps[1] + 'px';
@@ -584,7 +580,7 @@
       const ok = BB.anyFit(G.st, P[pid]), key = pid + ':' + G.tid[s];
       if (o && !animate && o.dataset.id === key) { o.classList.toggle('nofit', !ok); return; }
       if (o) o.remove();
-      const r = pieceEl(pid, G.tid[s], '');
+      const r = pieceEl(pid, '');
       r.dataset.id = key; r.classList.toggle('nofit', !ok); n.append(r);
       if (animate) anim(r, [{ opacity: 0, transform: ty(40, 0.4) }, { opacity: 1, transform: ty(-5, 1.08), offset: 0.65 }, { opacity: 1, transform: ty(0, 1) }], { duration: 420, delay: 60 + s * 85, easing: OUT, fill: 'backwards' });
     });
@@ -599,7 +595,7 @@
     const mm = (a, F) => Math.max(cs * 0.3, Math.min(F - cs * 0.3, a));
     const touch = ev.pointerType !== 'mouse';
     const px = touch ? W / 2 : mm((ev.clientX - i.left) / d, W), py = touch ? H + cs * 1.2 : mm((ev.clientY - i.top) / d, H);
-    const y0 = ev.clientY, ex = touch ? 0.35 : 0, k = pieceEl(pid, G.tid[s], 'drag');
+    const y0 = ev.clientY, ex = touch ? 0.35 : 0, k = pieceEl(pid, 'drag');
     root.append(k); o.classList.add('lifted'); target = null; aimKey = '';
     let L = ev.clientX - px, Hy = ev.clientY - py, v = { x: i.left, y: i.top, s: d }, lifting = MO, raf = 0;
     const t0 = performance.now();
@@ -872,30 +868,29 @@
     if (list.length) sfx('deal', { at: delay / 1000 });
   }
   function filledCells() { const a = []; for (let k = 0; k < 64; k++) if (kindAt(G.st, k)) a.push(k); return a; }
-  function cloneTile(k, owner, kind) {
-    const h = mkTile(owner, kind, '');
+  function cloneTile(k, ci, kind) {
+    const h = mkTile(ci, kind);
     h.classList.add('clone');
     const p = cellPos(k);
     h.style.left = p[0] + 'px'; h.style.top = p[1] + 'px';
     fxEl.append(h);
     return h;
   }
-  function tileColor(owner) { const p = PALS[themeOfGame()[1]]; return p ? p[((owner % 6) + 6) % 6] : ['#ff6f61', '#ffb43a', '#2fc98a', '#3d9cff', '#9d6bff', '#ff5c9d'][((owner % 6) + 6) % 6]; }
-  function clearFx(list, before, own) {
+  function clearFx(list, before) {
     if (!list.length) return;
     const s = boardEl.getBoundingClientRect();
     const n = Math.min.apply(null, list.map(rowOf)), o = Math.min.apply(null, list.map(colOf));
     list.forEach((i, r) => {
       const kd = kindAt(before, i);
       if (!kd) return;
-      const c = cells[i].firstElementChild;
+      const c = cells[i].firstElementChild, ci = c && c.dataset.c ? +c.dataset.c : 0;
       if (c) c.remove();
-      const h = cloneTile(i, own[i], kd);
+      const h = cloneTile(i, ci, kd);
       h.classList.add('dead');
       const m = (rowOf(i) - n + colOf(i) - o) * 45;
       const u = anim(h, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.4 }, { transform: 'scale(0.2)', opacity: 0 }], { duration: 300, delay: m, fill: 'both' });
       if (u) u.onfinish = () => h.remove(); else h.remove();
-      later(m + 150, () => { const p = cellCenter(i, s); pt.shatter(p[0], p[1], cs, kd === 'S' || kd === 'K' ? '#9aa5b4' : tileColor(own[i])); });
+      later(m + 150, () => { const p = cellCenter(i, s); pt.shatter(p[0], p[1], cs, kd === 'S' || kd === 'K' ? '#9aa5b4' : BCOL[ci][0]); });
       sfx('pop', { step: r % 10, at: (m + 135) / 1000 });
     });
   }
@@ -904,8 +899,7 @@
     if (!chip || !MO) return;
     later(delay, () => {
       const rc = boardEl.getBoundingClientRect(), a = cellCenter(k, rc), b = chip.getBoundingClientRect(), bx = b.left + 22, by = b.top + b.height / 2;
-      const g = el('div', 'flygem');
-      g.innerHTML = IC.gem;
+      const g = el('div', 'flygem og');
       fxTop.append(g);
       const x0 = a[0] - cs / 2, y0 = a[1] - cs / 2, dx = bx - a[0], dy = by - a[1];
       const f = anim(g, [{ transform: 'translate(' + x0 + 'px, ' + y0 + 'px) scale(1)', opacity: 1 }, { transform: 'translate(' + (x0 + dx * 0.35) + 'px, ' + (y0 + dy * 0.35 - cs * 1.2) + 'px) scale(1.25)', opacity: 1, offset: 0.4 }, { transform: 'translate(' + (x0 + dx) + 'px, ' + (y0 + dy) + 'px) scale(0.55)', opacity: 0.9 }], { duration: 560, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', fill: 'both' });
@@ -1055,7 +1049,7 @@
     if (G.mode !== 'end') { G.hist.push(snapshot()); if (G.hist.length > 80) G.hist.shift(); }
     const Pc = P[pid], owner = G.tid[s], sm = simulate(s, r, c), res = sm.res, before = G.st, ownB = G.own.slice();
     const placed = Pc.cells.map((q) => (r + q[0]) * 8 + c + q[1]);
-    placed.forEach((k) => { G.own[k] = owner; G.col[k] = owner % 6; });
+    placed.forEach((k) => { G.own[k] = owner; G.col[k] = Pc.col; });
     G.st = res.st; G.tray[s] = -1; G.tid[s] = 0; G.used++; G.moves++; G.lines += res.lines;
     syncCells();
     const clean = res.lines > 0 && BB.count(G.st.R) === 0;
@@ -1200,7 +1194,7 @@
       if (t) { t.classList.remove('wob'); void t.offsetWidth; t.classList.add('wob'); }
       const q = cellCenter(k); pt.sparkle(q[0], q[1], 10, 140, ['#9aa5b4', '#ffffff', '#c9d1dc']);
     } else {
-      clearFx([k], before, ownB);
+      clearFx([k], before);
       if (kd === 'G') gemFly(k, before, ownB, 120);
       renderBoard();
     }
@@ -1358,7 +1352,7 @@
     G.st = nx; G.cont = true; syncCells();
     G.over = !anyFits();
     if (G.over) { deal(); G.over = !anyFits(); }
-    clearFx(list.filter((k) => kindAt(before, k)), before, ownB);
+    clearFx(list.filter((k) => kindAt(before, k)), before);
     const g0 = G;
     sleep(300 + list.length * 20).then(() => {
       busy = false;
@@ -1529,10 +1523,9 @@
     return t;
   }
   function modeArt(list, owner) {
-    const g = el('div', 'mode-art'), pc = list.filter((q) => q[2] !== 'S').map((q) => [q[0], q[1]]);
+    const g = el('div', 'mode-art');
     list.forEach((q) => {
-      const j = q[2] === 'S' ? '' : pieceJoins(pc, pc.findIndex((x) => x[0] === q[0] && x[1] === q[1]));
-      const t = mkTile(owner, q[2], j);
+      const t = mkTile(OCOL[((owner % 6) + 6) % 6], q[2]);
       t.style.gridRow = String(q[0] + 1); t.style.gridColumn = String(q[1] + 1);
       g.append(t);
     });

@@ -54,6 +54,12 @@ button{font:inherit;color:inherit}
 .board, .cell{position:relative}
 .lfx.mass{z-index:1}
 .lfx.mass .halo{opacity:.55}
+.tile.bk{--shade:0 0 0 transparent;--drop:0 0 0 transparent;width:var(--s);height:var(--s);margin:0;background:var(--spr) 50% / 100% 100% no-repeat}
+.tile.bk>.gm{position:absolute;inset:0;background:var(--gem) 50% / 100% 100% no-repeat;animation:gem-bob 1.05s ease-in-out var(--gd, 0s) infinite alternate;pointer-events:none}
+.tile.bk>.gm:after{content:"";position:absolute;left:47.5%;top:22.7%;width:26%;height:26%;background:var(--spk) 50% / 100% 100% no-repeat;opacity:0;animation:gem-spark 2.6s linear var(--gd, 0s) infinite}
+.flygem.og{background:var(--gem) 50% / 100% 100% no-repeat;filter:drop-shadow(0 0 8px #bff9ff)}
+@keyframes gem-bob{from {transform:translateY(-2%)} to {transform:translateY(2%)}}
+@keyframes gem-spark{0%, 52% {opacity:0;transform:scale(0)} 76% {opacity:1;transform:scale(1)} to {opacity:0;transform:scale(0)}}
 .tile.ms{background:none;box-shadow:none}
 .tile.ms .l{color:#fff;text-shadow:0 1px 3px rgba(20, 6, 40, .8)}
 .tile.ms.b1 .l, .tile.ms.b5 .l{color:#5a2a00;text-shadow:0 0 4px rgba(255, 255, 255, .9)}
