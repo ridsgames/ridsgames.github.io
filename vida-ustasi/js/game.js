@@ -664,13 +664,14 @@
   const ovOpen = () => !!document.querySelector('.ov:not([hidden])');
   const tenths = () => Math.min(99999, Math.max(10, Math.round(G.tm * 10)));
   const clock = (d) => { const sn = Math.floor(d / 10); return Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0') + '.' + (d % 10); };
+  const pid = (id) => 'vu-' + (id > 10 && id <= 60 ? id + 100 : id);
   const LB = window.RidsSiralama ? RidsSiralama({
-    panolar: [{ id: 'vu-gunluk-' + today().replace(/-/g, ''), tr: 'Günün Bulmacası', en: 'Daily Puzzle' }, ...LEVELS.map((L) => ({ id: 'vu-' + L.id, tr: 'Bölüm ' + L.id, en: 'Level ' + L.id }))],
+    panolar: [{ id: 'vu-gunluk-' + today().replace(/-/g, ''), tr: 'Günün Bulmacası', en: 'Daily Puzzle' }, ...LEVELS.map((L) => ({ id: pid(L.id), tr: 'Bölüm ' + L.id, en: 'Level ' + L.id }))],
     renk: '#e8590c',
     bicim: (k, dl) => RidsSiralama.sure(k.d) + (k.p > 1 ? ' · ' + (k.p - 1) + (dl === 'en' ? ' help' : ' yardım') : ''),
     olay: (ad) => say('siralama/' + ad, 'sıralama: ' + ad),
   }) : null;
-  const lbBoard = (d) => d.kind === 'lv' ? 'vu-' + d.id : 'vu-gunluk-' + d.d.replace(/-/g, '');
+  const lbBoard = (d) => d.kind === 'lv' ? pid(d.id) : 'vu-gunluk-' + d.d.replace(/-/g, '');
 
   function start(def) {
     board.setCat('');
@@ -966,7 +967,7 @@
     list.innerHTML = '<p class="recNone">Yükleniyor…</p>';
     const ids = LEVELS.slice(ti * GROUP, (ti + 1) * GROUP).map((L) => L.id), dk = 'vu-gunluk-' + today().replace(/-/g, '');
     let res;
-    try { res = await Promise.all([dk, ...ids.map((id) => 'vu-' + id)].map((b) => LB.tumListe(b))); }
+    try { res = await Promise.all([dk, ...ids.map(pid)].map((b) => LB.tumListe(b))); }
     catch (e) {
       if (no !== recNo) return;
       list.innerHTML = '<p class="recNone">Sıralama yüklenemedi.<br><button type="button" class="btn recRetry"><span>Tekrar dene</span></button></p>';
@@ -988,7 +989,7 @@
     };
     const wd = 100 + (new Date().getDay() + 6) % 7 + 1;
     add(res[0], dk, 'Günün', catSrc(wd, true));
-    ids.forEach((id, k) => add(res[k + 1], 'vu-' + id, String(id), catSrc(id, true)));
+    ids.forEach((id, k) => add(res[k + 1], pid(id), String(id), catSrc(id, true)));
     list.innerHTML = '';
     if (n) list.appendChild(box); else list.innerHTML = '<p class="recNone">Bu bölümleri henüz kimse sıralamaya girerek bitirmedi.</p>';
   }
