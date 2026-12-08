@@ -368,9 +368,10 @@
     return Math.round(res.cells * UNIT * TIER_M[tierOf(res.lines)] * ((bm || 1) + clean) * (1 + (streak || 0)));
   }
 
-  function clearPlan(st, rng, maxL, maxE) {
+  function clearPlan(st, rng, maxL, maxE, bal) {
     const R = st.R;
     if (!count(R)) return null;
+    if (bal && cover(R) > maxL) return null;
     let colsUsed = 0;
     for (let i = 0; i < N; i++) colsUsed |= R[i];
     const cand = [];
@@ -400,7 +401,8 @@
       let seen = 0, got = null;
       tile(E, 3, [], (mv) => {
         if (++seen > 40) return true;
-        if (mv.filter((m) => PIECES[m[0]].n === 1).length > 1) return false;
+        const ids = mv.map((m) => m[0]);
+        if (bal && ids.length === 3 ? !balanced(ids) : ids.filter((id) => PIECES[id].n === 1).length > 1) return false;
         if (!clearsAll(st, mv)) return false;
         got = mv; return true;
       });
@@ -440,7 +442,130 @@
     return false;
   }
 
-  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score, TIER_M, tierOf, clearPlan, UNIT, GEM_PTS, HIT_PTS, LEFT_PTS };
+  const HW = [1.5, 5, 6, 6, 5, 6, 7, 5, 4, 3, 3, 2, 3];
+  const HPOOL = (function () {
+    const a = [];
+    FAM.forEach((f, fi) => {
+      const per = HW[fi] / f.s.length;
+      PIECES.forEach((P) => { if (P.f === fi) a.push([P.id, per]); });
+    });
+    let t = 0; for (const x of a) t += x[1];
+    return { a, t };
+  })();
+  function drawH(rng) {
+    const x = rng.f() * HPOOL.t;
+    let acc = 0;
+    for (const e of HPOOL.a) { acc += e[1]; if (x < acc) return e[0]; }
+    return HPOOL.a[HPOOL.a.length - 1][0];
+  }
+  const dirOf = (id) => Math.sign(PIECES[id].w - PIECES[id].h);
+  function balanced(ids) {
+    let one = 0, h = 0, v = 0;
+    for (const id of ids) {
+      if (PIECES[id].n === 1) one++;
+      const d = dirOf(id);
+      if (d > 0) h++; else if (d < 0) v++;
+    }
+    return one <= 1 && h < ids.length && v < ids.length;
+  }
+  function pickShapes(st, rng, pre) {
+    pre = pre || [];
+    let keep = null, t = [];
+    for (let k = 0; k < 40; k++) {
+      t = pre.slice();
+      while (t.length < 3) t.push(drawH(rng));
+      if (balanced(t)) {
+        if (pre.length || canAll(st, t)) return t;
+        keep = t;
+      }
+    }
+    return keep || t;
+  }
+  const NN = [[{ h: 3, w: 3, m: [7, 7, 7] }, 14], [{ h: 1, w: 5, m: [31] }, 7], [{ h: 5, w: 1, m: [1, 1, 1, 1, 1] }, 7], [{ h: 2, w: 3, m: [7, 7] }, 4], [{ h: 3, w: 2, m: [3, 3, 3] }, 4]];
+  function space(R) {
+    let t = 0;
+    for (let i = 0; i < N; i++) {
+      const x = R[i], up = i ? R[i - 1] : FULL, dn = i < N - 1 ? R[i + 1] : FULL;
+      for (let j = 0; j < N; j++) {
+        const b = 1 << j;
+        if (x & b) continue;
+        t += 1;
+        let o = 0;
+        if (!(up & b)) o++;
+        if (!(dn & b)) o++;
+        if (j > 0 && !(x & (b >> 1))) o++;
+        if (j < N - 1 && !(x & (b << 1))) o++;
+        if (o === 0) t -= 6; else if (o === 1) t -= 2;
+      }
+      t -= 0.6 * pop8((x ^ (x >> 1)) & 0x7f);
+      if (i < N - 1) t -= 0.6 * pop8(x ^ R[i + 1]);
+    }
+    const st = { R };
+    for (const e of NN) if (anyFit(st, e[0])) t += e[1];
+    return t;
+  }
+  function cover(R) {
+    const mt = [-1, -1, -1, -1, -1, -1, -1, -1];
+    const aug = (r, seen) => {
+      for (let j = 0; j < N; j++) {
+        if (!(R[r] & (1 << j)) || seen[j]) continue;
+        seen[j] = 1;
+        if (mt[j] < 0 || aug(mt[j], seen)) { mt[j] = r; return true; }
+      }
+      return false;
+    };
+    let s = 0;
+    for (let r = 0; r < N; r++) if (aug(r, [0, 0, 0, 0, 0, 0, 0, 0])) s++;
+    return s;
+  }
+  function setValue(st, ids) {
+    let s = st, n = 0;
+    const left = ids.slice();
+    for (let step = 0; step < 3; step++) {
+      let best = null;
+      for (let k = 0; k < left.length; k++) {
+        if (left[k] < 0) continue;
+        const P = PIECES[left[k]];
+        for (let r = 0; r + P.h <= N; r++) for (let c = 0; c + P.w <= N; c++) {
+          if (!fits(s, P, r, c)) continue;
+          const res = place(s, P, r, c), q = res.lines * 100 + space(res.st.R) * 0.5;
+          if (!best || q > best.q) best = { q, k, st: res.st, g: res.lines * 100 };
+        }
+      }
+      if (!best) { n -= 1000; break; }
+      n += best.g; s = best.st; left[best.k] = -1;
+    }
+    return n + space(s.R) - cover(s.R) * 40 - count(s.R) * 2;
+  }
+  function dealH(st, rng, o) {
+    const help = (o.deals || 0) < 5 && !o.stage, wet = (o.dry || 0) >= 2, f = count(st.R);
+    const pl = f && f <= (wet ? 34 : 24) ? clearPlan(st, rng, wet ? 5 : 4, wet ? 27 : 20, true) : null;
+    if (pl) {
+      const t = pickShapes(st, rng, pl);
+      for (let i = t.length - 1; i > 0; i--) { const j = rng.i(i + 1), x = t[i]; t[i] = t[j]; t[j] = x; }
+      return { t, dry: 0 };
+    }
+    let best = null, bv = -Infinity;
+    for (let k = 0; k < (help ? 6 : 1); k++) {
+      const t = pickShapes(st, rng);
+      if (!help) { best = t; break; }
+      const v = setValue(st, t);
+      if (v > bv) { bv = v; best = t; }
+    }
+    return { t: best, dry: (o.dry || 0) + 1 };
+  }
+  function densest(st, n) {
+    n = n || 4;
+    let best = -1, at = [0, 0];
+    for (let r = 0; r + n <= N; r++) for (let c = 0; c + n <= N; c++) {
+      let k = 0;
+      for (let i = 0; i < n; i++) k += pop8((st.R[r + i] >> c) & ((1 << n) - 1));
+      if (k > best) { best = k; at = [r, c]; }
+    }
+    return at;
+  }
+
+  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score, TIER_M, tierOf, clearPlan, UNIT, GEM_PTS, HIT_PTS, LEFT_PTS, drawH, balanced, pickShapes, space, cover, setValue, dealH, densest };
   root.BB = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
