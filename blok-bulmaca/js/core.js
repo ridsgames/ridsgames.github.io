@@ -65,13 +65,14 @@
     let colM = FULL, rows = [], cols = [];
     for (let i = 0; i < N; i++) { colM &= R[i]; if (R[i] === FULL) rows.push(i); }
     for (let j = 0; j < N; j++) if (colM & (1 << j)) cols.push(j);
-    const res = { st: o, rows, cols, lines: rows.length + cols.length, gems: 0, hits: 0, broke: 0, hit: null };
+    const res = { st: o, rows, cols, lines: rows.length + cols.length, cells: 0, gems: 0, hits: 0, broke: 0, hit: null };
     if (!res.lines) return res;
     const hit = [];
     for (let i = 0; i < N; i++) {
       const h = (R[i] === FULL ? FULL : 0) | colM;
       hit.push(h);
       if (!h) continue;
+      res.cells += pop8(h);
       const sh = o.S[i] & h, kh = o.K[i] & h;
       res.gems += pop8(o.G[i] & h);
       res.hits += pop8(sh) + pop8(kh);
@@ -278,7 +279,7 @@
         sc += Pc.n;
         if (res.lines) {
           combo++; miss = 0;
-          sc += score(res.lines, combo) + res.gems * 50 + (res.hits + res.broke) * 25;
+          sc += score(res, combo) + res.gems * 50 + (res.hits + res.broke) * 25;
           if (count(st.R) === 0) sc += 300;
         } else { miss++; if (miss >= 3) combo = 0; }
         if (goalDone(lv.goal, st, lines)) return out(used);
@@ -359,9 +360,83 @@
     return s;
   }
 
-  function score(lines, combo) { return lines ? 10 * lines * (lines + 1) / 2 * Math.max(1, combo) : 0; }
+  const TIER_M = [2, 3, 4, 6, 8, 12];
+  const tierOf = (lines) => Math.max(0, Math.min(5, lines - 1));
+  function score(res, combo) { return res.lines ? res.cells * TIER_M[tierOf(res.lines)] * Math.max(1, combo) : 0; }
 
-  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score };
+  function clearPlan(st, rng, maxL, maxE) {
+    const R = st.R;
+    if (!count(R)) return null;
+    let colsUsed = 0;
+    for (let i = 0; i < N; i++) colsUsed |= R[i];
+    const cand = [];
+    for (let i = 0; i < N; i++) if (R[i]) cand.push(i);
+    for (let j = 0; j < N; j++) if (colsUsed & (1 << j)) cand.push(N + j);
+    const sets = [];
+    const walk = (from, cur) => {
+      if (cur.length) sets.push(cur);
+      if (cur.length >= maxL) return;
+      for (let x = from; x < cand.length; x++) walk(x + 1, cur.concat([cand[x]]));
+    };
+    walk(0, []);
+    for (let i = sets.length - 1; i > 0; i--) { const j = rng.i(i + 1), t = sets[i]; sets[i] = sets[j]; sets[j] = t; }
+    for (const ln of sets) {
+      const U = [0, 0, 0, 0, 0, 0, 0, 0];
+      for (const x of ln) {
+        if (x < N) U[x] = FULL;
+        else for (let i = 0; i < N; i++) U[i] |= 1 << (x - N);
+      }
+      let ok = true, holes = 0;
+      const E = [0, 0, 0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < N; i++) {
+        if (R[i] & ~U[i]) { ok = false; break; }
+        E[i] = U[i] & ~R[i]; holes += pop8(E[i]);
+      }
+      if (!ok || !holes || holes > maxE) continue;
+      let seen = 0, got = null;
+      tile(E, 3, [], (mv) => {
+        if (++seen > 40) return true;
+        if (mv.filter((m) => PIECES[m[0]].n === 1).length > 1) return false;
+        if (!clearsAll(st, mv)) return false;
+        got = mv; return true;
+      });
+      if (got) return got.map((m) => m[0]);
+    }
+    return null;
+  }
+  function tile(E, left, acc, on) {
+    let r0 = -1;
+    for (let i = 0; i < N; i++) if (E[i]) { r0 = i; break; }
+    if (r0 < 0) return on(acc);
+    if (!left) return false;
+    const c0 = 31 - Math.clz32(E[r0] & -E[r0]);
+    for (const P of PIECES) {
+      const fc = P.cells[0], r = r0 - fc[0], c = c0 - fc[1];
+      if (r < 0 || c < 0 || r + P.h > N || c + P.w > N) continue;
+      let fit = true;
+      for (let i = 0; i < P.h; i++) { const m = P.m[i] << c; if ((E[r + i] & m) !== m) { fit = false; break; } }
+      if (!fit) continue;
+      const E2 = E.slice();
+      for (let i = 0; i < P.h; i++) E2[r + i] &= ~(P.m[i] << c);
+      if (tile(E2, left - 1, acc.concat([[P.id, r, c]]), on)) return true;
+    }
+    return false;
+  }
+  function clearsAll(st, mv) {
+    const perm = (a) => (a.length <= 1 ? [a] : a.reduce((o, x, i) => o.concat(perm(a.slice(0, i).concat(a.slice(i + 1))).map((p) => [x].concat(p))), []));
+    for (const ord of perm(mv)) {
+      let s = st, ok = true;
+      for (const m of ord) {
+        const P = PIECES[m[0]];
+        if (!fits(s, P, m[1], m[2])) { ok = false; break; }
+        s = place(s, P, m[1], m[2]).st;
+      }
+      if (ok && !count(s.R)) return true;
+    }
+    return false;
+  }
+
+  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score, TIER_M, tierOf, clearPlan };
   root.BB = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

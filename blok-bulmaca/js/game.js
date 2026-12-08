@@ -17,6 +17,23 @@
     { name: 'Uzay', en: 'Space', g: ['#0b0a2a', '#2b1f6b', '#6a3fb0'], bok: ['#9ef0ff', '#c4a8ff', '#ff9ef0'], pan: ['#141038', '#0a0820'] },
   ];
   const ENDTH = { g: ['#1a1240', '#3b2483', '#7a3fb8'], bok: ['#ffd43b', '#ff6fb5', '#4dabf7'], pan: ['#1a1240', '#0e0928'] };
+  const END_THEMES = [
+    ENDTH,
+    { g: ['#04213a', '#0b5394', '#1fb5c9'], bok: ['#7ee8fa', '#ffd43b', '#80ffdb'], pan: ['#062a4a', '#03182c'] },
+    { g: ['#3a0a2c', '#9c1f5e', '#ff7a8a'], bok: ['#ffd6e7', '#ffd43b', '#ffa94d'], pan: ['#4a0f36', '#2a061e'] },
+    { g: ['#062a1c', '#11704a', '#7bd389'], bok: ['#c3fae8', '#ffe066', '#b2f2bb'], pan: ['#0a3324', '#051d14'] },
+    { g: ['#05060f', '#141a3a', '#2c2f6b'], bok: ['#e5dbff', '#74c0fc', '#ffd43b'], pan: ['#0d0f26', '#05060f'] },
+  ];
+  const endTheme = (sg) => END_THEMES[sg % END_THEMES.length];
+  const TIERS = [
+    { tr: 'Altın', en: 'Gold', c: ['#fff3a3', '#ffd43b', '#f59f00'], hi: '#ffe066' },
+    { tr: 'Lav', en: 'Lava', c: ['#ffe8a3', '#ff6b35', '#d9230f'], hi: '#ff8c42' },
+    { tr: 'Gökkuşağı', en: 'Rainbow', c: ['#ff4d5e', '#ffd43b', '#51cf66', '#4dabf7', '#b06cf0'], hi: '#ffffff', rb: 1 },
+    { tr: 'Kozmik', en: 'Cosmic', c: ['#f3d9fa', '#b197fc', '#7048e8'], hi: '#b197fc' },
+    { tr: 'Nova', en: 'Nova', c: ['#ffffff', '#99e9f2', '#22b8cf'], hi: '#66d9e8' },
+    { tr: 'Efsane', en: 'Legend', c: ['#ffd43b', '#ff6fb5', '#845ef7', '#4dabf7', '#ffd43b'], hi: '#ffd43b', rb: 1 },
+  ];
+  const tierName = (ti) => TX(TIERS[ti].tr, TIERS[ti].en);
   const GROUP = 25;
   const themeOf = (i) => THEMES[Math.min(THEMES.length - 1, Math.floor(i / GROUP))];
   const HAM_COST = 40, SWAP_COST = 30, MORE_COST = 50;
@@ -82,6 +99,13 @@
     lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.98, 0.26, 0.07, 'triangle', i * 0.14)); },
     buy: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.12, 0.07, 'triangle', i * 0.06)); },
     smash: () => { noise(0.2, 0.16, 900, 0, 0.8); tone(140, 60, 0.18, 0.12, 'triangle'); },
+    tier: (ti) => {
+      if (ti >= 1) tone(110, 45, 0.35 + ti * 0.05, 0.1 + ti * 0.015, 'sine');
+      if (ti >= 2) [1318, 1568, 2093, 2637].slice(0, ti).forEach((f, i) => tone(f, f * 1.02, 0.22, 0.035, 'sine', 0.12 + i * 0.05));
+      if (ti >= 3) noise(0.5, 0.06, 5200, 0.05, 0.5);
+      if (ti >= 4) [262, 330, 392, 523].forEach((f) => tone(f, f, 0.6, 0.035, 'sawtooth', 0.08));
+    },
+    stage: () => { [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f, f, 0.26, 0.07, 'triangle', i * 0.07)); noise(0.6, 0.05, 4000, 0.1, 0.6); },
   };
 
   let screen = 'home';
@@ -160,9 +184,19 @@
     c.lineWidth = Math.max(3, size * 0.2); c.strokeStyle = INK; c.strokeText(txt, x, y + size * 0.06);
     c.fillStyle = fill; c.fillText(txt, x, y);
   }
+  function tierFill(c, T, x0, y0, x1, y1, t) {
+    if (T.rb) {
+      const w = x1 - x0, off = ((t * 0.6) % 1) * w, g = c.createLinearGradient(x0 - off, 0, x0 - off + w * 2, 0), n = T.c.length;
+      for (let i = 0; i <= n * 2; i++) g.addColorStop(i / (n * 2), T.c[i % n]);
+      return g;
+    }
+    const g = c.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, T.c[0]); g.addColorStop(0.5, T.c[1]); g.addColorStop(1, T.c[2]);
+    return g;
+  }
 
   function View(cv, demo) {
-    const V = { cv, c: cv.getContext('2d'), demo, w: 0, h: 0, d: 1, cs: 20, bx: 0, by: 0, pad: 4, ts: 10, ty: 0, slotX: [0, 0, 0], slotW: 0, fx: [], parts: [], texts: [], pop: new Float32Array(64), crack: new Float32Array(64), shake: 0, trayT: [1, 1, 1], praise: null, theme: THEMES[0], grey: -1 };
+    const V = { cv, c: cv.getContext('2d'), demo, w: 0, h: 0, d: 1, cs: 20, bx: 0, by: 0, pad: 4, ts: 10, ty: 0, slotX: [0, 0, 0], slotW: 0, fx: [], parts: [], texts: [], rings: [], bands: [], shout: null, flash: null, pop: new Float32Array(64), crack: new Float32Array(64), shake: 0, trayT: [1, 1, 1], praise: null, theme: THEMES[0], grey: -1 };
     V.resize = function () {
       const r = cv.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1);
       V.w = r.width; V.h = r.height; V.d = d;
@@ -200,12 +234,20 @@
     };
     V.say = function (txt, x, y, size, col) { V.texts.push({ txt, x, y, size: size || V.cs * 0.7, col: col || '#fff', t: 0, dur: 1.0 }); };
     V.praiseSet = function (txt, col) { V.praise = { txt, col: col || '#ffe066', t: 0 }; };
+    V.shoutSet = function (txt, sub, ti, subCol) { V.shout = { txt, sub: sub || '', ti, t: 0, sc: subCol || '#fff' }; V.praise = null; };
+    V.ring = function (x, y, col, r1, dur) { V.rings.push({ x, y, col, r1: r1 || V.cs * 4, t: 0, dur: dur || 0.5 }); };
+    V.band = function (rows, cols, ti) { V.bands.push({ rows: rows.slice(), cols: cols.slice(), ti, t: 0, dur: 0.75 }); };
+    V.clearFx = function () { V.fx.length = 0; V.parts.length = 0; V.texts.length = 0; V.rings.length = 0; V.bands.length = 0; V.praise = null; V.shout = null; V.flash = null; V.grey = -1; };
     V.step = function (dt) {
       for (let k = 0; k < 64; k++) { if (V.pop[k] > 0) V.pop[k] = Math.max(0, V.pop[k] - dt); if (V.crack[k] > 0) V.crack[k] = Math.max(0, V.crack[k] - dt); }
       for (let i = V.fx.length - 1; i >= 0; i--) { const f = V.fx[i]; f.t += dt; if (f.t > f.dur) V.fx.splice(i, 1); }
       for (let i = V.parts.length - 1; i >= 0; i--) { const p = V.parts[i]; p.life -= dt; if (p.life <= 0) { V.parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
       for (let i = V.texts.length - 1; i >= 0; i--) { const t = V.texts[i]; t.t += dt; if (t.t > t.dur) V.texts.splice(i, 1); }
       if (V.praise) { V.praise.t += dt; if (V.praise.t > 1.3) V.praise = null; }
+      if (V.shout) { V.shout.t += dt; if (V.shout.t > 1.5) V.shout = null; }
+      if (V.flash) { V.flash.t += dt; if (V.flash.t > V.flash.dur) V.flash = null; }
+      for (let i = V.rings.length - 1; i >= 0; i--) { const g = V.rings[i]; g.t += dt; if (g.t > g.dur) V.rings.splice(i, 1); }
+      for (let i = V.bands.length - 1; i >= 0; i--) { const g = V.bands[i]; g.t += dt; if (g.t > g.dur) V.bands.splice(i, 1); }
       for (let k = 0; k < 3; k++) if (V.trayT[k] < 1) V.trayT[k] = Math.min(1, V.trayT[k] + dt * 3.2);
       V.shake = Math.max(0, V.shake - dt * 2.2);
     };
@@ -277,8 +319,21 @@
         c.save(); c.translate(x0 + cs / 2, y0 + cs / 2 - q * cs * 0.3); c.rotate(rot);
         c.globalAlpha = 1 - q * 0.6;
         c.drawImage(f.img, -s / 2, -s / 2, s, s);
-        if (q < 0.4) { c.globalAlpha = 0.8 * (1 - q / 0.4); c.fillStyle = '#fff'; rr(c, -s / 2, -s / 2, s, s, s * 0.2); c.fill(); }
+        if (q < 0.4) { c.globalAlpha = 0.8 * (1 - q / 0.4); c.fillStyle = f.fl || '#fff'; rr(c, -s / 2, -s / 2, s, s, s * 0.2); c.fill(); }
         c.restore(); c.globalAlpha = 1;
+      }
+      for (const g of V.bands) {
+        const q = g.t / g.dur, T = TIERS[g.ti], a = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85, ex = cs * 0.18 * (1 + q);
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(0, a) * 0.75;
+        c.shadowColor = T.hi; c.shadowBlur = cs * 0.8;
+        for (const r of g.rows) { const y = V.by + r * cs; c.fillStyle = tierFill(c, T, V.bx, y - ex, V.bx + B, y + cs + ex, t); rr(c, V.bx - ex, y - ex, B + ex * 2, cs + ex * 2, cs * 0.3); c.fill(); }
+        for (const j of g.cols) { const x = V.bx + j * cs; c.fillStyle = tierFill(c, T, x - ex, V.by, x + cs + ex, V.by + B, t); rr(c, x - ex, V.by - ex, cs + ex * 2, B + ex * 2, cs * 0.3); c.fill(); }
+        c.restore();
+      }
+      if (V.flash) {
+        const q = V.flash.t / V.flash.dur;
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.45 * (1 - q);
+        c.fillStyle = V.flash.col; rr(c, V.bx - pad, V.by - pad, B + pad * 2, B + pad * 2, pad * 1.8); c.fill(); c.restore();
       }
       if (S.tray) {
         for (let k = 0; k < 3; k++) {
@@ -306,6 +361,12 @@
         drawPiece(c, Pc, cx - Pc.w * s / 2, cy - Pc.h * s / 2, s);
         c.restore();
       }
+      for (const g of V.rings) {
+        const q = g.t / g.dur, e = easeOut(q);
+        c.save(); c.globalAlpha = 1 - q; c.strokeStyle = g.col; c.lineWidth = cs * 0.28 * (1 - q) + 1;
+        c.shadowColor = g.col; c.shadowBlur = cs * 0.5;
+        c.beginPath(); c.arc(g.x, g.y, cs * 0.4 + (g.r1 - cs * 0.4) * e, 0, 7); c.stroke(); c.restore();
+      }
       for (const p of V.parts) {
         c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = Math.min(1, p.life / p.max * 1.6);
         c.fillStyle = p.col; c.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); c.restore();
@@ -321,6 +382,20 @@
         const q = V.praise.t / 1.3, sc = q < 0.2 ? easeBack(q / 0.2) : 1;
         c.globalAlpha = q > 0.75 ? 1 - (q - 0.75) / 0.25 : 1;
         textOut(c, V.praise.txt, V.bx + B / 2, V.by + B * 0.42 - q * cs * 0.5, cs * 1.05 * sc, V.praise.col);
+        c.globalAlpha = 1;
+      }
+      if (V.shout) {
+        const H = V.shout, T = TIERS[H.ti], q = H.t / 1.5, sc = q < 0.16 ? easeBack(q / 0.16) : 1 + (q - 0.16) * 0.06;
+        const size = Math.min(cs * (1.05 + H.ti * 0.1), B / Math.max(4, H.txt.length * 0.62)) * sc, cx = V.bx + B / 2, cy = V.by + B * 0.4 - q * cs * 0.45;
+        c.globalAlpha = q > 0.78 ? 1 - (q - 0.78) / 0.22 : 1;
+        c.font = '800 ' + Math.round(size) + 'px "Baloo 2", system-ui, sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+        const w = c.measureText(H.txt).width;
+        c.save(); c.shadowColor = T.hi; c.shadowBlur = size * (0.35 + H.ti * 0.08);
+        c.lineWidth = Math.max(4, size * 0.24); c.strokeStyle = INK; c.strokeText(H.txt, cx, cy + size * 0.06); c.restore();
+        c.fillStyle = tierFill(c, T, cx - w / 2, cy - size / 2, cx + w / 2, cy + size / 2, t); c.fillText(H.txt, cx, cy);
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.save(); c.beginPath(); c.rect(cx - w / 2, cy - size * 0.5, w, size * 0.32); c.clip(); c.fillText(H.txt, cx, cy); c.restore();
+        if (H.sub) textOut(c, H.sub, cx, cy + size * 0.85, size * 0.48, H.sc);
         c.globalAlpha = 1;
       }
       c.restore();
@@ -405,7 +480,7 @@
     G = { def, mode: def.kind, st: fb.st, col: fb.col, tray: [-1, -1, -1], rng: new BB.Rng(def.seed), used: 0, lines: 0, bonus: 0, hist: [], tm: 0, over: false, won: false, tool: null, score: 0, combo: 0, miss: 0, maxCombo: 0, fit: [true, true, true] };
     G.gem0 = BB.count(fb.st.G); G.st0 = BB.count(fb.st.S) * 2 + BB.count(fb.st.K);
     drag = null; ret = null;
-    view.fx.length = 0; view.parts.length = 0; view.texts.length = 0; view.praise = null; view.grey = -1; view.pop.fill(0); view.crack.fill(0);
+    view.clearFx(); view.pop.fill(0); view.crack.fill(0);
     view.theme = def.theme; setTheme(def.theme);
     newTray(true);
     $('lvName').textContent = def.title;
@@ -456,10 +531,11 @@
     const R = !fresh && save.run;
     let st, col;
     if (R && R.b) { const fb = BB.fromStr(R.b); st = fb.st; col = fb.col; } else { st = BB.empty(); col = new Array(64).fill(-1); }
-    G = { def: { kind: 'end', theme: ENDTH }, mode: 'end', st, col, tray: [-1, -1, -1], rng: null, used: 0, lines: R ? R.ln || 0 : 0, bonus: 0, hist: [], tm: 0, over: false, won: false, tool: null, score: R ? R.sc || 0 : 0, combo: R ? R.cb || 0 : 0, miss: R ? R.ms || 0 : 0, maxCombo: R ? R.mc || 0 : 0, fit: [true, true, true] };
+    G = { def: { kind: 'end', theme: ENDTH }, mode: 'end', st, col, tray: [-1, -1, -1], rng: null, used: 0, lines: R ? R.ln || 0 : 0, bonus: 0, hist: [], tm: 0, over: false, won: false, tool: null, score: R ? R.sc || 0 : 0, combo: R ? R.cb || 0 : 0, miss: R ? R.ms || 0 : 0, maxCombo: R ? R.mc || 0 : 0, stage: R ? R.sg || 0 : 0, dry: R ? R.dr || 0 : 0, fit: [true, true, true] };
     drag = null; ret = null;
-    view.fx.length = 0; view.parts.length = 0; view.texts.length = 0; view.praise = null; view.grey = -1; view.pop.fill(0); view.crack.fill(0);
-    view.theme = ENDTH; setTheme(ENDTH);
+    view.clearFx(); view.pop.fill(0); view.crack.fill(0);
+    const eth = endTheme(G.stage);
+    view.theme = eth; setTheme(eth);
     if (R && R.t && R.t.length === 3 && R.t.some((x) => x >= 0)) { G.tray = R.t.slice(); view.trayT = [0, 0, 0]; } else newTray(true);
     $('lvName').textContent = TX('Sonsuz', 'Endless');
     $('tools').hidden = true; $('restartBtn').hidden = false;
@@ -477,6 +553,17 @@
     const tier = (fill > 34 && sc < 8000) || sc < 1000 ? 0 : sc < 4000 ? 1 : 2;
     const pReq = sc < 2000 ? 1 : Math.max(0.35, 1 - (sc - 2000) / 27000);
     const rng = new BB.Rng((Math.random() * 4294967296) >>> 0);
+    const wet = (G.dry || 0) >= 2;
+    const pl = fill > 0 && fill <= (wet ? 34 : 24) ? BB.clearPlan(G.st, rng, wet ? 5 : 4, wet ? 27 : 20) : null;
+    if (pl) {
+      G.dry = 0;
+      const t = pl.slice();
+      for (let a = 0; t.length < 3 && a < 30; a++) { const x = BB.draw(rng, tier); if (BB.canAll(G.st, t.concat([x]))) t.push(x); }
+      while (t.length < 3) t.push(BB.draw(rng, 0));
+      for (let i = t.length - 1; i > 0; i--) { const j = rng.i(i + 1), x = t[i]; t[i] = t[j]; t[j] = x; }
+      return t;
+    }
+    G.dry = (G.dry || 0) + 1;
     if (Math.random() < pReq) return BB.tray(G.st, rng, tier, 14);
     return [BB.draw(rng, tier), BB.draw(rng, tier), BB.draw(rng, tier)];
   }
@@ -498,7 +585,7 @@
   function checkFit() { for (let k = 0; k < 3; k++) G.fit[k] = G.tray[k] < 0 || BB.anyFit(G.st, P[G.tray[k]]); }
   function saveRun() {
     if (!G || G.mode !== 'end') return;
-    save.run = G.over ? null : { b: BB.toStr(G.st, G.col), t: G.tray.slice(), sc: G.score, cb: G.combo, ms: G.miss, ln: G.lines, mc: G.maxCombo };
+    save.run = G.over ? null : { b: BB.toStr(G.st, G.col), t: G.tray.slice(), sc: G.score, cb: G.combo, ms: G.miss, ln: G.lines, mc: G.maxCombo, sg: G.stage || 0, dr: G.dry || 0 };
     store();
   }
 
@@ -507,7 +594,7 @@
     if (G.mode === 'end') {
       $('lvGoal').textContent = TX('En iyi: ', 'Best: ') + Math.max(save.best, G.score);
       gb.className = 'goalBar end';
-      gb.innerHTML = '<b class="scoreN" id="scoreN">' + G.score + '</b>' + (G.combo >= 2 ? '<span class="comboChip">' + TX('Kombo x', 'Combo x') + G.combo + '</span>' : '');
+      gb.innerHTML = (G.stage ? '<span class="stageChip" id="stageChip">' + TX('Tahta ×', 'Board ×') + (1 + G.stage) + '</span>' : '') + '<b class="scoreN" id="scoreN">' + G.score + '</b>' + (G.combo >= 2 ? '<span class="comboChip">' + TX('Kombo ×', 'Combo ×') + G.combo + '</span>' : '');
       return;
     }
     const d = G.def, left = d.lim + G.bonus - G.used, L = BB.goalLeft(d.goal, G.st, G.lines);
@@ -546,8 +633,8 @@
     const r = e.getBoundingClientRect();
     return [r.left + r.width * 0.25 - cr.left, r.top + r.height / 2 - cr.top];
   }
-  function applyClear(before, res, pk) {
-    const hit = res.hit, cs = view.cs;
+  function applyClear(before, res, pk, ti) {
+    const hit = res.hit, cs = view.cs, T = TIERS[ti || 0], tc = () => T.c[(Math.random() * T.c.length) | 0];
     if (!hit) return;
     const [tgx, tgy] = goalTarget('g');
     let cx = 0, cy = 0;
@@ -559,9 +646,9 @@
       const wasS = before.S[r] & b, wasK = before.K[r] & b, wasG = before.G[r] & b;
       if (wasS) { view.crack[k] = 0.35; const [x, y] = view.cellXY(k); view.burst(x + cs / 2, y + cs / 2, '#9aa5b4', 6, 3); continue; }
       const img = wasK ? stoneSpr(true, cs * view.d) : blockSpr(Math.max(0, G.col[k]), cs * view.d);
-      view.fx.push({ k, img, t: delay, dur: wasG ? 0.75 : 0.38, gem: !!wasG, tx: tgx, ty: tgy });
-      const [x, y] = view.cellXY(k);
-      setTimeout(() => view.burst(x + cs / 2, y + cs / 2, wasK ? '#9aa5b4' : COLORS[Math.max(0, G ? G.col[k] : 0)][0], 4, 4), Math.max(0, -delay * 1000));
+      view.fx.push({ k, img, t: delay, dur: wasG ? 0.75 : 0.38, gem: !!wasG, tx: tgx, ty: tgy, fl: T.hi });
+      const [x, y] = view.cellXY(k), bc = wasK ? '#9aa5b4' : COLORS[Math.max(0, G ? G.col[k] : 0)][0];
+      setTimeout(() => { view.burst(x + cs / 2, y + cs / 2, bc, 3, 4); view.burst(x + cs / 2, y + cs / 2, tc(), 2 + ti, 4 + ti * 0.6); }, Math.max(0, -delay * 1000));
       G.col[k] = -1;
     }
     for (let k = 0; k < 64; k++) { const r = k >> 3, b = 1 << (k & 7); if (!(res.st.R[r] & b)) G.col[k] = -1; else if (res.st.K[r] & b) G.col[k] = -2; }
@@ -575,23 +662,36 @@
     G.tray[k] = -1; G.used++; G.lines += res.lines;
     Sfx.place(); vib(10);
     const cs = view.cs, mx = view.bx + (c + Pc.w / 2) * cs, my = view.by + (r + Pc.h / 2) * cs;
+    const ti = res.lines ? BB.tierOf(res.lines) : 0, T = TIERS[ti];
     if (res.lines) {
-      applyClear(before, res, [r + Pc.h / 2 - 0.5, c + Pc.w / 2 - 0.5]);
-      view.shake = Math.min(1, 0.35 + res.lines * 0.18);
-      vib(res.lines > 1 ? [20, 30, 30] : 25);
+      applyClear(before, res, [r + Pc.h / 2 - 0.5, c + Pc.w / 2 - 0.5], ti);
+      view.band(res.rows, res.cols, ti);
+      view.ring(mx, my, T.hi, cs * (3 + ti * 0.8), 0.5 + ti * 0.05);
+      if (ti >= 2) { view.ring(mx, my, T.c[1], cs * (5 + ti), 0.75); view.flash = { col: T.hi, t: 0, dur: 0.3 + ti * 0.05 }; }
+      view.shake = Math.min(1, 0.35 + ti * 0.14);
+      vib(ti >= 2 ? [30, 40, 30, 40, 60] : ti === 1 ? [20, 30, 30] : 25);
     }
     G.st = res.st;
     let pts = Pc.n;
     if (res.lines) {
       G.combo++; G.miss = 0; G.maxCombo = Math.max(G.maxCombo, G.combo);
-      let add = BB.score(res.lines, G.combo);
+      const bm = G.mode === 'end' ? 1 + (G.stage || 0) : 1;
+      let add = BB.score(res, G.combo) * bm;
       if (G.mode !== 'end') add += res.gems * GEM_PTS + (res.hits + res.broke) * HIT_PTS;
       pts += add;
-      Sfx.clear(res.lines, G.combo);
-      view.say('+' + add, mx, my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), '#ffe066');
-      if (G.combo >= 2) view.praiseSet(TX('Kombo x', 'Combo x') + G.combo, '#ffd43b');
-      else if (res.lines >= 2) view.praiseSet(praiseWord(res.lines), '#8ce99a');
-      if (BB.count(G.st.R) === 0) { pts += 300; view.praiseSet(TX('Tertemiz! +300', 'All clear! +300'), '#a5f3ff'); }
+      Sfx.clear(res.lines, G.combo); Sfx.tier(ti);
+      view.say('+' + add, Math.max(view.bx + cs * 1.6, Math.min(view.bx + cs * 6.4, mx)), my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), T.hi);
+      const up = (x) => x.toLocaleUpperCase(EN ? 'en' : 'tr');
+      view.shoutSet(up(tierName(ti)) + ' ×' + BB.TIER_M[ti], G.combo >= 2 ? TX('Kombo ×', 'Combo ×') + G.combo : '', ti, '#ffd43b');
+      if (BB.count(G.st.R) === 0) {
+        pts += 300;
+        if (G.mode === 'end') {
+          G.stage = (G.stage || 0) + 1;
+          const th = endTheme(G.stage), g0 = G;
+          view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+300 · ' + TX('Tahta ×', 'Board ×') + (1 + G.stage), 5, '#a5f3ff');
+          setTimeout(() => { if (G !== g0) return; Sfx.stage(); view.theme = th; setTheme(th); view.confetti(); bump('stageChip'); }, 450);
+        } else view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+300', 5, '#a5f3ff');
+      }
       if (G.mode !== 'end') {
         if (res.gems) setTimeout(() => { Sfx.gem(); bump('chipG'); }, 700);
         if (res.hits) setTimeout(() => { Sfx.crack(); bump('chipS'); }, 120);
@@ -974,7 +1074,7 @@
     dview.resize();
     const fb = BB.fromStr('........' + '........' + '........' + '........' + '..1...2.' + '.1112.2.' + '33.4444.' + '.5555.6.');
     dm = { st: fb.st, col: fb.col, tray: [-1, -1, -1], fly: null, wait: 0.9, plan: [], rng: new BB.Rng((Math.random() * 1e9) >>> 0) };
-    dview.fx.length = 0; dview.parts.length = 0; dview.texts.length = 0; dview.praise = null; dview.grey = -1;
+    dview.clearFx();
     demoTray();
   }
   function demoTray() {

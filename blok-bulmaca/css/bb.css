@@ -251,6 +251,8 @@ html[lang="tr"] .langSeg i:first-child, html[lang="en"] .langSeg i:last-child { 
 @media (max-width: 370px) { .goalBar.gl .chip { padding: 2px 9px 0 5px; gap: 3px; } .goalBar.gl .chips { gap: 5px; } .goalBar.gl .chip svg { width: 24px; height: 24px; } .scoreN.sm { font-size: 24px; } }
 .comboChip { position: absolute; right: 0; height: 34px; padding: 2px 12px 0; border-radius: 17px; border: 3px solid var(--ink); background: linear-gradient(180deg, #ffe36b, #ffaa1a); color: var(--ink); font: 800 16px/26px var(--display); }
 .goalBar.end { position: relative; }
+.stageChip { position: absolute; left: 0; height: 34px; padding: 2px 12px 0; border-radius: 17px; border: 3px solid var(--ink); background: linear-gradient(180deg, #a5f3ff, #4dabf7); color: var(--ink); font: 800 16px/26px var(--display); transition: transform .12s; }
+.stageChip.bump { transform: scale(1.15); }
 .bigScore { display: flex; flex-direction: column; align-items: center; color: var(--text-dark); }
 .bigScore small { font: 700 14px var(--display); color: #8a7a63; }
 .bigScore b { font: 800 52px/1 var(--display); color: #f08c00; text-shadow: 0 3px 0 rgba(30,37,71,.18); }
