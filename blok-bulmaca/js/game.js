@@ -416,7 +416,7 @@
   }
   function openLevel(i) {
     const L = LEVELS[i];
-    newGame({ kind: 'lv', i, id: L.id, b: L.b, seed: L.seed, tier: L.tier, goal: L.goal, lim: L.lim, par: L.par, title: TX('Bölüm ', 'Level ') + L.id, theme: themeOf(i) });
+    newGame({ kind: 'lv', i, id: L.id, b: L.b, seed: L.seed, tier: L.tier, goal: L.goal, lim: L.lim, par: L.par, s2: L.s2, s3: L.s3, title: TX('Bölüm ', 'Level ') + L.id, theme: themeOf(i) });
     const tip = i === 0 ? TX('Parçayı sürükleyip tahtaya bırak', 'Drag a piece onto the board') : L.goal.t.indexOf('g') >= 0 && !LEVELS.slice(0, i).some((x) => x.goal.t.indexOf('g') >= 0) ? TX('Mücevherli satırı ya da sütunu patlat', 'Blast a gem\'s row or column') : L.goal.t.indexOf('s') >= 0 && !LEVELS.slice(0, i).some((x) => x.goal.t.indexOf('s') >= 0) ? TX('Taşlar iki patlamada kırılır', 'Stones break after two blasts') : '';
     showTip(tip); tipT = tip ? 4.5 : 0;
     say('basladi', 'bölüm başladı'); say('mod/b' + L.id, 'mod: bölüm ' + L.id);
@@ -432,22 +432,22 @@
       const b = BB.gen(seed * 7 + a * 131, { fill: 0.3, gems: t.indexOf('g') >= 0 ? (t === 'gs' ? 3 : 5) : 0, stones: t.indexOf('s') >= 0 ? (t === 'gs' ? 2 : 4) : 0, stoneIn: a % 2 === 0 });
       const lv = { b, seed: seed + a, tier: 1, goal: { t } };
       if (BB.goalDone(lv.goal, BB.fromStr(b).st, 0)) continue;
-      const res = [];
-      for (let k = 0; k < 12; k++) res.push(BB.sim(lv, { noise: 150, bseed: k * 7 + 1 }));
+      const res = [], runs = [];
+      for (let k = 0; k < 12; k++) { const o = { noise: 150, bseed: k * 7 + 1, out: {} }; const u = BB.sim(lv, o); res.push(u); runs.push([u, o.out.sc]); }
       const wins = res.filter((x) => x > 0).sort((x, y) => x - y), all = res.map((x) => (x > 0 ? x : 999)).sort((x, y) => x - y);
       if (wins.length < 10) continue;
       const lim = all[Math.floor(0.7 * all.length)] + 2, par = wins[Math.floor(0.25 * wins.length)];
       if (lim > 40) continue;
-      best = Object.assign(lv, { lim, par });
+      best = Object.assign(lv, { lim, par }, BB.starCut(runs, lim, par) || {});
       break;
     }
-    if (!best) best = { b: LEVELS[40].b, seed: LEVELS[40].seed, tier: LEVELS[40].tier, goal: LEVELS[40].goal, lim: LEVELS[40].lim, par: LEVELS[40].par };
+    if (!best) best = { b: LEVELS[40].b, seed: LEVELS[40].seed, tier: LEVELS[40].tier, goal: LEVELS[40].goal, lim: LEVELS[40].lim, par: LEVELS[40].par, s2: LEVELS[40].s2, s3: LEVELS[40].s3 };
     dailyCache = Object.assign({ d }, best);
     return dailyCache;
   }
   function openDaily() {
     const D = dailyDef(), seed = daySeed(D.d);
-    newGame({ kind: 'daily', d: D.d, b: D.b, seed: D.seed, tier: D.tier, goal: D.goal, lim: D.lim, par: D.par, title: TX('Günün Bulmacası', 'Daily Puzzle'), theme: THEMES[seed % 4] });
+    newGame({ kind: 'daily', d: D.d, b: D.b, seed: D.seed, tier: D.tier, goal: D.goal, lim: D.lim, par: D.par, s2: D.s2, s3: D.s3, title: TX('Günün Bulmacası', 'Daily Puzzle'), theme: THEMES[seed % 4] });
     showTip(''); tipT = 0;
     say('basladi', 'bölüm başladı'); say('mod/gunluk', 'mod: günün bulmacası');
   }
@@ -668,13 +668,14 @@
     view.confetti(); Sfx.win(); vib([20, 40, 20]);
     setTimeout(finish, 1200);
   }
-  function stars() {
+  function stars(total) {
     const d = G.def, u = G.used;
+    if (d.s3) return total >= d.s3 ? 3 : total >= d.s2 ? 2 : 1;
     return u <= d.par ? 3 : u <= d.par + Math.ceil((d.lim - d.par) / 2) ? 2 : 1;
   }
   function finish() {
-    const s = stars(), d = G.def;
-    const left = Math.max(0, d.lim - G.used), lb = left * LEFT_PTS, total = G.score + lb;
+    const d = G.def;
+    const left = Math.max(0, d.lim - G.used), lb = left * LEFT_PTS, total = G.score + lb, s = stars(total);
     let coin = 0, best = 0;
     if (d.kind === 'lv') {
       const rec = save.lv[d.id] || {}, first = !rec.s;
@@ -700,7 +701,7 @@
     }
     save.coins += coin; store(); coinsUI();
     Array.prototype.forEach.call($('winStars').children, (im, j) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', j < s); });
-    $('winMoves').textContent = G.used; $('winPar').textContent = '≤ ' + d.par;
+    $('winMoves').textContent = G.used; $('winPar').textContent = d.s3 ? '≥ ' + d.s3 : '≤ ' + d.par;
     $('winCoin').textContent = '+' + coin;
     const sn = Math.floor(tenths() / 10); $('winTime').textContent = Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0');
     const isRec = best > 0 && total > best;
