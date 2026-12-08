@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-en-title="Renk Tüpü | RIDS Games">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="description" content="Renkli sıvıları tüpten tüpe dök, her tüpte tek renk kalsın. 100 bölüm ve günün bulmacası ile ücretsiz renk sıralama oyunu.">
 <meta name="theme-color" content="#1b1f4b">
 <link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
-<link rel="stylesheet" href="css/rt.css?v=3">
+<link rel="stylesheet" href="css/rt.css?v=4">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=4" data-page="renk-tupu" data-name="Renk Tüpü"></script>
@@ -21,24 +21,24 @@
     <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
     <div class="sp"></div>
     <div class="coinPill"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span class="coinN">0</span></div>
-    <button class="ib" id="lbBtn" type="button" aria-label="Sıralama"><img src="../pocket-tilt/img/b-trophy.webp" alt=""></button>
-    <button class="ib setBtn" type="button" aria-label="Ayarlar"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
+    <button class="ib" id="lbBtn" type="button" aria-label="Sıralama" data-en-label="Leaderboard"><img src="../pocket-tilt/img/b-trophy.webp" alt=""></button>
+    <button class="ib setBtn" type="button" aria-label="Ayarlar" data-en-label="Settings"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
   </header>
   <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Renk Tüpü</span></h1>
   <div class="demo" id="demoBox"><canvas id="demo"></canvas></div>
   <div class="homeBtns">
-    <button class="btn primary big" id="playBtn" type="button"><b>OYNA</b><small id="playSub"></small></button>
+    <button class="btn primary big" id="playBtn" type="button"><b data-en="PLAY">OYNA</b><small id="playSub"></small></button>
     <div class="row2">
-      <button class="btn" id="levelsBtn" type="button"><span>Bölümler</span></button>
-      <button class="btn daily" id="dailyBtn" type="button"><span>Günün Bulmacası</span><small id="dailySub"></small></button>
+      <button class="btn" id="levelsBtn" type="button"><span data-en="Levels">Bölümler</span></button>
+      <button class="btn daily" id="dailyBtn" type="button"><span data-en="Daily Puzzle">Günün Bulmacası</span><small id="dailySub"></small></button>
     </div>
   </div>
 </section>
 
 <section id="levels" class="screen">
   <header class="topbar">
-    <button class="ib back" type="button" aria-label="Geri"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
-    <h2>Bölümler</h2>
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Levels">Bölümler</h2>
     <div class="sp"></div>
     <div class="starPill"><img src="../pocket-tilt/img/ic-star.webp" alt=""><span id="starSum">0</span></div>
   </header>
@@ -47,8 +47,8 @@
 
 <section id="records" class="screen">
   <header class="topbar">
-    <button class="ib back" type="button" aria-label="Geri"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
-    <h2>Sıralama</h2>
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Leaderboard">Sıralama</h2>
   </header>
   <div class="recTabs" id="recTabs" role="tablist"></div>
   <div class="scroll" id="recList"></div>
@@ -56,67 +56,69 @@
 
 <section id="game" class="screen">
   <header class="hud">
-    <button class="ib back" type="button" aria-label="Bölümler"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <button class="ib back" type="button" aria-label="Bölümler" data-en-label="Levels"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
     <div class="hudMid"><b id="lvName"></b><span id="lvGoal"></span></div>
-    <button class="ib" id="restartBtn" type="button" aria-label="Baştan başla"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
+    <button class="ib" id="restartBtn" type="button" aria-label="Baştan başla" data-en-label="Restart"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
   </header>
   <div class="stage" id="stage">
     <canvas id="board"></canvas>
     <div class="tip" id="tip" hidden></div>
   </div>
   <div class="tools">
-    <button class="tool" id="undoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span>Geri al</span></button>
-    <button class="tool" id="hintBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></svg><span>İpucu</span><i class="cost" id="hintCost"></i></button>
-    <button class="tool" id="tubeBtn" type="button"><svg viewBox="0 0 24 24"><path d="M8 2h8M9 2v15a3 3 0 006 0V2"/><path d="M19 8v6M16 11h6"/></svg><span>Tüp ekle</span><i class="cost" id="tubeCost"></i></button>
+    <button class="tool" id="undoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span data-en="Undo">Geri al</span></button>
+    <button class="tool" id="hintBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></svg><span data-en="Hint">İpucu</span><i class="cost" id="hintCost"></i></button>
+    <button class="tool" id="tubeBtn" type="button"><svg viewBox="0 0 24 24"><path d="M8 2h8M9 2v15a3 3 0 006 0V2"/><path d="M19 8v6M16 11h6"/></svg><span data-en="Add tube">Tüp ekle</span><i class="cost" id="tubeCost"></i></button>
   </div>
 </section>
 
 <div class="ov" id="winOv" hidden><div class="sheet">
-  <h2 class="rb" id="winTitle">Harika!</h2>
+  <h2 class="rb" id="winTitle" data-en="Great!">Harika!</h2>
   <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
-  <div class="statRow"><div><span id="winMoves">0</span><small>hamle</small></div><div><span id="winPar">0</span><small>3 yıldız için</small></div><div><span id="winTime">0</span><small>süre</small></div></div>
+  <div class="statRow"><div><span id="winMoves">0</span><small data-en="moves">hamle</small></div><div><span id="winPar">0</span><small data-en="for 3 stars">3 yıldız için</small></div><div><span id="winTime">0</span><small data-en="time">süre</small></div></div>
   <div id="lbSlot"></div>
   <div class="reward"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span id="winCoin">+0</span></div>
-  <button class="btn primary" id="winNext" type="button"><span>Sonraki bölüm</span></button>
+  <button class="btn primary" id="winNext" type="button"><span data-en="Next level">Sonraki bölüm</span></button>
   <div class="row2">
-    <button class="btn" id="winRetry" type="button"><span>Tekrar oyna</span></button>
-    <button class="btn" id="winLevels" type="button"><span>Bölümler</span></button>
+    <button class="btn" id="winRetry" type="button"><span data-en="Play again">Tekrar oyna</span></button>
+    <button class="btn" id="winLevels" type="button"><span data-en="Levels">Bölümler</span></button>
   </div>
 </div></div>
 
 <div class="ov" id="stuckOv" hidden><div class="sheet lose">
-  <h2 class="rb">Çıkmaz yol</h2>
-  <p>Kalan hamleler seni hep aynı dizilişlere geri götürüyor. Birkaç hamle geri al, boş tüp ekle ya da baştan başla.</p>
-  <button class="btn primary" id="stuckUndo" type="button"><span>Geri al</span></button>
+  <h2 class="rb" data-en="Dead end">Çıkmaz yol</h2>
+  <p data-en="Your remaining moves keep leading back to the same positions. Undo a few moves, add an empty tube or start over.">Kalan hamleler seni hep aynı dizilişlere geri götürüyor. Birkaç hamle geri al, boş tüp ekle ya da baştan başla.</p>
+  <button class="btn primary" id="stuckUndo" type="button"><span data-en="Undo">Geri al</span></button>
   <div class="row2">
-    <button class="btn gold" id="stuckTube" type="button"><span>Tüp ekle</span></button>
-    <button class="btn" id="stuckRestart" type="button"><span>Baştan</span></button>
+    <button class="btn gold" id="stuckTube" type="button"><span data-en="Add tube">Tüp ekle</span></button>
+    <button class="btn" id="stuckRestart" type="button"><span data-en="Restart">Baştan</span></button>
   </div>
 </div></div>
 
 <div class="ov" id="setOv" hidden><div class="sheet">
-  <h2 class="rb">Ayarlar</h2>
-  <button class="setRow" id="setSfx" type="button"><span>Ses</span><i class="sw"></i></button>
-  <button class="setRow" id="setVib" type="button"><span>Titreşim</span><i class="sw"></i></button>
-  <button class="setRow" id="setCb" type="button"><span>Renk körü modu<small>Her renge ayrı bir şekil çizer</small></span><i class="sw"></i></button>
-  <button class="btn" id="setHelp" type="button"><span>Nasıl oynanır?</span></button>
-  <button class="btn primary" id="setOk" type="button"><span>Tamam</span></button>
+  <h2 class="rb" data-en="Settings">Ayarlar</h2>
+  <button class="setRow" id="setSfx" type="button"><span data-en="Sound">Ses</span><i class="sw"></i></button>
+  <button class="setRow" id="setVib" type="button"><span data-en="Vibration">Titreşim</span><i class="sw"></i></button>
+  <button class="setRow" id="setCb" type="button"><span data-en="Color blind mode">Renk körü modu<small data-en="Draws a different shape for each color">Her renge ayrı bir şekil çizer</small></span><i class="sw"></i></button>
+  <button class="setRow langRow" type="button"><span>Dil / Language</span><b class="langSeg"><i>TR</i><i>EN</i></b></button>
+  <button class="btn" id="setHelp" type="button"><span data-en="How to play">Nasıl oynanır?</span></button>
+  <button class="btn primary" id="setOk" type="button"><span data-en="OK">Tamam</span></button>
 </div></div>
 
 <div class="ov" id="helpOv" hidden><div class="sheet">
-  <h2 class="rb">Nasıl oynanır?</h2>
-  <p>Bir tüpe dokun, sonra dökmek istediğin tüpe dokun.</p>
-  <p>Sıvı yalnızca boş bir tüpe ya da üstteki rengi aynı olan bir tüpe dökülür. Üstte aynı renkten birden fazla katman varsa hepsi birlikte dökülür; hepsine yer yoksa dökülmez.</p>
-  <p>Her tüpte tek renk kalınca bölüm biter. Az hamleyle bitirirsen 3 yıldız alırsın.</p>
-  <p>Soru işaretli katmanlar üstleri boşalınca görünür.</p>
-  <button class="btn primary" id="helpOk" type="button"><span>Anladım</span></button>
+  <h2 class="rb" data-en="How to play">Nasıl oynanır?</h2>
+  <p data-en="Tap a tube, then tap the tube you want to pour into.">Bir tüpe dokun, sonra dökmek istediğin tüpe dokun.</p>
+  <p data-en="Liquid pours only into an empty tube or onto the same color. If several layers of the same color are on top, they all pour together; if there is no room for all of them, nothing pours.">Sıvı yalnızca boş bir tüpe ya da üstteki rengi aynı olan bir tüpe dökülür. Üstte aynı renkten birden fazla katman varsa hepsi birlikte dökülür; hepsine yer yoksa dökülmez.</p>
+  <p data-en="The level is done when every tube holds a single color. Finish in few moves to get 3 stars.">Her tüpte tek renk kalınca bölüm biter. Az hamleyle bitirirsen 3 yıldız alırsın.</p>
+  <p data-en="Layers with a question mark are revealed when the layers above them are poured away.">Soru işaretli katmanlar üstleri boşalınca görünür.</p>
+  <button class="btn primary" id="helpOk" type="button"><span data-en="Got it">Anladım</span></button>
 </div></div>
 
 <div class="toast" id="toast"></div>
 
+<script src="../assets/dil.js?v=1"></script>
 <script src="../assets/siralama.js?v=4"></script>
 <script src="js/core.js?v=3"></script>
 <script src="js/levels.js?v=2"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/game.js?v=8"></script>
 </body>
 </html>

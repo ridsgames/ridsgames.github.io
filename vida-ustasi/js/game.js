@@ -2,6 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const LEVELS = window.VU_LEVELS.map((o, i) => ({ id: i + 1, o }));
+  const EN = !!(window.RidsDil && RidsDil.en), TX = (tr, en) => (EN ? en : tr);
   const BW = VU.BW, BH = VU.BH, RS = VU.RS, BOX = VU.BOX;
   const SC = [
     ['#ef3b4f', '#ff9aa6', '#9e1426'], ['#2f7cf6', '#9cc4ff', '#1446a8'], ['#ffcf2e', '#fff1a6', '#c99300'], ['#27b553', '#9ff0b5', '#0f7a33'],
@@ -74,7 +75,7 @@
 
   const KEDI = new Set(Array.from({ length: 100 }, (_, i) => i + 1)), KV = { 25: 2, 60: 2 };
   const PAGE = 10, PAGE_BONUS = 150, WP = 10, TOTAL = 107;
-  const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], DSH = ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt', 'Pzr'];
+  const DAYS = EN ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], DSH = EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt', 'Pzr'];
   const BREED = ['British Shorthair', 'Persian', 'Maine Coon', 'Ragdoll', 'Scottish Fold', 'Siberian', 'Ankara Kedisi'];
   const isW = (n) => n > 100 && n <= 107;
   const catSrc = (n, thumb) => isW(n) ? 'kedi/g/' + (thumb ? 'k/' : '') + (n - 100) + '.webp' : KEDI.has(n) ? 'kedi/' + (thumb ? 'k/' : '') + n + '.webp' + (KV[n] ? '?v=' + KV[n] : '') : '';
@@ -84,6 +85,8 @@
   const pageIds = (p) => Array.from({ length: p === WP ? 7 : PAGE }, (_, i) => p === WP ? 101 + i : p * PAGE + 1 + i);
   const pageDone = (p) => pageIds(p).every(owned);
   const catName = (n) => isW(n) ? BREED[n - 101] : n === 99 ? 'Ankara Kedisi' : n === 100 ? 'Van Kedisi' : 'Kedi ' + n;
+  const BREED_EN = ['British Shorthair', 'Persian', 'Maine Coon', 'Ragdoll', 'Scottish Fold', 'Siberian', 'Turkish Angora'];
+  const catLbl = (n) => !EN ? catName(n) : isW(n) ? BREED_EN[n - 101] : n === 99 ? 'Turkish Angora' : n === 100 ? 'Turkish Van' : 'Cat ' + n;
   const catCount = () => { let c = 0; for (let n = 1; n <= TOTAL; n++) if (owned(n)) c++; return c; };
   function claimPages() {
     const got = [];
@@ -498,7 +501,7 @@
       const qs = Math.min(13, L.boxH * 0.15), q = B.S.queue.slice(0, 3), sx = Math.min(B.w - 14, L.bx[1] + L.bw / 2 + qs * 2 + 16);
       if (q.length && B.w > 300) {
         c.save(); c.font = `800 ${Math.round(qs * 0.95)}px 'Baloo 2', system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.75)';
-        c.fillText('sıra', sx - qs, L.by - bh / 2 - 2);
+        c.fillText(TX('sıra', 'next'), sx - qs, L.by - bh / 2 - 2);
         q.forEach((cc, k) => { const yy = L.by - bh / 2 + 6 + k * (qs * 1.5); c.fillStyle = SC[cc][2]; c.beginPath(); c.roundRect(sx - qs * 2, yy + 2, qs * 2, qs, 4); c.fill(); c.fillStyle = SC[cc][0]; c.beginPath(); c.roundRect(sx - qs * 2, yy, qs * 2, qs, 4); c.fill(); });
         c.restore();
       }
@@ -667,6 +670,7 @@
   const pid = (id) => 'vu-' + (id > 10 && id <= 60 ? id + 100 : id);
   const LB = window.RidsSiralama ? RidsSiralama({
     panolar: [{ id: 'vu-gunluk-' + today().replace(/-/g, ''), tr: 'Günün Bulmacası', en: 'Daily Puzzle' }, ...LEVELS.map((L) => ({ id: pid(L.id), tr: 'Bölüm ' + L.id, en: 'Level ' + L.id }))],
+    dil: () => (EN ? 'en' : 'tr'),
     renk: '#e8590c',
     bicim: (k, dl) => RidsSiralama.sure(k.d) + (k.p > 1 ? ' · ' + (k.p - 1) + (dl === 'en' ? ' help' : ' yardım') : ''),
     olay: (ad) => say('siralama/' + ad, 'sıralama: ' + ad),
@@ -684,11 +688,11 @@
     showTip(def.tip || ''); tipT = def.tip ? 5 : 0;
     if (!save.help) $('helpOv').hidden = false;
   }
-  const TIPS = { 0: 'Vidaya dokun, aynı renkli kutuya gitsin', 1: 'Üstünde plaka olan vida sökülmez', 3: 'Uyan kutu yoksa vida alttaki tepsiye gider. Tepsi dolarsa bölüm biter', 6: 'Tek vidası kalan plaka sallanır, yeri değişir' };
+  const TIPS = EN ? { 0: 'Tap a screw to send it to the box of the same color', 1: 'A screw under another plate cannot be removed', 3: 'If no box matches, the screw goes to the tray below. If the tray fills up, the level ends', 6: 'A plate held by one screw swings and moves' } : { 0: 'Vidaya dokun, aynı renkli kutuya gitsin', 1: 'Üstünde plaka olan vida sökülmez', 3: 'Uyan kutu yoksa vida alttaki tepsiye gider. Tepsi dolarsa bölüm biter', 6: 'Tek vidası kalan plaka sallanır, yeri değişir' };
   function openLevel(i) {
     const L = LEVELS[i];
     if (KEDI.has(L.id)) new Image().src = catSrc(L.id);
-    start({ kind: 'lv', i, id: L.id, lv: VU.unpack(L.o), title: `Bölüm ${L.id}`, theme: themeOf(i), tip: TIPS[i] || '' });
+    start({ kind: 'lv', i, id: L.id, lv: VU.unpack(L.o), title: TX('Bölüm ', 'Level ') + L.id, theme: themeOf(i), tip: TIPS[i] || '' });
     say('basladi', 'bölüm başladı'); say('mod/b' + L.id, 'mod: bölüm ' + L.id);
   }
   function dailyDef() {
@@ -704,15 +708,15 @@
   }
   function openDaily() {
     const r = dailyDef();
-    if (!r) { toast('Günün bulmacası hazırlanamadı'); return; }
+    if (!r) { toast(TX('Günün bulmacası hazırlanamadı', 'Could not prepare the daily puzzle')); return; }
     const cat = 100 + (new Date(r.d + 'T12:00:00').getDay() + 6) % 7 + 1;
     new Image().src = catSrc(cat);
-    start({ kind: 'daily', d: r.d, lv: r.lv, title: 'Günün Bulmacası', theme: THEMES[r.seed % 4], tip: '', cat });
+    start({ kind: 'daily', d: r.d, lv: r.lv, title: TX('Günün Bulmacası', 'Daily Puzzle'), theme: THEMES[r.seed % 4], tip: '', cat });
     say('basladi', 'bölüm başladı'); say('mod/gunluk', 'mod: günün bulmacası');
   }
   function hud() {
     const left = board.S.screws.filter((s) => s.on).length;
-    $('lvGoal').textContent = `${left} vida kaldı`;
+    $('lvGoal').textContent = TX(`${left} vida kaldı`, `${left} ${left === 1 ? 'screw' : 'screws'} left`);
     const ul = UNDO_FREE - G.undos;
     $('undoBtn').disabled = !G.hist.length || ul <= 0;
     $('undoCost').className = 'cost free'; $('undoCost').textContent = Math.max(0, ul);
@@ -740,9 +744,9 @@
       save.lv[d.id] = { s: Math.max(rec.s || 0, s) };
       say('bitti', 'bölüm bitti'); say('sonuc/' + s + 'y', 'sonuç: ' + s + ' yıldız');
       if (first && [1, 10, 25, 50, 75, 100].includes(d.id)) say('ilk/' + d.id, 'ilk kez bitirdi: ' + d.id);
-      $('winTitle').textContent = s === 3 ? 'Usta işi!' : 'Harika!';
+      $('winTitle').textContent = s === 3 ? TX('Usta işi!', 'Masterful!') : TX('Harika!', 'Great!');
       $('winNext').hidden = d.i >= LEVELS.length - 1;
-      $('winNext').firstChild.textContent = 'Sonraki bölüm';
+      $('winNext').firstChild.textContent = TX('Sonraki bölüm', 'Next level');
     } else {
       const D = save.daily, first = !(D.d === d.d && D.done);
       if (first) {
@@ -752,19 +756,19 @@
       }
       say('bitti', 'bölüm bitti'); say('gunluk/bitti', 'günün bulmacası bitti');
       const wd = cn - 100; save.hk[wd] = Math.max(save.hk[wd] || 0, s);
-      $('winTitle').textContent = 'Tebrikler!';
-      $('winNext').hidden = false; $('winNext').firstChild.textContent = 'Bölümlere devam';
+      $('winTitle').textContent = TX('Tebrikler!', 'Well done!');
+      $('winNext').hidden = false; $('winNext').firstChild.textContent = TX('Bölümlere devam', 'Back to levels');
     }
     const pages = claimPages(); save.coins -= pages.length * PAGE_BONUS; coin += pages.length * PAGE_BONUS;
     if (catSrc(cn)) {
       $('winCatImg').src = catSrc(cn); $('winCat').hidden = false;
       $('winCat').classList.toggle('gold', recOf(cn).s === 3);
-      $('winCatNew').hidden = had; $('winCatNew').textContent = had ? '' : 'YENİ KEDİ!';
+      $('winCatNew').hidden = had; $('winCatNew').textContent = had ? '' : TX('YENİ KEDİ!', 'NEW CAT!');
       if (!had) say('kedi/' + cn, 'kedi kazandı: ' + catName(cn));
     }
     if (pages.length) {
       const p = pages[pages.length - 1];
-      $('winPage').textContent = `${p === WP ? 'Haftanın Kedileri' : 'Albüm sayfa ' + (p + 1)} tamam! +${PAGE_BONUS} altın. Bu sayfanın kedileri artık ana ekran arka planı olabilir.`;
+      $('winPage').textContent = TX(`${p === WP ? 'Haftanın Kedileri' : 'Albüm sayfa ' + (p + 1)} tamam! +${PAGE_BONUS} altın. Bu sayfanın kedileri artık ana ekran arka planı olabilir.`, `${p === WP ? 'Cats of the Week' : 'Album page ' + (p + 1)} done! +${PAGE_BONUS} coins. The cats on this page can now be your home background.`);
       $('winPage').hidden = false; say('sayfa/' + (p === WP ? 'hafta' : p + 1), 'albüm sayfası tamam: ' + (p === WP ? 'hafta' : p + 1));
     }
     save.coins += coin; store(); coinsUI();
@@ -792,7 +796,7 @@
     if (tipT > 0 && G.def.kind === 'lv' && G.def.i === 0) tipT = 0.01;
     G.hist.push(VU.snap(board.S)); if (G.hist.length > 40) G.hist.shift();
     const ev = board.pick(h.sid);
-    if (!ev) { G.hist.pop(); board.sv[h.sid].shake = 0.3; board.warn = 1; Sfx.bad(); vib(25); toast('Tepside yer yok', 1200); return; }
+    if (!ev) { G.hist.pop(); board.sv[h.sid].shake = 0.3; board.warn = 1; Sfx.bad(); vib(25); toast(TX('Tepside yer yok', 'No room on the tray'), 1200); return; }
     G.picks++; Sfx.unscrew(); vib(8);
     const pl = board.S.plates[board.S.screws[h.sid].p];
     if (pl.on) board.pv[pl.id].jit = Math.max(board.pv[pl.id].jit, 0.08);
@@ -816,7 +820,7 @@
   }
   function addSlot() {
     if (!G || G.usedSlot) return false;
-    if (save.coins < SLOT_COST) { toast('Yeterli altın yok. Bölüm bitirerek altın kazan.'); Sfx.bad(); return false; }
+    if (save.coins < SLOT_COST) { toast(TX('Yeterli altın yok. Bölüm bitirerek altın kazan.', 'Not enough coins. Finish levels to earn coins.')); Sfx.bad(); return false; }
     save.coins -= SLOT_COST; store(); coinsUI();
     board.addSlot(); G.usedSlot = true; G.lostShown = false;
     G.hist = G.hist.map((h) => { const o = JSON.parse(h); o.tray.push(-1); return JSON.stringify(o); });
@@ -825,9 +829,9 @@
   }
   function hint() {
     if (!G || G.won || board.S.over || !board.settled()) return;
-    if (save.hints <= 0 && save.coins < HINT_COST) { toast('Yeterli altın yok. Bölüm bitirerek altın kazan.'); Sfx.bad(); return; }
+    if (save.hints <= 0 && save.coins < HINT_COST) { toast(TX('Yeterli altın yok. Bölüm bitirerek altın kazan.', 'Not enough coins. Finish levels to earn coins.')); Sfx.bad(); return; }
     const r = VU.solve(board.S, 12000);
-    if (!r || !r.moves.length) { toast('Bu durumdan çıkış yok. Geri al ya da yuva ekle.', 3000); Sfx.bad(); return; }
+    if (!r || !r.moves.length) { toast(TX('Bu durumdan çıkış yok. Geri al ya da yuva ekle.', 'No way out from here. Undo or add a slot.'), 3000); Sfx.bad(); return; }
     if (save.hints > 0) save.hints--; else { save.coins -= HINT_COST; coinsUI(); }
     store(); board.hintSid = r.moves[0]; G.usedHint = true; G.hintN++;
     Sfx.hint(); say('ipucu', 'ipucu aldı'); hud();
@@ -869,7 +873,7 @@
     $('starSum').textContent = sum + '/' + LEVELS.length * 3;
     const next = LEVELS.findIndex((lv, i) => !done(i));
     for (let gI = 0; gI * GROUP < LEVELS.length; gI++) {
-      const h = document.createElement('h3'); h.className = 'wTitle'; h.textContent = THEMES[gI].name; box.appendChild(h);
+      const h = document.createElement('h3'); h.className = 'wTitle'; h.textContent = TX(THEMES[gI].name, ['Workshop', 'Steel Hangar', 'Neon Night', 'Garden Shed'][gI]); box.appendChild(h);
       const g = document.createElement('div'); g.className = 'lvGrid'; box.appendChild(g);
       for (let i = gI * GROUP; i < Math.min((gI + 1) * GROUP, LEVELS.length); i++) {
         const s = (save.lv[LEVELS[i].id] && save.lv[LEVELS[i].id].s) || 0, open = unlocked(i);
@@ -877,7 +881,7 @@
         el.className = 'lv' + (i === next && open ? ' next' : ''); el.disabled = !open;
         el.innerHTML = open ? `<b>${i + 1}</b><span class="mini">${[0, 1, 2].map((j) => `<img src="../pocket-tilt/img/ic-star.webp" alt="" class="${j < s ? 'on' : ''}">`).join('')}</span>`
           : `<b>${i + 1}</b><span class="lk"><img src="../pocket-tilt/img/b-lock.webp" alt=""></span>`;
-        el.setAttribute('aria-label', `Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`);
+        el.setAttribute('aria-label', TX(`Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`, `Level ${i + 1}${open ? ', ' + s + ' stars' : ', locked'}`));
         if (open) el.addEventListener('click', () => { Sfx.tap(); openLevel(i); });
         g.appendChild(el);
       }
@@ -887,13 +891,13 @@
 
   function drawCats() {
     const got = claimPages();
-    if (got.length) { coinsUI(); toast(`Albüm sayfası tamam! +${got.length * PAGE_BONUS} altın`, 2600); Sfx.buy(); }
+    if (got.length) { coinsUI(); toast(TX(`Albüm sayfası tamam! +${got.length * PAGE_BONUS} altın`, `Album page done! +${got.length * PAGE_BONUS} coins`), 2600); Sfx.buy(); }
     const box = $('catList'); box.innerHTML = '';
     $('catSum').textContent = catCount() + '/' + TOTAL;
     for (const p of [WP, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       const ids = pageIds(p), have = ids.filter(owned).length, full = save.pg.includes(p);
       const h = document.createElement('div'); h.className = 'pgHead';
-      h.innerHTML = `<b>${p === WP ? 'Haftanın Kedileri' : 'Sayfa ' + (p + 1)}</b><span>${have}/${ids.length}</span><em class="${full ? 'ok' : ''}">${full ? 'Arka plan açık' : '+' + PAGE_BONUS + ' altın'}</em>`;
+      h.innerHTML = `<b>${p === WP ? TX('Haftanın Kedileri', 'Cats of the Week') : TX('Sayfa ', 'Page ') + (p + 1)}</b><span>${have}/${ids.length}</span><em class="${full ? 'ok' : ''}">${full ? TX('Arka plan açık', 'Background unlocked') : '+' + PAGE_BONUS + TX(' altın', ' coins')}</em>`;
       box.appendChild(h);
       const g = document.createElement('div'); g.className = 'catGrid'; box.appendChild(g);
       for (const n of ids) {
@@ -901,12 +905,12 @@
         const el = document.createElement('button'); el.type = 'button';
         el.className = 'cc' + (!src ? ' soon' : own ? '' : ' lock') + (own && rec.s === 3 ? ' gold' : '') + (save.kb === n && full ? ' bgOn' : '');
         el.innerHTML = (src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : '') + `<span class="no">${isW(n) ? DSH[n - 101] : n}</span>`;
-        el.setAttribute('aria-label', `${catName(n)}${own ? '' : ', kilitli'}`);
+        el.setAttribute('aria-label', `${catLbl(n)}${own ? '' : TX(', kilitli', ', locked')}`);
         el.addEventListener('click', () => {
           Sfx.tap();
           if (own && src) openCat(n);
-          else if (own) toast('Bu kedi yakında gelecek', 2000);
-          else toast(isW(n) ? `${DAYS[n - 101]} günü Günün Bulmacası'nı bitir, bu kedi senin olsun` : `Bölüm ${n}'i bitir, bu kedi senin olsun`, 2400);
+          else if (own) toast(TX('Bu kedi yakında gelecek', 'This cat is coming soon'), 2000);
+          else toast(isW(n) ? TX(`${DAYS[n - 101]} günü Günün Bulmacası'nı bitir, bu kedi senin olsun`, `Finish the Daily Puzzle on a ${DAYS[n - 101]} to get this cat`) : TX(`Bölüm ${n}'i bitir, bu kedi senin olsun`, `Finish level ${n} to get this cat`), 2400);
         });
         g.appendChild(el);
       }
@@ -916,18 +920,18 @@
   function openCat(n) {
     catN = n;
     const rec = recOf(n) || {}, full = save.pg.includes(pageOf(n));
-    $('catTitle').textContent = catName(n);
+    $('catTitle').textContent = catLbl(n);
     $('catBigImg').src = catSrc(n);
     $('catBig').classList.toggle('gold', rec.s === 3);
     const b = $('catBgBtn');
     b.hidden = !full;
-    b.firstChild.textContent = save.kb === n ? 'Arka plandan kaldır' : 'Ana ekran arka planı yap';
+    b.firstChild.textContent = save.kb === n ? TX('Arka plandan kaldır', 'Remove background') : TX('Ana ekran arka planı yap', 'Set as home background');
     $('catOv').hidden = false;
   }
   $('catBgBtn').addEventListener('click', () => {
     save.kb = save.kb === catN ? 0 : catN; store(); Sfx.buy();
     say(save.kb ? 'arkaplan/sec' : 'arkaplan/kaldir', save.kb ? 'kedi arka plan seçti' : 'kedi arka planı kaldırdı');
-    toast(save.kb ? 'Ana ekranda bu kedi görünecek' : 'Arka plan kaldırıldı', 1600);
+    toast(save.kb ? TX('Ana ekranda bu kedi görünecek', 'This cat will show on the home screen') : TX('Arka plan kaldırıldı', 'Background removed'), 1600);
     $('catOv').hidden = true; if (screen === 'cats') drawCats();
   });
   $('catOk').addEventListener('click', () => { $('catOv').hidden = true; Sfx.tap(); });
@@ -939,10 +943,10 @@
     if (!last) for (let n = 101; n <= TOTAL; n++) if (owned(n)) { last = n; break; }
     if (last) $('catsIc').src = catSrc(last, true); else $('catsIc').removeAttribute('src');
     const next = LEVELS.findIndex((lv, i) => !done(i));
-    $('playSub').textContent = next < 0 ? 'Bütün bölümler bitti' : `Bölüm ${next + 1}`;
+    $('playSub').textContent = next < 0 ? TX('Bütün bölümler bitti', 'All levels done') : TX('Bölüm ', 'Level ') + (next + 1);
     const D = save.daily, ok = D.d === today() && D.done;
     $('dailyBtn').classList.toggle('done', ok);
-    $('dailySub').textContent = ok ? `Bitti · seri ${D.streak}` : D.streak && D.last ? `Seri: ${D.streak} gün` : 'Her gün yeni bulmaca';
+    $('dailySub').textContent = ok ? TX(`Bitti · seri ${D.streak}`, `Done · streak ${D.streak}`) : D.streak && D.last ? TX(`Seri: ${D.streak} gün`, `Streak: ${D.streak} ${D.streak === 1 ? 'day' : 'days'}`) : TX('Her gün yeni bulmaca', 'A new puzzle every day');
     setTheme(THEMES[Math.max(0, Math.min(3, Math.floor(Math.max(0, next) / GROUP)))]);
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? LEVELS.length - 1 : n); });
@@ -955,7 +959,7 @@
     const tabs = $('recTabs'); tabs.innerHTML = '';
     THEMES.forEach((th, ti) => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(ti === recTab));
-      b.innerHTML = `<span>${['Atölye', 'Hangar', 'Neon', 'Bahçe'][ti]}</span><small>${ti * GROUP + 1}-${(ti + 1) * GROUP}</small>`;
+      b.innerHTML = `<span>${(EN ? ['Workshop', 'Hangar', 'Neon', 'Garden'] : ['Atölye', 'Hangar', 'Neon', 'Bahçe'])[ti]}</span><small>${ti * GROUP + 1}-${(ti + 1) * GROUP}</small>`;
       b.addEventListener('click', () => { if (ti === recTab) return; Sfx.tap(); recTab = ti; renderRecords(); });
       tabs.appendChild(b);
     });
@@ -964,18 +968,18 @@
   async function fillRecords() {
     const list = $('recList'), ti = recTab, no = ++recNo;
     list.scrollTop = 0;
-    list.innerHTML = '<p class="recNone">Yükleniyor…</p>';
+    list.innerHTML = '<p class="recNone">' + TX('Yükleniyor…', 'Loading…') + '</p>';
     const ids = LEVELS.slice(ti * GROUP, (ti + 1) * GROUP).map((L) => L.id), dk = 'vu-gunluk-' + today().replace(/-/g, '');
     let res;
     try { res = await Promise.all([dk, ...ids.map(pid)].map((b) => LB.tumListe(b))); }
     catch (e) {
       if (no !== recNo) return;
-      list.innerHTML = '<p class="recNone">Sıralama yüklenemedi.<br><button type="button" class="btn recRetry"><span>Tekrar dene</span></button></p>';
+      list.innerHTML = '<p class="recNone">' + TX('Sıralama yüklenemedi.', 'Could not load the leaderboard.') + '<br><button type="button" class="btn recRetry"><span>' + TX('Tekrar dene', 'Try again') + '</span></button></p>';
       list.querySelector('.recRetry').addEventListener('click', () => { Sfx.tap(); fillRecords(); });
       return;
     }
     if (no !== recNo || screen !== 'records') return;
-    const uid = LB.benimUid(), help = (k) => k.p > 1 ? `<small>${k.p - 1} yardım</small>` : '';
+    const uid = LB.benimUid(), help = (k) => k.p > 1 ? `<small>${k.p - 1} ${TX('yardım', 'help')}</small>` : '';
     let n = 0;
     const box = document.createElement('div'); box.className = 'recBox';
     const add = (v, board, label, thumb) => {
@@ -983,15 +987,15 @@
       const top = v[0], mine = uid && v.find((x) => x.uid === uid), r = mine ? 1 + v.filter((x) => x.s < mine.s).length : 0;
       const row = document.createElement('button'); row.type = 'button'; row.className = 'recRow' + (r === 1 ? ' me' : '');
       row.setAttribute('aria-label', `${label}: ${top.n} ${RidsSiralama.sure(top.d)}`);
-      row.innerHTML = `<span class="recIc">${thumb ? `<img src="${thumb}" alt="" loading="lazy">` : ''}<b>${label}</b></span><span class="recWho"><span class="recName"><i>🥇</i>${esc(top.n)}</span>${mine ? `<small>Sen: ${r}. · ${RidsSiralama.sure(mine.d)}</small>` : ''}</span><span class="recT">${RidsSiralama.sure(top.d)}${help(top)}</span>`;
+      row.innerHTML = `<span class="recIc">${thumb ? `<img src="${thumb}" alt="" loading="lazy">` : ''}<b>${label}</b></span><span class="recWho"><span class="recName"><i>🥇</i>${esc(top.n)}</span>${mine ? `<small>${TX('Sen', 'You')}: ${r}. · ${RidsSiralama.sure(mine.d)}</small>` : ''}</span><span class="recT">${RidsSiralama.sure(top.d)}${help(top)}</span>`;
       row.addEventListener('click', () => { Sfx.tap(); LB.ac(board, 'tum'); });
       box.appendChild(row);
     };
     const wd = 100 + (new Date().getDay() + 6) % 7 + 1;
-    add(res[0], dk, 'Günün', catSrc(wd, true));
+    add(res[0], dk, TX('Günün', 'Daily'), catSrc(wd, true));
     ids.forEach((id, k) => add(res[k + 1], pid(id), String(id), catSrc(id, true)));
     list.innerHTML = '';
-    if (n) list.appendChild(box); else list.innerHTML = '<p class="recNone">Bu bölümleri henüz kimse sıralamaya girerek bitirmedi.</p>';
+    if (n) list.appendChild(box); else list.innerHTML = '<p class="recNone">' + TX('Bu bölümleri henüz kimse sıralamaya girerek bitirmedi.', 'Nobody has finished these levels on the leaderboard yet.') + '</p>';
   }
   $('dailyBtn').addEventListener('click', () => { actx(); Sfx.tap(); openDaily(); });
 

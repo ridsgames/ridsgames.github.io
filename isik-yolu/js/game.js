@@ -3,8 +3,10 @@
   const $ = (id) => document.getElementById(id);
   const LEVELS = window.IY_LEVELS;
   const INK = '#1e2547';
-  const PIECE_NAME = { m: 'Ayna', s: 'Bölücü' };
-  const GROUPS = [['Atölye', 0, 10], ['Kristal mağarası', 10, 20], ['Laboratuvar', 20, 30]];
+  const EN = !!(window.RidsDil && RidsDil.en), TX = (tr, en) => (EN ? en : tr);
+  const PIECE_NAME = EN ? { m: 'Mirror', s: 'Splitter' } : { m: 'Ayna', s: 'Bölücü' };
+  const GROUPS = EN ? [['Workshop', 0, 10], ['Crystal cave', 10, 20], ['Laboratory', 20, 30]] : [['Atölye', 0, 10], ['Kristal mağarası', 10, 20], ['Laboratuvar', 20, 30]];
+  const TIP_EN = { 'Aynayı sürükle, ışığı kristale çevir': 'Drag the mirror to turn the light to the crystal', 'Aynaya dokununca yönü değişir': 'Tap a mirror to change its direction', 'Turuncu aynaya dokun, döner': 'Tap the orange mirror to turn it', 'Bölücü ışığı ikiye ayırır': 'The splitter divides the light in two', 'Işık bombaya değmemeli': 'The light must not touch the bomb' };
 
   const SAVE_KEY = 'isikyolu_v1';
   let save = { lv: {}, sfx: true, help: false };
@@ -155,10 +157,10 @@
   function openLevel(i) {
     li = i; L = LEVELS[i]; P = IY.parse(L); pieces = []; rot = P.rots.map((r) => r[2]); moves = 0; hintUsed = false; ghost = null; solved = false; pulse = {};
     L.par = parOf(L, P);
-    $('lvName').textContent = `Bölüm ${i + 1}`;
+    $('lvName').textContent = TX('Bölüm ', 'Level ') + (i + 1);
     buildSlots(); recalc(true);
     show('game');
-    showTip(L.tip || '');
+    showTip(L.tip ? TX(L.tip, TIP_EN[L.tip] || L.tip) : '');
     say('basladi', 'bölüm başladı'); say('mod/b' + L.id, 'mod: bölüm ' + L.id);
     if (!save.help) openHelp();
   }
@@ -173,9 +175,9 @@
     for (const i of Object.keys(pulse)) if (!res.lit.has(+i)) delete pulse[i];
     lastLit = n;
     $('crys').innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 1l7 7-7 11-7-11z" fill="#99f6ff" stroke="#1e2547" stroke-width="2" stroke-linejoin="round"/></svg>${n}/${P.tg.length}`;
-    $('moves').textContent = `Hamle ${moves} · hedef ${L.par}`;
+    $('moves').textContent = TX(`Hamle ${moves} · hedef ${L.par}`, `Moves ${moves} · target ${L.par}`);
     $('info').classList.toggle('done', res.win);
-    $('lvGoal').textContent = res.bomb ? 'Bomba yanıyor! Işığı başka yöne çevir' : 'Bütün kristalleri yak';
+    $('lvGoal').textContent = res.bomb ? TX('Bomba yanıyor! Işığı başka yöne çevir', 'The bomb is lit! Turn the light away') : TX('Bütün kristalleri yak', 'Light all the crystals');
     if (res.win && !solved && !silent) { solved = true; setTimeout(win, 700); }
     updateBar();
   }
@@ -206,7 +208,7 @@
   function slotDown(e, t) {
     if (solved) return;
     e.preventDefault();
-    if (invLeft(t) <= 0) { Sfx.no(); toast(PIECE_NAME[t] + ' kalmadı. Tahtadaki bir parçayı dışarı sürükleyip geri alabilirsin.'); return; }
+    if (invLeft(t) <= 0) { Sfx.no(); toast(TX(PIECE_NAME[t] + ' kalmadı. Tahtadaki bir parçayı dışarı sürükleyip geri alabilirsin.', 'No ' + PIECE_NAME[t].toLowerCase() + 's left. Drag a piece off the board to get it back.')); return; }
     actx(); Sfx.pick();
     const p = { t, x: -9, y: -9, o: 0 };
     drag = { p, isNew: true, id: e.pointerId, moved: true, sx: e.clientX, sy: e.clientY, lift: e.pointerType === 'mouse' ? 0 : 0.8, px: e.clientX, py: e.clientY };
@@ -220,7 +222,7 @@
     if (p) { drag = { p, isNew: false, id: e.pointerId, moved: false, sx: e.clientX, sy: e.clientY, lift: e.pointerType === 'mouse' ? 0 : 0.8, px: e.clientX, py: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
     const cell = P.g[c.y * P.w + c.x];
     if (cell.k === 'm' && cell.rot != null) { rot[cell.rot] ^= 1; moves++; Sfx.rot(); showTip(''); recalc(); return; }
-    if (cell.k === 'm' || cell.k === 's') { Sfx.no(); toast('Vidalı aynalar sabit. Turuncu tabanlılar döner.'); }
+    if (cell.k === 'm' || cell.k === 's') { Sfx.no(); toast(TX('Vidalı aynalar sabit. Turuncu tabanlılar döner.', 'Screwed mirrors are fixed. Orange ones turn.')); }
   });
   addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -237,7 +239,7 @@
       d.p.x = c.x; d.p.y = c.y; moves++; Sfx.place(); showTip('');
     } else {
       if (!d.isNew) { pieces.splice(pieces.indexOf(d.p), 1); Sfx.pick(); }
-      else if (c.inside) { Sfx.no(); toast('Parça yalnız boş karelere konur.'); }
+      else if (c.inside) { Sfx.no(); toast(TX('Parça yalnız boş karelere konur.', 'Pieces go only on empty squares.')); }
     }
     recalc();
   }
@@ -253,11 +255,11 @@
     const ok = (s) => pieces.some((p) => p.x === s.x && p.y === s.y && p.t === s.t && p.o === s.o);
     const next = L.sol.find((s) => !ok(s));
     const wrongRot = (L.rot || []).map((o, i) => (o !== rot[i] ? i : -1)).filter((i) => i >= 0);
-    if (!next && !wrongRot.length) { toast('Parçalar doğru yerde. Fazla parçaları kaldır.'); return; }
+    if (!next && !wrongRot.length) { toast(TX('Parçalar doğru yerde. Fazla parçaları kaldır.', 'The pieces are in place. Remove the extra ones.')); return; }
     if (!hintUsed) say('ipucu', 'ipucu');
     hintUsed = true;
     ghost = next ? [next] : null; hintRot = wrongRot;
-    showTip(next ? 'Soluk parça bir sonraki adımı gösteriyor' : 'Sarı halkalı aynayı çevir');
+    showTip(next ? TX('Soluk parça bir sonraki adımı gösteriyor', 'The faded piece shows the next step') : TX('Sarı halkalı aynayı çevir', 'Turn the mirror with the yellow ring'));
   });
   let hintRot = null;
 
@@ -270,7 +272,7 @@
     if (first && ['1', '5', '10', '15', '20', '25', '30'].includes(L.id)) say('ilk/' + L.id, 'ilk kez bitirdi: ' + L.id);
     Sfx.win();
     [...$('winStars').children].forEach((im, i) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', i < s); });
-    $('goals').innerHTML = [[true, 'Bütün kristalleri yaktın'], [!hintUsed, 'İpucu kullanmadan'], [moves <= L.par, `En fazla ${L.par} hamle (${moves})`]]
+    $('goals').innerHTML = [[true, TX('Bütün kristalleri yaktın', 'You lit all the crystals')], [!hintUsed, TX('İpucu kullanmadan', 'No hints used')], [moves <= L.par, TX(`En fazla ${L.par} hamle (${moves})`, `At most ${L.par} moves (${moves})`)]]
       .map(([ok, txt]) => `<div class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i>${txt}</div>`).join('');
     $('winNext').hidden = li >= LEVELS.length - 1;
     $('winOv').hidden = false;
@@ -283,12 +285,12 @@
   function openHelp() {
     const box = $('legend'); box.innerHTML = '';
     const rows = [
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawSource(c, kk, 0, 0, 0, 0); }, 'Lazer ışığı bu yönde çıkar.'],
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 'm', 0, 'mine'); }, 'Aynayı boş kareye sürükle. Dokununca döner, dışarı sürükleyince geri gelir.'],
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 'm', 1, 'rot'); }, 'Turuncu aynalar yerinde döner. Vidalılar sabittir.'],
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 's', 0, 'mine'); }, 'Bölücü ışığı ikiye ayırır: biri geçer, biri döner.'],
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawCrystal(c, kk, 0, 0, true, 1); }, 'Bütün kristalleri aynı anda yak.'],
-      [(c, kk) => { drawTile(c, kk, 0, 0); drawBomb(c, kk, 0, 0, false, 1); }, 'Bombaya ışık değmemeli.'],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawSource(c, kk, 0, 0, 0, 0); }, TX('Lazer ışığı bu yönde çıkar.', 'The laser beam comes out this way.')],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 'm', 0, 'mine'); }, TX('Aynayı boş kareye sürükle. Dokununca döner, dışarı sürükleyince geri gelir.', 'Drag a mirror to an empty square. Tap it to turn it, drag it off the board to take it back.')],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 'm', 1, 'rot'); }, TX('Turuncu aynalar yerinde döner. Vidalılar sabittir.', 'Orange mirrors turn in place. Screwed ones are fixed.')],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawMirror(c, kk, kk / 2, kk / 2, 's', 0, 'mine'); }, TX('Bölücü ışığı ikiye ayırır: biri geçer, biri döner.', 'A splitter divides the light in two: one beam passes, one turns.')],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawCrystal(c, kk, 0, 0, true, 1); }, TX('Bütün kristalleri aynı anda yak.', 'Light all the crystals at the same time.')],
+      [(c, kk) => { drawTile(c, kk, 0, 0); drawBomb(c, kk, 0, 0, false, 1); }, TX('Bombaya ışık değmemeli.', 'Light must not touch a bomb.')],
     ];
     for (const [fn, txt] of rows) {
       const ic = document.createElement('canvas'), d = Math.min(2, window.devicePixelRatio || 1); ic.width = 44 * d; ic.height = 44 * d;
@@ -313,7 +315,7 @@
         const el = document.createElement('button'); el.type = 'button'; el.className = 'lv' + (i === next && open ? ' next' : ''); el.disabled = !open;
         el.innerHTML = open ? `<b>${i + 1}</b><span class="mini">${[0, 1, 2].map((j) => `<img src="../pocket-tilt/img/ic-star.webp" alt="" class="${j < s ? 'on' : ''}">`).join('')}</span>`
           : `<b>${i + 1}</b><span class="lk"><img src="../pocket-tilt/img/b-lock.webp" alt=""></span>`;
-        el.setAttribute('aria-label', `Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`);
+        el.setAttribute('aria-label', TX(`Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`, `Level ${i + 1}${open ? ', ' + s + ' stars' : ', locked'}`));
         if (open) el.addEventListener('click', () => { Sfx.tap(); openLevel(i); });
         g.appendChild(el);
       }
@@ -350,7 +352,7 @@
   }
   function updatePlay() {
     const next = LEVELS.findIndex((lv, i) => !done(i));
-    $('playSub').textContent = next < 0 ? 'Bütün bölümler bitti' : `Bölüm ${next + 1}`;
+    $('playSub').textContent = next < 0 ? TX('Bütün bölümler bitti', 'All levels done') : TX('Bölüm ', 'Level ') + (next + 1);
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? 0 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });

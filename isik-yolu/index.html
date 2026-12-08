@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-en-title="Light Path | RIDS Games">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="description" content="Aynaları yerleştir, lazeri yönlendir, bütün kristalleri yak. Bombalara dikkat. Ücretsiz ışık bulmacası.">
 <meta name="theme-color" content="#2f4b78">
 <link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
-<link rel="stylesheet" href="css/iy.css?v=1">
+<link rel="stylesheet" href="css/iy.css?v=2">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=4" data-page="isik-yolu" data-name="Işık Yolu"></script>
@@ -19,20 +19,21 @@
   <header class="topbar">
     <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
     <div class="sp"></div>
-    <button class="ib sndBtn" type="button" aria-label="Ses"><img src="../pocket-tilt/img/b-sound.webp" alt=""></button>
+    <button class="ib langBtn" type="button">EN</button>
+    <button class="ib sndBtn" type="button" aria-label="Ses" data-en-label="Sound"><img src="../pocket-tilt/img/b-sound.webp" alt=""></button>
   </header>
-  <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Işık Yolu</span></h1>
+  <h1 class="logo"><span class="l1">RIDS</span><span class="l2" data-en="Light Path">Işık Yolu</span></h1>
   <div class="demo" id="demoBox"><canvas id="demo"></canvas></div>
   <div class="homeBtns">
-    <button class="btn primary big" id="playBtn" type="button"><b>OYNA</b><small id="playSub"></small></button>
-    <button class="btn" id="levelsBtn" type="button"><span>Bölümler</span></button>
+    <button class="btn primary big" id="playBtn" type="button"><b data-en="PLAY">OYNA</b><small id="playSub"></small></button>
+    <button class="btn" id="levelsBtn" type="button"><span data-en="Levels">Bölümler</span></button>
   </div>
 </section>
 
 <section id="levels" class="screen">
   <header class="topbar">
-    <button class="ib back" type="button" aria-label="Geri"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
-    <h2>Bölümler</h2>
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Levels">Bölümler</h2>
     <div class="sp"></div>
     <div class="starPill"><img src="../pocket-tilt/img/ic-star.webp" alt=""><span id="starSum">0</span></div>
   </header>
@@ -41,10 +42,10 @@
 
 <section id="game" class="screen">
   <header class="hud">
-    <button class="ib back" type="button" aria-label="Bölümler"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <button class="ib back" type="button" aria-label="Bölümler" data-en-label="Levels"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
     <div class="hudMid"><b id="lvName"></b><span id="lvGoal"></span></div>
-    <button class="ib" id="hintBtn" type="button" aria-label="İpucu"><img src="../pocket-tilt/img/b-bulb.webp" alt=""></button>
-    <button class="ib" id="resetBtn" type="button" aria-label="Baştan"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
+    <button class="ib" id="hintBtn" type="button" aria-label="İpucu" data-en-label="Hint"><img src="../pocket-tilt/img/b-bulb.webp" alt=""></button>
+    <button class="ib" id="resetBtn" type="button" aria-label="Baştan" data-en-label="Restart"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
   </header>
   <div class="stage" id="stage">
     <canvas id="board"></canvas>
@@ -57,26 +58,27 @@
 </section>
 
 <div class="ov" id="winOv" hidden><div class="sheet">
-  <h2 class="rb">Hepsi yandı!</h2>
+  <h2 class="rb" data-en="All lit!">Hepsi yandı!</h2>
   <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
   <div class="goals" id="goals"></div>
-  <button class="btn primary" id="winNext" type="button"><span>Sonraki bölüm</span></button>
+  <button class="btn primary" id="winNext" type="button"><span data-en="Next level">Sonraki bölüm</span></button>
   <div class="row2">
-    <button class="btn" id="winRetry" type="button"><span>Tekrar dene</span></button>
-    <button class="btn" id="winLevels" type="button"><span>Bölümler</span></button>
+    <button class="btn" id="winRetry" type="button"><span data-en="Try again">Tekrar dene</span></button>
+    <button class="btn" id="winLevels" type="button"><span data-en="Levels">Bölümler</span></button>
   </div>
 </div></div>
 
 <div class="ov" id="helpOv" hidden><div class="sheet">
-  <h2 class="rb">Nasıl oynanır?</h2>
+  <h2 class="rb" data-en="How to play">Nasıl oynanır?</h2>
   <div class="legend" id="legend"></div>
-  <button class="btn primary" id="helpOk" type="button"><span>Anladım</span></button>
+  <button class="btn primary" id="helpOk" type="button"><span data-en="Got it">Anladım</span></button>
 </div></div>
 
 <div class="toast" id="toast"></div>
 
+<script src="../assets/dil.js?v=1"></script>
 <script src="js/core.js?v=1"></script>
 <script src="js/levels.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>

@@ -5,8 +5,11 @@
   const LEVELS = window.ZN_LEVELS;
   const RAD = Math.PI / 180;
   const INK = '#1e2547', WOOD = '#c98a52', WOOD_D = '#8f5427', MINE = '#22b8cf', MINE_D = '#0c8599';
-  const PIECE_NAME = { ramp: 'Rampa', short: 'Kısa rampa', spring: 'Yay', block: 'Takoz' };
-  const GOAL_TEXT = { bell: 'Hedef: zili çaldır', cup: 'Hedef: topu sepete at' };
+  const EN = !!(window.RidsDil && RidsDil.en), TX = (tr, en) => (EN ? en : tr);
+  const PIECE_NAME = EN ? { ramp: 'Ramp', short: 'Short ramp', spring: 'Spring', block: 'Block' } : { ramp: 'Rampa', short: 'Kısa rampa', spring: 'Yay', block: 'Takoz' };
+  const GOAL_TEXT = EN ? { bell: 'Goal: ring the bell', cup: 'Goal: get the ball in the basket' } : { bell: 'Hedef: zili çaldır', cup: 'Hedef: topu sepete at' };
+  const NAME_EN = { 'Köprü': 'Bridge', 'Yay': 'Spring', 'Domino': 'Domino', 'Zil Çalsın': 'Ring the Bell', 'Tahterevalli': 'Seesaw', 'Kısa Yollar': 'Short Cuts', 'Sarkaç': 'Pendulum', 'Zıp Zıp': 'Bouncy Ball', 'Yukarı': 'Up', 'Büyük Zincir': 'Big Chain', 'Sarkaç Vuruşu': 'Pendulum Hit', 'Gizli Geçit': 'Secret Passage', 'Sarkaç Dominosu': 'Pendulum Dominoes', 'Ters Köşe': 'Curveball', 'Duvar': 'Wall', 'Sekme': 'Ricochet', 'Uzun Yol': 'Long Way', 'Yay Merdiveni': 'Spring Stairs' };
+  const TIP_EN = { 'Blok, havadaki topu durdurur': 'A block stops a ball in the air', 'Demir topu tahterevallinin yüksek ucuna düşür: tenis topu fırlar': 'Drop the iron ball on the high end of the seesaw: the tennis ball flies', 'Dominolar engelin üstünden devrilir': 'The dominoes fall over the obstacle', 'Mavi rampayı sürükleyip soluk yere bırak, sonra Başlat': 'Drag the blue ramp onto the faded spot, then press Start', 'Sarkaç Başlat ile bırakılır': 'Start releases the pendulum', 'Sarkaç, top, dominolar, yay: hepsi sırayla': 'Pendulum, ball, dominoes, spring: all in order', 'Tek parçayla da olur': 'One piece is enough', 'Tenis topu çok zıplar': 'The tennis ball bounces a lot', 'Topu ilk dominoya ulaştır': 'Get the ball to the first domino', 'Topu yayla rafa çıkar': 'Use a spring to get the ball onto the shelf', 'Yay, değen topu baktığı yöne fırlatır': 'A spring launches the ball the way it faces', 'İki kısa rampa topu iki kez çevirir': 'Two short ramps turn the ball twice' };
   const IMG = {};
   for (const k of ['ic-star', 'b-sound', 'b-mute', 'b-lock']) { IMG[k] = new Image(); IMG[k].src = '../pocket-tilt/img/' + k + '.webp'; }
 
@@ -189,11 +192,11 @@
   function openLevel(i) {
     li = i; L = LEVELS[i]; pieces = []; sel = null; ghost = false; tries = 0;
     toEdit();
-    $('lvName').textContent = `${i + 1}. ${L.name}`;
+    $('lvName').textContent = `${i + 1}. ${EN ? NAME_EN[L.name] || L.name : L.name}`;
     $('lvGoal').textContent = GOAL_TEXT[L.items.some((it) => it.t === 'cup') ? 'cup' : 'bell'];
     buildSlots();
     show('game');
-    showTip(L.tip || '');
+    showTip(L.tip ? TX(L.tip, TIP_EN[L.tip] || L.tip) : '');
     if (L.tipGhost) ghost = true;
     say('basladi', 'bölüm başladı'); say('mod/b' + L.id, 'mod: bölüm ' + L.id);
     if (!save.help) { $('helpOv').hidden = false; }
@@ -223,13 +226,13 @@
     for (const s of document.querySelectorAll('#slots .slot')) { const n = invLeft(s.dataset.t); s.querySelector('.n').textContent = n; s.classList.toggle('empty', n <= 0); }
     const g = $('goBtn');
     $('bar').classList.toggle('run', mode !== 'edit');
-    if (mode === 'edit') { g.className = 'btn primary go'; g.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg><span>Başlat</span>'; }
-    else if (mode === 'run') { g.className = 'btn red go'; g.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Durdur</span>'; }
-    else { g.className = 'btn gold go'; g.innerHTML = '<span>Yeniden kur</span>'; }
+    if (mode === 'edit') { g.className = 'btn primary go'; g.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg><span>' + TX('Başlat', 'Start') + '</span>'; }
+    else if (mode === 'run') { g.className = 'btn red go'; g.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>' + TX('Durdur', 'Stop') + '</span>'; }
+    else { g.className = 'btn gold go'; g.innerHTML = '<span>' + TX('Yeniden kur', 'Reset') + '</span>'; }
   }
 
   function start() {
-    if (bad.some(Boolean)) { const i = bad.indexOf(true); sel = pieces[i]; placeCtl(); toast('Kırmızı parça bir şeye değiyor ya da tahtanın dışında.'); Sfx.fail(); return; }
+    if (bad.some(Boolean)) { const i = bad.indexOf(true); sel = pieces[i]; placeCtl(); toast(TX('Kırmızı parça bir şeye değiyor ya da tahtanın dışında.', 'The red piece is touching something or is off the board.')); Sfx.fail(); return; }
     sel = null; placeCtl(); showTip('');
     sim = ZN.build(L, pieces.map((p) => Object.assign({}, p)));
     sim.parts.filter((p) => p.mine).forEach((p, i) => { p.it = pieces[i]; });
@@ -244,7 +247,7 @@
   function slotDown(e, t) {
     if (mode !== 'edit') { if (mode === 'end') stop(); else return; }
     e.preventDefault();
-    if (invLeft(t) <= 0) { toast(PIECE_NAME[t] + ' kalmadı. Tahtadaki bir parçaya dokunup geri koyabilirsin.'); return; }
+    if (invLeft(t) <= 0) { toast(TX(PIECE_NAME[t] + ' kalmadı. Tahtadaki bir parçaya dokunup geri koyabilirsin.', 'No ' + PIECE_NAME[t].toLowerCase() + 's left. Tap a piece on the board to put it back.')); return; }
     actx(); Sfx.pick();
     const p = { t, x: 0, y: 0, a: t === 'spring' || t === 'block' ? 0 : 0 };
     drag = { p, isNew: true, dy: e.pointerType === 'mouse' ? 0 : 1.1, dx: 0, id: e.pointerId, moved: true, sx: e.clientX, sy: e.clientY };
@@ -319,7 +322,7 @@
   $('hintBtn').addEventListener('click', () => {
     if (mode !== 'edit') stop();
     ghost = !ghost; Sfx.tap();
-    if (ghost) { showTip('Soluk parçalar bir çözüm gösteriyor'); say('ipucu', 'ipucu'); } else showTip('');
+    if (ghost) { showTip(TX('Soluk parçalar bir çözüm gösteriyor', 'The faded pieces show a solution')); say('ipucu', 'ipucu'); } else showTip('');
   });
 
   function frame(now) {
@@ -333,7 +336,7 @@
       if (n === 5) acc = 0;
       sounds();
       if (sim.won && !winShown && sim.t - sim.wonT > 0.9) { winShown = true; win(); }
-      if (sim.stopped && !sim.won && !endShown) { endShown = true; mode = 'end'; updateBar(); Sfx.fail(); toast('Zincir durdu. Parçaların yerini ya da açısını değiştir.', 2600); }
+      if (sim.stopped && !sim.won && !endShown) { endShown = true; mode = 'end'; updateBar(); Sfx.fail(); toast(TX('Zincir durdu. Parçaların yerini ya da açısını değiştir.', 'The chain stopped. Move or turn the pieces.'), 2600); }
     }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawScene(cx, k, L, pieces, mode === 'edit' ? null : sim, { t: animT, bad: mode === 'edit' ? bad : null, sel: mode === 'edit' ? sel : null, ghost: ghost && mode === 'edit' ? L.sol : null });
@@ -361,9 +364,9 @@
     if (first && ['1', '5', '10', '15', '20'].includes(L.id)) say('ilk/' + L.id, 'ilk kez bitirdi: ' + L.id);
     Sfx.win();
     const isCup = L.items.some((it) => it.t === 'cup');
-    $('winTitle').textContent = isCup ? 'Sepette!' : 'Zil çaldı!';
+    $('winTitle').textContent = isCup ? TX('Sepette!', 'In the basket!') : TX('Zil çaldı!', 'The bell rang!');
     [...$('winStars').children].forEach((im, i) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', i < s); });
-    $('goals').innerHTML = [[true, isCup ? 'Topu sepete attın' : 'Zili çaldın'], [star, 'Yıldızı topladın'], [used <= par, `En fazla ${par} parça kullan (${used})`]]
+    $('goals').innerHTML = [[true, isCup ? TX('Topu sepete attın', 'You got the ball in the basket') : TX('Zili çaldın', 'You rang the bell')], [star, TX('Yıldızı topladın', 'You got the star')], [used <= par, TX(`En fazla ${par} parça kullan (${used})`, `Use at most ${par} pieces (${used})`)]]
       .map(([ok, txt]) => `<div class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i>${txt}</div>`).join('');
     $('winNext').hidden = li >= LEVELS.length - 1;
     $('winOv').hidden = false;
@@ -392,7 +395,7 @@
     let sum = 0; for (const lv of LEVELS) sum += (save.lv[lv.id] && save.lv[lv.id].s) || 0;
     $('starSum').textContent = sum + '/' + LEVELS.length * 3;
     const next = LEVELS.findIndex((lv, i) => !done(i));
-    const groups = [['Atölye', 0, 6], ['Oyuncak odası', 6, 12], ['Fabrika', 12, 18]];
+    const groups = EN ? [['Workshop', 0, 6], ['Toy room', 6, 12], ['Factory', 12, 18]] : [['Atölye', 0, 6], ['Oyuncak odası', 6, 12], ['Fabrika', 12, 18]];
     for (const [name, a, b] of groups) {
       if (a >= LEVELS.length) continue;
       const h = document.createElement('h3'); h.className = 'wTitle'; h.textContent = name; box.appendChild(h);
@@ -402,7 +405,7 @@
         const el = document.createElement('button'); el.type = 'button'; el.className = 'lv' + (i === next && open ? ' next' : ''); el.disabled = !open;
         el.innerHTML = open ? `<b>${i + 1}</b><span class="mini">${[0, 1, 2].map((j) => `<img src="../pocket-tilt/img/ic-star.webp" alt="" class="${j < s ? 'on' : ''}">`).join('')}</span>`
           : `<b>${i + 1}</b><span class="lk"><img src="../pocket-tilt/img/b-lock.webp" alt=""></span>`;
-        el.setAttribute('aria-label', `Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`);
+        el.setAttribute('aria-label', TX(`Bölüm ${i + 1}${open ? ', ' + s + ' yıldız' : ', kilitli'}`, `Level ${i + 1}${open ? ', ' + s + ' stars' : ', locked'}`));
         if (open) el.addEventListener('click', () => { Sfx.tap(); openLevel(i); });
         g.appendChild(el);
       }
@@ -435,7 +438,7 @@
   }
   function updatePlay() {
     const next = LEVELS.findIndex((lv, i) => !done(i));
-    $('playSub').textContent = next < 0 ? 'Bütün bölümler bitti' : `Bölüm ${next + 1}`;
+    $('playSub').textContent = next < 0 ? TX('Bütün bölümler bitti', 'All levels done') : TX('Bölüm ', 'Level ') + (next + 1);
   }
   $('playBtn').addEventListener('click', () => { actx(); Sfx.tap(); const n = LEVELS.findIndex((lv, i) => !done(i)); openLevel(n < 0 ? 0 : n); });
   $('levelsBtn').addEventListener('click', () => { actx(); Sfx.tap(); show('levels'); });

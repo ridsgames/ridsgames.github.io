@@ -164,3 +164,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .toast { position: fixed; left: 50%; bottom: calc(110px + var(--safe-b)); z-index: 20; transform: translate(-50%, 20px); max-width: calc(100% - 32px); padding: 8px 16px 6px; border-radius: 16px;
   background: var(--ink); color: #fff; font: 700 16px/1.3 var(--display); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
+.langBtn { border: 0; padding: 0; background: none; isolation: isolate; font: 800 18px/1 var(--display); color: #4b2fa0; letter-spacing: .02em; cursor: pointer; }
+.langBtn::before { content: ''; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 38% 28%, #fff6b8 0, #ffd43b 42%, #f2a900 100%); box-shadow: inset 0 -3px 0 rgba(160,95,0,.35), 0 3px 2px rgba(10,15,40,.4); transition: transform .08s; }
+.langBtn:active::before { transform: scale(.92); }

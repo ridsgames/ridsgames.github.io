@@ -177,3 +177,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .legend canvas { width: 44px; height: 44px; border-radius: 10px; }
 .stage.hasTip { padding-top: 46px; }
 .stage .tip { top: 2px; font-size: 15px; white-space: nowrap; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
+.langBtn { border: 0; padding: 0; background: none; isolation: isolate; font: 800 18px/1 var(--display); color: #4b2fa0; letter-spacing: .02em; cursor: pointer; }
+.langBtn::before { content: ''; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 38% 28%, #fff6b8 0, #ffd43b 42%, #f2a900 100%); box-shadow: inset 0 -3px 0 rgba(160,95,0,.35), 0 3px 2px rgba(10,15,40,.4); transition: transform .08s; }
+.langBtn:active::before { transform: scale(.92); }

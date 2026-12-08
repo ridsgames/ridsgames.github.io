@@ -223,3 +223,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .recT small { font: 700 12px var(--display); color: #d8e6ff; font-variant-numeric: tabular-nums; }
 .recNone { margin: 40px 12px; text-align: center; font: 800 18px/1.4 var(--display); text-shadow: var(--o-sm); }
 .recRetry { margin: 14px auto 0; max-width: 220px; }
+.langSeg { flex: none; display: flex; gap: 4px; font: 800 15px/1 var(--display); }
+.langSeg i { font-style: normal; padding: 8px 11px 6px; border-radius: 10px; color: #8a7a63; background: rgba(30,37,71,.08); }
+html[lang="tr"] .langSeg i:first-child, html[lang="en"] .langSeg i:last-child { color: #fff; background: #51cf66; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
