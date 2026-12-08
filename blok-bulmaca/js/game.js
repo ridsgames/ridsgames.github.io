@@ -480,7 +480,18 @@
     return [BB.draw(rng, tier), BB.draw(rng, tier), BB.draw(rng, tier)];
   }
   function newTray(instant) {
-    G.tray = G.mode === 'end' ? endTray() : BB.tray(G.st, G.rng, G.def.tier);
+    if (G.mode === 'end') G.tray = endTray();
+    else {
+      const t = BB.tray(G.st, G.rng, G.def.tier), r = G.def.lim + G.bonus - G.used;
+      if (r < 3) {
+        const ks = [];
+        if (r > 0) {
+          BB.plan(G.st, t, G.def.goal, 0, null).forEach((m) => { if (ks.length < r && ks.indexOf(m[0]) < 0) ks.push(m[0]); });
+          for (let k = 0; ks.length < r && k < 3; k++) if (ks.indexOf(k) < 0) ks.push(k);
+        }
+        G.tray = t.map((x, k) => (ks.indexOf(k) >= 0 ? x : -1));
+      } else G.tray = t;
+    }
     view.trayT = instant ? [0, 0, 0] : [0, 0, 0];
   }
   function checkFit() { for (let k = 0; k < 3; k++) G.fit[k] = G.tray[k] < 0 || BB.anyFit(G.st, P[G.tray[k]]); }
@@ -806,7 +817,9 @@
     if (!G) return;
     if (save.coins < MORE_COST) { toast(TX('Yeterli altın yok. Bölüm bitirerek altın kazan.', 'Not enough coins. Finish levels to earn coins.')); Sfx.bad(); return; }
     save.coins -= MORE_COST; store(); coinsUI();
-    G.bonus += 5; G.over = false; $('loseOv').hidden = true; Sfx.buy(); say('ekparca', '5 parça aldı'); hud();
+    G.bonus += 5; G.over = false; $('loseOv').hidden = true; Sfx.buy(); say('ekparca', '5 parça aldı');
+    if (G.tray.every((x) => x < 0)) { newTray(false); checkFit(); }
+    hud();
     if (!G.fit.some((f, k) => G.tray[k] >= 0 && f)) lose('space');
   });
   $('loseSwap').addEventListener('click', () => { if (!G) return; $('loseOv').hidden = true; G.over = false; if (!swapTray()) { G.over = true; $('loseOv').hidden = false; } });
