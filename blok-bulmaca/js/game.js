@@ -37,7 +37,7 @@
   const GROUP = 25;
   const themeOf = (i) => THEMES[Math.min(THEMES.length - 1, Math.floor(i / GROUP))];
   const HAM_COST = 40, SWAP_COST = 30, MORE_COST = 50;
-  const GEM_PTS = 50, HIT_PTS = 25, LEFT_PTS = 100;
+  const GEM_PTS = BB.GEM_PTS, HIT_PTS = BB.HIT_PTS, LEFT_PTS = BB.LEFT_PTS;
 
   const SAVE_KEY = 'blokbulmaca_v1';
   let save = { lv: {}, coins: 60, sfx: true, vib: true, help: false, best: 0, run: null, free: { h: 2, w: 2 }, tips: {}, daily: { d: '', done: false, streak: 0, last: '' } };
@@ -549,9 +549,9 @@
     if (!G.tray.some((id) => id >= 0 && BB.anyFit(G.st, P[id]))) setTimeout(() => endOver(), 300);
   }
   function endTray() {
-    const sc = G.score, fill = BB.count(G.st.R);
-    const tier = (fill > 34 && sc < 8000) || sc < 1000 ? 0 : sc < 4000 ? 1 : 2;
-    const pReq = sc < 2000 ? 1 : Math.max(0.35, 1 - (sc - 2000) / 27000);
+    const ln = G.lines, fill = BB.count(G.st.R);
+    const tier = (fill > 34 && ln < 250) || ln < 30 ? 0 : ln < 120 ? 1 : 2;
+    const pReq = ln < 60 ? 1 : Math.max(0.35, 1 - (ln - 60) / 800);
     const rng = new BB.Rng((Math.random() * 4294967296) >>> 0);
     const wet = (G.dry || 0) >= 2;
     const pl = fill > 0 && fill <= (wet ? 34 : 24) ? BB.clearPlan(G.st, rng, wet ? 5 : 4, wet ? 27 : 20) : null;
@@ -594,7 +594,7 @@
     if (G.mode === 'end') {
       $('lvGoal').textContent = TX('En iyi: ', 'Best: ') + Math.max(save.best, G.score);
       gb.className = 'goalBar end';
-      gb.innerHTML = (G.stage ? '<span class="stageChip" id="stageChip">' + TX('Tahta ×', 'Board ×') + (1 + G.stage) + '</span>' : '') + '<b class="scoreN" id="scoreN">' + G.score + '</b>' + (G.combo >= 2 ? '<span class="comboChip">' + TX('Kombo ×', 'Combo ×') + G.combo + '</span>' : '');
+      gb.innerHTML = (G.stage ? '<span class="stageChip" id="stageChip">' + TX('Tahta ×', 'Board ×') + (1 + G.stage) + '</span>' : '') + '<b class="scoreN" id="scoreN">' + G.score + '</b>' + (G.combo > 0 ? '<span class="comboChip">' + TX('Kombo ×', 'Combo ×') + (1 + G.combo) + '</span>' : '');
       return;
     }
     const d = G.def, left = d.lim + G.bonus - G.used, L = BB.goalLeft(d.goal, G.st, G.lines);
@@ -672,25 +672,24 @@
       vib(ti >= 2 ? [30, 40, 30, 40, 60] : ti === 1 ? [20, 30, 30] : 25);
     }
     G.st = res.st;
-    let pts = Pc.n;
+    let pts = Pc.n * BB.UNIT;
     if (res.lines) {
-      G.combo++; G.miss = 0; G.maxCombo = Math.max(G.maxCombo, G.combo);
-      const bm = G.mode === 'end' ? 1 + (G.stage || 0) : 1;
-      let add = BB.score(res, G.combo) * bm;
+      const bm = G.mode === 'end' ? 1 + (G.stage || 0) : 1, mul = 1 + G.combo;
+      let add = BB.score(res, G.combo, bm);
+      G.combo += res.lines; G.miss = 0; G.maxCombo = Math.max(G.maxCombo, mul);
       if (G.mode !== 'end') add += res.gems * GEM_PTS + (res.hits + res.broke) * HIT_PTS;
       pts += add;
-      Sfx.clear(res.lines, G.combo); Sfx.tier(ti);
+      Sfx.clear(res.lines, mul); Sfx.tier(ti);
       view.say('+' + add, Math.max(view.bx + cs * 1.6, Math.min(view.bx + cs * 6.4, mx)), my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), T.hi);
       const up = (x) => x.toLocaleUpperCase(EN ? 'en' : 'tr');
-      view.shoutSet(up(tierName(ti)) + ' ×' + BB.TIER_M[ti], G.combo >= 2 ? TX('Kombo ×', 'Combo ×') + G.combo : '', ti, '#ffd43b');
+      view.shoutSet(up(tierName(ti)) + ' ×' + BB.TIER_M[ti], mul >= 2 ? TX('Kombo ×', 'Combo ×') + mul : '', ti, '#ffd43b');
       if (BB.count(G.st.R) === 0) {
-        pts += 300;
         if (G.mode === 'end') {
           G.stage = (G.stage || 0) + 1;
           const th = endTheme(G.stage), g0 = G;
-          view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+300 · ' + TX('Tahta ×', 'Board ×') + (1 + G.stage), 5, '#a5f3ff');
+          view.shoutSet(up(TX('Tertemiz!', 'All clear!')), TX('Tahta ×', 'Board ×') + (1 + G.stage), 5, '#a5f3ff');
           setTimeout(() => { if (G !== g0) return; Sfx.stage(); view.theme = th; setTheme(th); view.confetti(); bump('stageChip'); }, 450);
-        } else view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+300', 5, '#a5f3ff');
+        } else view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+' + add, 5, '#a5f3ff');
       }
       if (G.mode !== 'end') {
         if (res.gems) setTimeout(() => { Sfx.gem(); bump('chipG'); }, 700);
@@ -698,7 +697,7 @@
         if (G.def.goal.t === 'l') G.bumpL = 1;
       }
     } else {
-      G.miss++; if (G.miss >= 3) G.combo = 0;
+      G.combo = 0; G.miss = 0;
     }
     G.score += pts;
     G.bumpS = 1;
@@ -743,7 +742,7 @@
     G.over = true;
     saveRun();
     const sc = G.score, rec = sc > save.best;
-    let coin = Math.min(60, Math.floor(sc / 150));
+    let coin = Math.min(60, Math.floor(sc / 1500));
     if (rec) save.best = sc;
     save.coins += coin; save.run = null; store();
     say('bitti', 'oyun bitti'); say('sonsuz/bitti', 'sonsuz bitti');
@@ -755,7 +754,7 @@
       $('overTitle').textContent = rec && sc > 0 ? TX('Yeni rekor!', 'New record!') : TX('Oyun bitti', 'Game over');
       $('overScore').textContent = sc;
       $('overNew').hidden = !(rec && sc > 0);
-      $('overBest').textContent = save.best; $('overLines').textContent = G.lines; $('overCombo').textContent = G.maxCombo;
+      $('overBest').textContent = save.best; $('overLines').textContent = G.lines; $('overCombo').textContent = G.maxCombo > 1 ? '×' + G.maxCombo : '0';
       $('overCoin').textContent = '+' + coin;
       coinsUI();
       if (LB && sc > 0) LB.bitti($('lbSlot2'), 'bb-sonsuz', { s: -sc, d: 0, p: sc }); else if (LB) LB.bosalt($('lbSlot2'));

@@ -1,6 +1,7 @@
 'use strict';
 (function (root) {
   const N = 8, FULL = 255;
+  const UNIT = 10, GEM_PTS = 500, HIT_PTS = 250, LEFT_PTS = 1000;
   const FAM = [
     { c: 8, s: [['#']] },
     { c: 2, s: [['##'], ['#', '#']] },
@@ -265,7 +266,7 @@
 
   function sim(lv, opts) {
     const o = opts || {};
-    let st = fromStr(lv.b).st, lines = 0, used = 0, sc = 0, combo = 0, miss = 0;
+    let st = fromStr(lv.b).st, lines = 0, used = 0, sc = 0, streak = 0;
     const rng = new Rng(lv.seed), brng = new Rng(o.bseed || 1), cap = o.cap || 80;
     const out = (v) => { if (o.out) o.out.sc = sc; return v; };
     while (used < cap) {
@@ -276,12 +277,11 @@
       for (const m of mv) {
         const Pc = PIECES[t[m[0]]], res = place(st, Pc, m[1], m[2]);
         st = res.st; lines += res.lines; used++; usedK[m[0]] = 1;
-        sc += Pc.n;
+        sc += Pc.n * UNIT;
         if (res.lines) {
-          combo++; miss = 0;
-          sc += score(res, combo) + res.gems * 50 + (res.hits + res.broke) * 25;
-          if (count(st.R) === 0) sc += 300;
-        } else { miss++; if (miss >= 3) combo = 0; }
+          sc += score(res, streak, 1) + res.gems * GEM_PTS + (res.hits + res.broke) * HIT_PTS;
+          streak += res.lines;
+        } else streak = 0;
         if (goalDone(lv.goal, st, lines)) return out(used);
         if (used >= cap) return out(-1);
       }
@@ -290,12 +290,12 @@
     return out(-1);
   }
   function starCut(runs, lim, par) {
-    const v = runs.filter((x) => x[0] > 0 && x[0] <= lim).map((x) => x[1] + (lim - x[0]) * 100).sort((a, b) => a - b);
+    const v = runs.filter((x) => x[0] > 0 && x[0] <= lim).map((x) => x[1] + (lim - x[0]) * LEFT_PTS).sort((a, b) => a - b);
     if (!v.length) return null;
     const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
-    const f10 = (x) => Math.floor(x / 10) * 10, u2 = par + Math.ceil((lim - par) / 2);
-    const s3 = Math.max(20, f10(Math.min(q(0.7), (lim - par) * 100 + par)));
-    const s2 = Math.max(10, f10(Math.min(q(0.3), s3 - 50 * Math.max(2, lim - par), (lim - u2) * 100 + u2)));
+    const f = (x) => Math.floor(x / 100) * 100, u2 = par + Math.ceil((lim - par) / 2);
+    const s3 = Math.max(200, f(Math.min(q(0.7), (lim - par) * LEFT_PTS + par * UNIT)));
+    const s2 = Math.max(100, f(Math.min(q(0.3), s3 - 500 * Math.max(2, lim - par), (lim - u2) * LEFT_PTS + u2 * UNIT)));
     return { s2, s3 };
   }
 
@@ -362,7 +362,11 @@
 
   const TIER_M = [2, 3, 4, 6, 8, 12];
   const tierOf = (lines) => Math.max(0, Math.min(5, lines - 1));
-  function score(res, combo) { return res.lines ? res.cells * TIER_M[tierOf(res.lines)] * Math.max(1, combo) : 0; }
+  function score(res, streak, bm) {
+    if (!res.lines) return 0;
+    const clean = count(res.st.R) === 0 ? 1 : 0;
+    return Math.round(res.cells * UNIT * TIER_M[tierOf(res.lines)] * ((bm || 1) + clean) * (1 + (streak || 0)));
+  }
 
   function clearPlan(st, rng, maxL, maxE) {
     const R = st.R;
@@ -436,7 +440,7 @@
     return false;
   }
 
-  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score, TIER_M, tierOf, clearPlan };
+  const api = { N, FULL, PIECES, FAM, Rng, pop8, empty, copy, count, fits, anyFit, place, smash, canAll, draw, tray, fromStr, toStr, goalLeft, goalDone, feat, plan, sim, starCut, gen, score, TIER_M, tierOf, clearPlan, UNIT, GEM_PTS, HIT_PTS, LEFT_PTS };
   root.BB = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
