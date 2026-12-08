@@ -1,7 +1,7 @@
 'use strict';
 (function (root) {
   const N = 8, FULL = 255;
-  const UNIT = 10, GEM_PTS = 500, HIT_PTS = 250, LEFT_PTS = 1000;
+  const UNIT = 100, GEM_PTS = 5000, HIT_PTS = 2500, LEFT_PTS = 10000;
   const FAM = [
     { c: 8, s: [['#']] },
     { c: 2, s: [['##'], ['#', '#']] },
@@ -293,9 +293,9 @@
     const v = runs.filter((x) => x[0] > 0 && x[0] <= lim).map((x) => x[1] + (lim - x[0]) * LEFT_PTS).sort((a, b) => a - b);
     if (!v.length) return null;
     const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
-    const f = (x) => Math.floor(x / 100) * 100, u2 = par + Math.ceil((lim - par) / 2);
-    const s3 = Math.max(200, f(Math.min(q(0.7), (lim - par) * LEFT_PTS + par * UNIT)));
-    const s2 = Math.max(100, f(Math.min(q(0.3), s3 - 500 * Math.max(2, lim - par), (lim - u2) * LEFT_PTS + u2 * UNIT)));
+    const f = (x) => Math.floor(x / (UNIT * 10)) * UNIT * 10, u2 = par + Math.ceil((lim - par) / 2);
+    const s3 = Math.max(UNIT * 20, f(Math.min(q(0.7), (lim - par) * LEFT_PTS + par * UNIT)));
+    const s2 = Math.max(UNIT * 10, f(Math.min(q(0.3), s3 - UNIT * 50 * Math.max(2, lim - par), (lim - u2) * LEFT_PTS + u2 * UNIT)));
     return { s2, s3 };
   }
 

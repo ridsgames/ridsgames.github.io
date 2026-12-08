@@ -33,7 +33,8 @@
     { tr: 'Nova', en: 'Nova', c: ['#ffffff', '#99e9f2', '#22b8cf'], hi: '#66d9e8' },
     { tr: 'Efsane', en: 'Legend', c: ['#ffd43b', '#ff6fb5', '#845ef7', '#4dabf7', '#ffd43b'], hi: '#ffd43b', rb: 1 },
   ];
-  const tierName = (ti) => TX(TIERS[ti].tr, TIERS[ti].en);
+  const COMBO_T = { c: ['#fff3a3', '#ffb347', '#ff6b35'], hi: '#ffb347' };
+  const LINE_PRAISE = EN ? ['Nice!', 'Great!', 'Amazing!', 'Incredible!', 'Legendary!'] : ['Güzel!', 'Süper!', 'Muhteşem!', 'Olağanüstü!', 'Efsane!'];
   const GROUP = 25;
   const themeOf = (i) => THEMES[Math.min(THEMES.length - 1, Math.floor(i / GROUP))];
   const HAM_COST = 40, SWAP_COST = 30, MORE_COST = 50;
@@ -184,6 +185,15 @@
     c.lineWidth = Math.max(3, size * 0.2); c.strokeStyle = INK; c.strokeText(txt, x, y + size * 0.06);
     c.fillStyle = fill; c.fillText(txt, x, y);
   }
+  function bigText(c, txt, x, y, size, T, t) {
+    c.font = '800 ' + Math.round(size) + 'px "Baloo 2", system-ui, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const w = c.measureText(txt).width;
+    c.save(); c.shadowColor = T.hi; c.shadowBlur = size * 0.45;
+    c.lineWidth = Math.max(4, size * 0.24); c.strokeStyle = INK; c.strokeText(txt, x, y + size * 0.06); c.restore();
+    c.fillStyle = tierFill(c, T, x - w / 2, y - size / 2, x + w / 2, y + size / 2, t); c.fillText(txt, x, y);
+    c.save(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.rect(x - w / 2, y - size * 0.5, w, size * 0.32); c.clip(); c.fillText(txt, x, y); c.restore();
+  }
   function tierFill(c, T, x0, y0, x1, y1, t) {
     if (T.rb) {
       const w = x1 - x0, off = ((t * 0.6) % 1) * w, g = c.createLinearGradient(x0 - off, 0, x0 - off + w * 2, 0), n = T.c.length;
@@ -196,7 +206,7 @@
   }
 
   function View(cv, demo) {
-    const V = { cv, c: cv.getContext('2d'), demo, w: 0, h: 0, d: 1, cs: 20, bx: 0, by: 0, pad: 4, ts: 10, ty: 0, slotX: [0, 0, 0], slotW: 0, fx: [], parts: [], texts: [], rings: [], bands: [], shout: null, flash: null, pop: new Float32Array(64), crack: new Float32Array(64), shake: 0, trayT: [1, 1, 1], praise: null, theme: THEMES[0], grey: -1 };
+    const V = { cv, c: cv.getContext('2d'), demo, w: 0, h: 0, d: 1, cs: 20, bx: 0, by: 0, pad: 4, ts: 10, ty: 0, slotX: [0, 0, 0], slotW: 0, fx: [], parts: [], texts: [], rings: [], bands: [], calls: [], flash: null, pop: new Float32Array(64), crack: new Float32Array(64), shake: 0, trayT: [1, 1, 1], praise: null, theme: THEMES[0], grey: -1 };
     V.resize = function () {
       const r = cv.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1);
       V.w = r.width; V.h = r.height; V.d = d;
@@ -234,17 +244,17 @@
     };
     V.say = function (txt, x, y, size, col) { V.texts.push({ txt, x, y, size: size || V.cs * 0.7, col: col || '#fff', t: 0, dur: 1.0 }); };
     V.praiseSet = function (txt, col) { V.praise = { txt, col: col || '#ffe066', t: 0 }; };
-    V.shoutSet = function (txt, sub, ti, subCol) { V.shout = { txt, sub: sub || '', ti, t: 0, sc: subCol || '#fff' }; V.praise = null; };
+    V.call = function (txt, sub, T, y, delay, big) { V.calls.push({ txt, sub: sub || '', T, y, t: -(delay || 0), big: big || 1 }); V.praise = null; };
     V.ring = function (x, y, col, r1, dur) { V.rings.push({ x, y, col, r1: r1 || V.cs * 4, t: 0, dur: dur || 0.5 }); };
     V.band = function (rows, cols, ti) { V.bands.push({ rows: rows.slice(), cols: cols.slice(), ti, t: 0, dur: 0.75 }); };
-    V.clearFx = function () { V.fx.length = 0; V.parts.length = 0; V.texts.length = 0; V.rings.length = 0; V.bands.length = 0; V.praise = null; V.shout = null; V.flash = null; V.grey = -1; };
+    V.clearFx = function () { V.fx.length = 0; V.parts.length = 0; V.texts.length = 0; V.rings.length = 0; V.bands.length = 0; V.praise = null; V.calls.length = 0; V.flash = null; V.grey = -1; };
     V.step = function (dt) {
       for (let k = 0; k < 64; k++) { if (V.pop[k] > 0) V.pop[k] = Math.max(0, V.pop[k] - dt); if (V.crack[k] > 0) V.crack[k] = Math.max(0, V.crack[k] - dt); }
       for (let i = V.fx.length - 1; i >= 0; i--) { const f = V.fx[i]; f.t += dt; if (f.t > f.dur) V.fx.splice(i, 1); }
       for (let i = V.parts.length - 1; i >= 0; i--) { const p = V.parts[i]; p.life -= dt; if (p.life <= 0) { V.parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
       for (let i = V.texts.length - 1; i >= 0; i--) { const t = V.texts[i]; t.t += dt; if (t.t > t.dur) V.texts.splice(i, 1); }
       if (V.praise) { V.praise.t += dt; if (V.praise.t > 1.3) V.praise = null; }
-      if (V.shout) { V.shout.t += dt; if (V.shout.t > 1.5) V.shout = null; }
+      for (let i = V.calls.length - 1; i >= 0; i--) { const g = V.calls[i]; g.t += dt; if (g.t > 1.5) V.calls.splice(i, 1); }
       if (V.flash) { V.flash.t += dt; if (V.flash.t > V.flash.dur) V.flash = null; }
       for (let i = V.rings.length - 1; i >= 0; i--) { const g = V.rings[i]; g.t += dt; if (g.t > g.dur) V.rings.splice(i, 1); }
       for (let i = V.bands.length - 1; i >= 0; i--) { const g = V.bands[i]; g.t += dt; if (g.t > g.dur) V.bands.splice(i, 1); }
@@ -384,18 +394,13 @@
         textOut(c, V.praise.txt, V.bx + B / 2, V.by + B * 0.42 - q * cs * 0.5, cs * 1.05 * sc, V.praise.col);
         c.globalAlpha = 1;
       }
-      if (V.shout) {
-        const H = V.shout, T = TIERS[H.ti], q = H.t / 1.5, sc = q < 0.16 ? easeBack(q / 0.16) : 1 + (q - 0.16) * 0.06;
-        const size = Math.min(cs * (1.05 + H.ti * 0.1), B / Math.max(4, H.txt.length * 0.62)) * sc, cx = V.bx + B / 2, cy = V.by + B * 0.4 - q * cs * 0.45;
+      for (const H of V.calls) {
+        if (H.t < 0) continue;
+        const q = H.t / 1.5, sc = q < 0.16 ? easeBack(q / 0.16) : 1 + (q - 0.16) * 0.06;
+        const size = Math.min(cs * H.big, B / Math.max(4, H.txt.length * 0.62)) * sc, cx = V.bx + B / 2, cy = H.y - q * cs * 0.45;
         c.globalAlpha = q > 0.78 ? 1 - (q - 0.78) / 0.22 : 1;
-        c.font = '800 ' + Math.round(size) + 'px "Baloo 2", system-ui, sans-serif';
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-        const w = c.measureText(H.txt).width;
-        c.save(); c.shadowColor = T.hi; c.shadowBlur = size * (0.35 + H.ti * 0.08);
-        c.lineWidth = Math.max(4, size * 0.24); c.strokeStyle = INK; c.strokeText(H.txt, cx, cy + size * 0.06); c.restore();
-        c.fillStyle = tierFill(c, T, cx - w / 2, cy - size / 2, cx + w / 2, cy + size / 2, t); c.fillText(H.txt, cx, cy);
-        c.fillStyle = 'rgba(255,255,255,.55)'; c.save(); c.beginPath(); c.rect(cx - w / 2, cy - size * 0.5, w, size * 0.32); c.clip(); c.fillText(H.txt, cx, cy); c.restore();
-        if (H.sub) textOut(c, H.sub, cx, cy + size * 0.85, size * 0.48, H.sc);
+        bigText(c, H.txt, cx, cy, size, H.T, t);
+        if (H.sub) bigText(c, H.sub, cx, cy + size * 0.85, size * 0.6, H.T, t);
         c.globalAlpha = 1;
       }
       c.restore();
@@ -589,12 +594,13 @@
     store();
   }
 
+  const lenCls = (n) => { const L = String(n).length; return L >= 8 ? ' l8' : L >= 7 ? ' l7' : L >= 6 ? ' l6' : ''; };
   function hud() {
     const gb = $('goalBar');
     if (G.mode === 'end') {
       $('lvGoal').textContent = TX('En iyi: ', 'Best: ') + Math.max(save.best, G.score);
       gb.className = 'goalBar end';
-      gb.innerHTML = (G.stage ? '<span class="stageChip" id="stageChip">' + TX('Tahta ×', 'Board ×') + (1 + G.stage) + '</span>' : '') + '<b class="scoreN" id="scoreN">' + G.score + '</b>' + (G.combo > 0 ? '<span class="comboChip">' + TX('Kombo ×', 'Combo ×') + (1 + G.combo) + '</span>' : '');
+      gb.innerHTML = (G.stage ? '<span class="stageChip" id="stageChip">' + TX('Tahta ×', 'Board ×') + (1 + G.stage) + '</span>' : '') + '<b class="scoreN' + lenCls(G.score) + '" id="scoreN">' + G.score + '</b>' + (G.combo > 0 ? '<span class="comboChip">' + TX('Kombo ', 'Combo ') + G.combo + ' ×' + (1 + G.combo) + '</span>' : '');
       return;
     }
     const d = G.def, left = d.lim + G.bonus - G.used, L = BB.goalLeft(d.goal, G.st, G.lines);
@@ -604,7 +610,7 @@
     if (d.goal.t === 'l') h += '<div class="chip' + (L.l === 0 ? ' ok' : '') + '" id="chipL">' + ICON.l + '<b>' + Math.min(G.lines, d.goal.n) + '/' + d.goal.n + '</b></div>';
     if (d.goal.t.indexOf('g') >= 0) h += '<div class="chip' + (L.g === 0 ? ' ok' : '') + '" id="chipG">' + ICON.g + '<b>' + (G.gem0 - L.g) + '/' + G.gem0 + '</b></div>';
     if (d.goal.t.indexOf('s') >= 0) h += '<div class="chip' + (L.s === 0 ? ' ok' : '') + '" id="chipS">' + ICON.s + '<b>' + L.s + '</b></div>';
-    h += '</div><b class="scoreN sm" id="scoreN">' + G.score + '</b><div class="chip pc' + (left <= 3 && !G.won ? ' low' : '') + '" id="chipP">' + ICON.p + '<b>' + left + '</b></div>';
+    h += '</div><b class="scoreN sm' + lenCls(G.score) + '" id="scoreN">' + G.score + '</b><div class="chip pc' + (left <= 3 && !G.won ? ' low' : '') + '" id="chipP">' + ICON.p + '<b>' + left + '</b></div>';
     gb.innerHTML = h;
     $('undoBtn').disabled = !G.hist.length;
     const hc = $('hamCost'), wc = $('swapCost');
@@ -681,15 +687,22 @@
       pts += add;
       Sfx.clear(res.lines, mul); Sfx.tier(ti);
       view.say('+' + add, Math.max(view.bx + cs * 1.6, Math.min(view.bx + cs * 6.4, mx)), my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), T.hi);
-      const up = (x) => x.toLocaleUpperCase(EN ? 'en' : 'tr');
-      view.shoutSet(up(tierName(ti)) + ' ×' + BB.TIER_M[ti], mul >= 2 ? TX('Kombo ×', 'Combo ×') + mul : '', ti, '#ffd43b');
-      if (BB.count(G.st.R) === 0) {
+      const clean = BB.count(G.st.R) === 0, B8 = cs * 8;
+      let ry = 0, rn = 0;
+      for (let k = 0; k < 64; k++) if (res.hit[k >> 3] & (1 << (k & 7))) { ry += k >> 3; rn++; }
+      const low = !clean && rn && ry / rn < 3.5, y1 = view.by + B8 * (low ? 0.74 : 0.28), y2 = y1 + (low ? -1 : 1) * cs * 1.9;
+      const mx2 = '×' + BB.TIER_M[ti];
+      if (res.lines >= 2) view.call(LINE_PRAISE[Math.min(res.lines, 6) - 2], mx2, T, y1, 0, 1.05 + ti * 0.1);
+      else view.call(mx2, '', T, y1, 0, 1.1);
+      if (G.combo >= 2) view.call(TX('Kombo ', 'Combo ') + G.combo, mul > 1 ? '×' + mul : '', COMBO_T, y2, 0.26, 0.9);
+      if (clean) {
+        const yc = view.by + B8 * 0.74;
         if (G.mode === 'end') {
           G.stage = (G.stage || 0) + 1;
           const th = endTheme(G.stage), g0 = G;
-          view.shoutSet(up(TX('Tertemiz!', 'All clear!')), TX('Tahta ×', 'Board ×') + (1 + G.stage), 5, '#a5f3ff');
+          view.call(TX('Tahta temiz!', 'Board clear!'), TX('Tahta ×', 'Board ×') + (1 + G.stage), TIERS[5], yc, 0.45, 1.2);
           setTimeout(() => { if (G !== g0) return; Sfx.stage(); view.theme = th; setTheme(th); view.confetti(); bump('stageChip'); }, 450);
-        } else view.shoutSet(up(TX('Tertemiz!', 'All clear!')), '+' + add, 5, '#a5f3ff');
+        } else view.call(TX('Tahta temiz!', 'Board clear!'), '+' + add, TIERS[5], yc, 0.45, 1.2);
       }
       if (G.mode !== 'end') {
         if (res.gems) setTimeout(() => { Sfx.gem(); bump('chipG'); }, 700);
@@ -742,7 +755,7 @@
     G.over = true;
     saveRun();
     const sc = G.score, rec = sc > save.best;
-    let coin = Math.min(60, Math.floor(sc / 1500));
+    let coin = Math.min(60, Math.floor(sc / 15000));
     if (rec) save.best = sc;
     save.coins += coin; save.run = null; store();
     say('bitti', 'oyun bitti'); say('sonsuz/bitti', 'sonsuz bitti');

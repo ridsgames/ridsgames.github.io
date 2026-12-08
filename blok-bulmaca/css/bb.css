@@ -253,6 +253,12 @@ html[lang="tr"] .langSeg i:first-child, html[lang="en"] .langSeg i:last-child { 
 .goalBar.end { position: relative; }
 .stageChip { position: absolute; left: 0; height: 34px; padding: 2px 12px 0; border-radius: 17px; border: 3px solid var(--ink); background: linear-gradient(180deg, #a5f3ff, #4dabf7); color: var(--ink); font: 800 16px/26px var(--display); transition: transform .12s; }
 .stageChip.bump { transform: scale(1.15); }
+.comboChip, .stageChip { font-size: 15px; padding: 2px 10px 0; }
+.scoreN.l6 { font-size: clamp(28px, 8.4vw, 36px); }
+.scoreN.l7 { font-size: clamp(20px, 5.6vw, 28px); }
+.scoreN.l8 { font-size: clamp(17px, 4.8vw, 24px); }
+.scoreN.sm.l6 { font-size: clamp(22px, 6.4vw, 28px); }
+.scoreN.sm.l7, .scoreN.sm.l8 { font-size: clamp(17px, 4.8vw, 22px); }
 .bigScore { display: flex; flex-direction: column; align-items: center; color: var(--text-dark); }
 .bigScore small { font: 700 14px var(--display); color: #8a7a63; }
 .bigScore b { font: 800 52px/1 var(--display); color: #f08c00; text-shadow: 0 3px 0 rgba(30,37,71,.18); }
