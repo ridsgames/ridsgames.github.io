@@ -7,7 +7,7 @@
 <meta name="description" content="Parçaları 8x8 tahtaya yerleştir, satır ve sütunları patlat. 100 bölümlük bulmaca modu, sonsuz mod ve günün bulmacası ile ücretsiz blok oyunu.">
 <meta name="theme-color" content="#2a1d5e">
 <link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
-<link rel="stylesheet" href="css/bb.css?v=1">
+<link rel="stylesheet" href="css/bb.css?v=2">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=4" data-page="blok-bulmaca" data-name="Blok Bulmaca"></script>
@@ -78,7 +78,9 @@
 <div class="ov" id="winOv" hidden><div class="sheet">
   <h2 class="rb" id="winTitle" data-en="Great!">Harika!</h2>
   <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
-  <div class="statRow"><div><span id="winMoves">0</span><small data-en="pieces">parça</small></div><div><span id="winPar">0</span><small data-en="for 3 stars">3 yıldız için</small></div><div><span id="winTime">0</span><small data-en="time">süre</small></div></div>
+  <div class="bigScore"><small data-en="Score">Puan</small><b id="winScore">0</b><i id="winNew" data-en="New record!" hidden>Yeni rekor!</i></div>
+  <p class="bonusLine" id="winBonus"></p>
+  <div class="statRow"><div><span id="winMoves">0</span><small data-en="pieces">parça</small></div><div><span id="winPar">0</span><small data-en="for 3 stars">3 yıldız için</small></div><div><span id="winBest">0</span><small data-en="best">en iyi</small></div><div><span id="winTime">0</span><small data-en="time">süre</small></div></div>
   <div id="lbSlot"></div>
   <div class="reward"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span id="winCoin">+0</span></div>
   <button class="btn primary" id="winNext" type="button"><span data-en="Next level">Sonraki bölüm</span></button>
@@ -129,6 +131,8 @@
   <p data-en="Fill a whole row or column and it blasts away. New pieces arrive once all three are placed.">Bir satırı ya da sütunu baştan sona doldurunca patlar. Üç parçanın hepsini yerleştirince yenileri gelir.</p>
   <p data-en-html="&lt;b&gt;Levels:&lt;/b&gt; reach the goal before your pieces run out. Blast the line of a gem block to collect the gem. Stones break after two blasts.">
     <b>Bölümler:</b> hedefi parçaların bitmeden tamamla. Mücevherli bloğun satırını ya da sütununu patlatınca mücevheri toplarsın. Taşlar iki patlamada kırılır.</p>
+  <p data-en-html="&lt;b&gt;Score:&lt;/b&gt; every block you place, blasted lines, combos, gems and stone hits earn points. When you finish a level, each piece left earns +100.">
+    <b>Puan:</b> koyduğun her kare, patlattığın çizgiler, kombolar, mücevherler ve taş vuruşları puan getirir. Bölümü bitirince kalan her parça +100 puan.</p>
   <p data-en-html="&lt;b&gt;Endless:&lt;/b&gt; play until no piece fits. Blast lines back to back to build a combo and multiply your score."><b>Sonsuz:</b> hiçbir parça sığmayana kadar oyna. Art arda patlatırsan kombo yaparsın, puanın katlanır.</p>
   <button class="btn primary" id="helpOk" type="button"><span data-en="Got it">Anladım</span></button>
 </div></div>
@@ -139,6 +143,6 @@
 <script src="../assets/siralama.js?v=4"></script>
 <script src="js/core.js?v=1"></script>
 <script src="js/levels.js?v=1"></script>
-<script src="js/game.js?v=2"></script>
+<script src="js/game.js?v=3"></script>
 </body>
 </html>

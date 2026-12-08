@@ -242,6 +242,13 @@ html[lang="tr"] .langSeg i:first-child, html[lang="en"] .langSeg i:last-child { 
 .goalBar.gl { justify-content: space-between; }
 .scoreN { font: 800 clamp(34px, 10vw, 44px)/1 var(--display); text-shadow: var(--o); letter-spacing: .02em; transition: transform .12s; }
 .scoreN.bump { transform: scale(1.12); }
+.scoreN.sm { font-size: clamp(24px, 7vw, 32px); }
+.bigScore b { transition: transform .12s; }
+.bigScore b.bump { transform: scale(1.15); }
+.bonusLine { margin: -2px 0 0; font: 700 15px/1.3 var(--display); color: #8a7a63; min-height: 20px; }
+.bonusLine b { color: #f08c00; }
+.statRow div { min-width: 0; }
+@media (max-width: 370px) { .goalBar.gl .chip { padding: 2px 9px 0 5px; gap: 3px; } .goalBar.gl .chips { gap: 5px; } .goalBar.gl .chip svg { width: 24px; height: 24px; } .scoreN.sm { font-size: 24px; } }
 .comboChip { position: absolute; right: 0; height: 34px; padding: 2px 12px 0; border-radius: 17px; border: 3px solid var(--ink); background: linear-gradient(180deg, #ffe36b, #ffaa1a); color: var(--ink); font: 800 16px/26px var(--display); }
 .goalBar.end { position: relative; }
 .bigScore { display: flex; flex-direction: column; align-items: center; color: var(--text-dark); }

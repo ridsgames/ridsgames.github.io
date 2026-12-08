@@ -20,6 +20,7 @@
   const GROUP = 25;
   const themeOf = (i) => THEMES[Math.min(THEMES.length - 1, Math.floor(i / GROUP))];
   const HAM_COST = 40, SWAP_COST = 30, MORE_COST = 50;
+  const GEM_PTS = 50, HIT_PTS = 25, LEFT_PTS = 100;
 
   const SAVE_KEY = 'blokbulmaca_v1';
   let save = { lv: {}, coins: 60, sfx: true, vib: true, help: false, best: 0, run: null, free: { h: 2, w: 2 }, tips: {}, daily: { d: '', done: false, streak: 0, last: '' } };
@@ -516,7 +517,7 @@
     if (d.goal.t === 'l') h += '<div class="chip' + (L.l === 0 ? ' ok' : '') + '" id="chipL">' + ICON.l + '<b>' + Math.min(G.lines, d.goal.n) + '/' + d.goal.n + '</b></div>';
     if (d.goal.t.indexOf('g') >= 0) h += '<div class="chip' + (L.g === 0 ? ' ok' : '') + '" id="chipG">' + ICON.g + '<b>' + (G.gem0 - L.g) + '/' + G.gem0 + '</b></div>';
     if (d.goal.t.indexOf('s') >= 0) h += '<div class="chip' + (L.s === 0 ? ' ok' : '') + '" id="chipS">' + ICON.s + '<b>' + L.s + '</b></div>';
-    h += '</div><div class="chip pc' + (left <= 3 && !G.won ? ' low' : '') + '" id="chipP">' + ICON.p + '<b>' + left + '</b></div>';
+    h += '</div><b class="scoreN sm" id="scoreN">' + G.score + '</b><div class="chip pc' + (left <= 3 && !G.won ? ' low' : '') + '" id="chipP">' + ICON.p + '<b>' + left + '</b></div>';
     gb.innerHTML = h;
     $('undoBtn').disabled = !G.hist.length;
     const hc = $('hamCost'), wc = $('swapCost');
@@ -528,11 +529,12 @@
   let tipT = 0;
   function showTip(s) { const t = $('tip'); t.textContent = s; t.hidden = !s; }
 
-  function snapshot() { return { st: BB.copy(G.st), col: G.col.slice(), tray: G.tray.slice(), rs: G.rng ? G.rng.s : 0, used: G.used, lines: G.lines, bonus: G.bonus }; }
+  function snapshot() { return { st: BB.copy(G.st), col: G.col.slice(), tray: G.tray.slice(), rs: G.rng ? G.rng.s : 0, used: G.used, lines: G.lines, bonus: G.bonus, sc: G.score, cb: G.combo, ms: G.miss, mc: G.maxCombo }; }
   function undo() {
     if (!G || G.mode === 'end' || !G.hist.length || G.won) return;
     const s = G.hist.pop();
     G.st = s.st; G.col = s.col; G.tray = s.tray; if (G.rng) G.rng.s = s.rs; G.used = s.used; G.lines = s.lines; G.bonus = s.bonus;
+    G.score = s.sc || 0; G.combo = s.cb || 0; G.miss = s.ms || 0; G.maxCombo = s.mc || 0;
     G.over = false; G.tool = null;
     view.fx.length = 0; view.pop.fill(0); view.trayT = [1, 1, 1];
     checkFit(); Sfx.tap(); hud(); showTip('');
@@ -579,30 +581,27 @@
       vib(res.lines > 1 ? [20, 30, 30] : 25);
     }
     G.st = res.st;
-    if (G.mode === 'end') {
-      let pts = Pc.n;
-      if (res.lines) {
-        G.combo++; G.miss = 0; G.maxCombo = Math.max(G.maxCombo, G.combo);
-        const add = BB.score(res.lines, G.combo); pts += add;
-        Sfx.clear(res.lines, G.combo);
-        view.say('+' + add, mx, my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), '#ffe066');
-        if (G.combo >= 2) view.praiseSet(TX('Kombo x', 'Combo x') + G.combo, '#ffd43b');
-        else if (res.lines >= 2) view.praiseSet(praiseWord(res.lines), '#8ce99a');
-        if (BB.count(G.st.R) === 0) { pts += 300; view.praiseSet(TX('Tertemiz! +300', 'All clear! +300'), '#a5f3ff'); }
-      } else {
-        G.miss++; if (G.miss >= 3) G.combo = 0;
-      }
-      G.score += pts;
-      G.bumpS = 1;
-    } else {
-      if (res.lines) {
-        Sfx.clear(res.lines, 0);
-        if (res.lines >= 2) view.praiseSet(praiseWord(res.lines), '#8ce99a');
+    let pts = Pc.n;
+    if (res.lines) {
+      G.combo++; G.miss = 0; G.maxCombo = Math.max(G.maxCombo, G.combo);
+      let add = BB.score(res.lines, G.combo);
+      if (G.mode !== 'end') add += res.gems * GEM_PTS + (res.hits + res.broke) * HIT_PTS;
+      pts += add;
+      Sfx.clear(res.lines, G.combo);
+      view.say('+' + add, mx, my, cs * (0.75 + Math.min(0.5, res.lines * 0.1)), '#ffe066');
+      if (G.combo >= 2) view.praiseSet(TX('Kombo x', 'Combo x') + G.combo, '#ffd43b');
+      else if (res.lines >= 2) view.praiseSet(praiseWord(res.lines), '#8ce99a');
+      if (BB.count(G.st.R) === 0) { pts += 300; view.praiseSet(TX('Tertemiz! +300', 'All clear! +300'), '#a5f3ff'); }
+      if (G.mode !== 'end') {
         if (res.gems) setTimeout(() => { Sfx.gem(); bump('chipG'); }, 700);
         if (res.hits) setTimeout(() => { Sfx.crack(); bump('chipS'); }, 120);
         if (G.def.goal.t === 'l') G.bumpL = 1;
       }
+    } else {
+      G.miss++; if (G.miss >= 3) G.combo = 0;
     }
+    G.score += pts;
+    G.bumpS = 1;
     if (G.tray.every((x) => x < 0)) newTray(false);
     checkFit();
     hud();
@@ -675,11 +674,13 @@
   }
   function finish() {
     const s = stars(), d = G.def;
-    let coin = 0;
+    const left = Math.max(0, d.lim - G.used), lb = left * LEFT_PTS, total = G.score + lb;
+    let coin = 0, best = 0;
     if (d.kind === 'lv') {
       const rec = save.lv[d.id] || {}, first = !rec.s;
       coin = 10 + s * 5 + Math.floor(d.i / 10) * 2; if (!first && (rec.s || 0) >= s) coin = Math.round(coin * 0.3);
-      save.lv[d.id] = { s: Math.max(rec.s || 0, s) };
+      best = rec.p || 0;
+      save.lv[d.id] = Object.assign({}, rec, { s: Math.max(rec.s || 0, s), p: Math.max(best, total) });
       say('bitti', 'bölüm bitti'); say('sonuc/' + s + 'y', 'sonuç: ' + s + ' yıldız');
       if (first && [1, 10, 25, 50, 75, 100].indexOf(d.id) >= 0) say('ilk/' + d.id, 'ilk kez bitirdi: ' + d.id);
       $('winTitle').textContent = s === 3 ? TX('Mükemmel!', 'Perfect!') : TX('Harika!', 'Great!');
@@ -687,6 +688,7 @@
       $('winNext').firstChild.textContent = TX('Sonraki bölüm', 'Next level');
     } else {
       const D = save.daily, first = !(D.d === d.d && D.done);
+      best = D.pd === d.d ? D.p || 0 : 0; D.pd = d.d; D.p = Math.max(best, total);
       if (first) {
         const y = new Date(); y.setDate(y.getDate() - 1);
         D.streak = D.last === ymd(y) ? D.streak + 1 : 1; D.last = d.d; D.d = d.d; D.done = true;
@@ -700,10 +702,23 @@
     Array.prototype.forEach.call($('winStars').children, (im, j) => { im.classList.remove('on'); void im.offsetWidth; im.classList.toggle('on', j < s); });
     $('winMoves').textContent = G.used; $('winPar').textContent = '≤ ' + d.par;
     $('winCoin').textContent = '+' + coin;
-    const dz = Math.min(99999, Math.max(tenths(), G.used * 2 + 1, 10));
-    const sn = Math.floor(dz / 10); $('winTime').textContent = Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0');
-    if (LB) LB.bitti($('lbSlot'), lbBoard(d), { s: G.used * 100000 + dz, d: dz, p: G.used });
+    const sn = Math.floor(tenths() / 10); $('winTime').textContent = Math.floor(sn / 60) + ':' + String(sn % 60).padStart(2, '0');
+    const isRec = best > 0 && total > best;
+    $('winScore').textContent = G.score; $('winNew').hidden = true;
+    $('winBest').textContent = Math.max(best, total);
+    $('winBonus').innerHTML = left ? TX('Kalan ', '') + '<b>' + left + '</b>' + TX(' parça', ' pieces left') + ' × ' + LEFT_PTS + ' = <b>+' + lb + '</b>' : TX('Kalan parça yok', 'No pieces left');
+    if (LB) LB.bitti($('lbSlot'), lbBoard(d), { s: -total, d: 0, p: total });
     $('winOv').hidden = false;
+    const t0 = performance.now() + 500, from = G.score, dur = left ? 700 : 0;
+    const tick = () => {
+      if ($('winOv').hidden) return;
+      const k = dur ? Math.min(1, Math.max(0, (performance.now() - t0) / dur)) : 1;
+      $('winScore').textContent = Math.round(from + (total - from) * k);
+      if (k < 1) { requestAnimationFrame(tick); return; }
+      if (left) { bump('winScore'); Sfx.buy(); }
+      if (isRec) $('winNew').hidden = false;
+    };
+    requestAnimationFrame(tick);
   }
 
   function spend(kind, cost) {
@@ -938,8 +953,10 @@
       const add = (v, board, label, wide) => {
         if (!v || !v.length) return; n++;
         const top = v[0], mine = uid && v.find((x) => x.uid === uid), r = mine ? 1 + v.filter((x) => x.s < mine.s).length : 0;
+        const pv = (x) => (x.d === 0 ? x.p + ' ' + TX('puan', 'pts') : x.p + ' ' + TX('parça', 'pieces') + ' · ' + RidsSiralama.sure(x.d));
+        const pt = (x) => (x.d === 0 ? x.p + '<small>' + TX('puan', 'pts') + '</small>' : x.p + ' ' + TX('parça', 'pieces') + '<small>' + RidsSiralama.sure(x.d) + '</small>');
         const row = document.createElement('button'); row.type = 'button'; row.className = 'recRow' + (r === 1 ? ' me' : '');
-        row.innerHTML = '<b class="recNo' + (wide ? ' wide' : '') + '" style="--c1:' + th.g[1] + ';--c2:' + th.g[2] + '">' + label + '</b><span class="recWho"><span class="recName"><i>🥇</i>' + esc(top.n) + '</span>' + (mine ? '<small>' + TX('Sen', 'You') + ': ' + r + '. · ' + mine.p + ' ' + TX('parça', 'pieces') + ' · ' + RidsSiralama.sure(mine.d) + '</small>' : '') + '</span><span class="recT">' + top.p + ' ' + TX('parça', 'pieces') + '<small>' + RidsSiralama.sure(top.d) + '</small></span>';
+        row.innerHTML = '<b class="recNo' + (wide ? ' wide' : '') + '" style="--c1:' + th.g[1] + ';--c2:' + th.g[2] + '">' + label + '</b><span class="recWho"><span class="recName"><i>🥇</i>' + esc(top.n) + '</span>' + (mine ? '<small>' + TX('Sen', 'You') + ': ' + r + '. · ' + pv(mine) + '</small>' : '') + '</span><span class="recT">' + pt(top) + '</span>';
         row.addEventListener('click', () => { Sfx.tap(); LB.ac(board, 'tum'); });
         box.appendChild(row);
       };
