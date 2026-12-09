@@ -115,6 +115,8 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--text); font: 700 16px var(--bd); -webkit-appearance: none; appearance: none; }
 .search input::placeholder { color: var(--dim); opacity: .85; }
 .nores { color: var(--dim); font-weight: 800; margin: 18px 0 0; }
+.stop { position: relative; z-index: 2; padding-top: 6px; padding-bottom: 4px; }
+.stop .nores { margin: 14px 4px 6px; }
 .pop { margin-top: 26px; }
 .pop h2 { font-size: 23px; margin: 0 0 4px; }
 .poprail { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; padding: 10px 16px 16px; margin: 0 -16px; }
@@ -348,6 +350,13 @@ html.mnu-on { overflow: hidden; }
   <div class="lr-done" id="lrDone" hidden><b>✓</b><span data-i18n="lrThanks">Teşekkürler! İsteğin kaydedildi.</span></div>
 </div></div>
 <main>
+  <div class="stop wrap">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="ara" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="searchPh" placeholder="Oyun ara: okey, tavla, kelime…" data-i18n-aria="searchAria" aria-label="Oyun ara">
+    </label>
+    <p class="nores" id="sonucyok" hidden data-i18n="noResult">Bu adla bir oyun bulunamadı.</p>
+  </div>
   <section class="msec wrap" id="mobil" data-cat="mobil" aria-labelledby="h-mobil">
     <div class="ihead"><h2 class="mh" id="h-mobil" data-i18n="mobEyebrow">Mobil oyunlar</h2><span class="cnt">9 <span data-i18n="gamesWord">oyun</span></span></div>
     <div class="games mgames">
@@ -365,10 +374,6 @@ html.mnu-on { overflow: hidden; }
   <section class="intro wrap" id="oyunlar" aria-labelledby="h-oyunlar">
     <svg class="rozet" viewBox="0 0 400 400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="190" stroke-width="3.4" stroke-dasharray="0.1 11.9" stroke-linecap="round"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(0.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(22.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(45.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(67.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(90.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(112.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(135.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(157.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(180.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(202.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(225.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(247.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(270.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(292.5 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(315.0 200 200)"/><ellipse cx="200" cy="104" rx="23" ry="64" transform="rotate(337.5 200 200)"/><path class="t" d="M200.00 104.00L228.12 132.12L267.88 132.12L267.88 171.88L296.00 200.00L267.88 228.12L267.88 267.88L228.12 267.88L200.00 296.00L171.88 267.88L132.12 267.88L132.12 228.12L104.00 200.00L132.12 171.88L132.12 132.12L171.88 132.12Z"/><path d="M200.00 104.00L228.12 132.12L267.88 132.12L267.88 171.88L296.00 200.00L267.88 228.12L267.88 267.88L228.12 267.88L200.00 296.00L171.88 267.88L132.12 267.88L132.12 228.12L104.00 200.00L132.12 171.88L132.12 132.12L171.88 132.12Z" transform="rotate(22.5 200 200)"/><circle cx="200" cy="200" r="46"/><path class="t" d="M200.00 162.00L211.13 173.13L226.87 173.13L226.87 188.87L238.00 200.00L226.87 211.13L226.87 226.87L211.13 226.87L200.00 238.00L188.87 226.87L173.13 226.87L173.13 211.13L162.00 200.00L173.13 188.87L173.13 173.13L188.87 173.13Z"/><circle cx="266.0" cy="200.0" r="6"/><circle cx="246.7" cy="246.7" r="6"/><circle cx="200.0" cy="266.0" r="6"/><circle cx="153.3" cy="246.7" r="6"/><circle cx="134.0" cy="200.0" r="6"/><circle cx="153.3" cy="153.3" r="6"/><circle cx="200.0" cy="134.0" r="6"/><circle cx="246.7" cy="153.3" r="6"/></svg>
     <div class="ihead"><h1 id="h-oyunlar" data-i18n="browserEyebrow">Tarayıcı oyunları</h1><span class="cnt">37 <span data-i18n="gamesWord">oyun</span></span></div>
-    <label class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-      <input id="ara" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="searchPh" placeholder="Oyun ara: okey, tavla, kelime…" data-i18n-aria="searchAria" aria-label="Oyun ara">
-    </label>
     <div class="pop" id="populer">
       <h2 data-i18n="popTitle">En çok oynananlar</h2>
       <div class="poprail">
@@ -381,7 +386,6 @@ html.mnu-on { overflow: hidden; }
       </div>
     </div>
     <div class="nob rv" id="neoyna"><button class="dcell" type="button" data-oyunlar="civi-futbolu satranc amiral-batti okey mayin-tarlasi sudoku adam-asmaca kelime-avi batak,pis-yedili,pisti tavla yilan-merdiven,kizma-birader"><span class="dice" aria-hidden="true"><span class="die"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></span><span class="die"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></span></span><span class="dl" data-i18n="randomPlay">Rastgele oyna</span></button><div class="nout" aria-live="polite"><a class="nres" href="#" hidden><span class="cv"><img src="" alt="" width="540" height="540"></span><span class="nm"></span><span class="nbtn" data-i18n="play">Oyna</span></a></div></div>
-    <p class="nores" id="sonucyok" hidden data-i18n="noResult">Bu adla bir oyun bulunamadı.</p>
   </section>
 
   <div class="band">
@@ -779,23 +783,23 @@ setLang(/^tr/i.test(new URLSearchParams(location.search).get('lang') || saved ||
   }).catch(() => {});
 }
 {
-  const box = document.getElementById('ara'), pop = document.getElementById('populer'), zar = document.getElementById('neoyna'), none = document.getElementById('sonucyok'), cats = document.querySelector('.cats');
+  const box = document.getElementById('ara'), intro = document.getElementById('oyunlar'), pop = document.getElementById('populer'), zar = document.getElementById('neoyna'), none = document.getElementById('sonucyok'), cats = document.querySelector('.cats');
   const MAP = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
   const norm = (t) => (t || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => MAP[c]).replace(/\s+/g, ' ').trim();
   const words = (el) => el ? [el.dataset.tr || el.textContent, I18N_EN[el.dataset.i18n] || ''].join(' ') : '';
   const secs = [...document.querySelectorAll('.msec, .gsec')].map((sec) => ({
-    sec, cat: words(sec.querySelector('.gcat [data-i18n]')),
+    sec, cat: words(sec.querySelector('.gcat [data-i18n], .mh')),
     cards: [...sec.querySelectorAll('a.game')].map((a) => ({ a, txt: a.getAttribute('href') + ' ' + words(a.querySelector('h3')) })),
   }));
   secs.forEach((x) => { x.cat = norm(x.cat); x.cards.forEach((c) => { c.txt = norm(c.txt); }); });
   const run = () => {
-    const q = norm(box.value); let any = false;
+    const q = norm(box.value); let any = false, web = false;
     secs.forEach((x) => {
       const all = q && x.cat.indexOf(q) >= 0; let n = 0;
       x.cards.forEach((c) => { const ok = !q || all || c.txt.indexOf(q) >= 0; c.a.hidden = !ok; if (ok) { n++; c.a.classList.add('in'); } });
-      x.sec.hidden = n === 0; if (n) any = true;
+      x.sec.hidden = n === 0; if (n) { any = true; if (x.sec.classList.contains('gsec')) web = true; }
     });
-    pop.hidden = !!q; zar.hidden = !!q; cats.hidden = !!q; none.hidden = any;
+    pop.hidden = !!q; zar.hidden = !!q; cats.hidden = !!q; none.hidden = any; intro.hidden = !!q && !web;
     if (!q) { window.placeInd(true); window.catSpy(true); }
   };
   box.addEventListener('input', run);
