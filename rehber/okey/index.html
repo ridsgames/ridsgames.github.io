@@ -22,7 +22,7 @@
   d.setAttribute('data-theme', t);
 })();
 </script>
-<link rel="stylesheet" href="../../assets/rehber.css?v=1">
+<link rel="stylesheet" href="../../assets/rehber.css?v=2">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../../assets/olcum.js?v=4" data-page="rehber-okey" data-name="Okey rehberi"></script>
@@ -31,12 +31,22 @@
 <div class="scene" aria-hidden="true"></div>
 <div class="page">
 <header class="bar wrap">
+  <button class="ibtn mbtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
   <a class="logo" href="../../" aria-label="RIDS Games ana sayfa"><img src="../../assets/logo-seffaf.webp" alt="RIDS Games" width="420" height="195"></a>
   <nav class="nav" aria-label="Site">
     <a href="../../#oyunlar">Tüm oyunlar</a>
     <button class="ibtn tbtn" type="button" aria-label="Temayı değiştir"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></svg></button>
   </nav>
 </header>
+<div class="mnu" id="menu" hidden><div class="mnu-bg" data-close></div><div class="mnu-p" role="dialog" aria-modal="true" aria-label="Menü">
+  <div class="mnu-h"><a class="logo" href="../../" aria-label="RIDS Games ana sayfa"><img src="../../assets/logo-seffaf.webp" alt="RIDS Games" width="420" height="195"></a><button class="ibtn mnu-x" type="button" aria-label="Kapat" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+  <h2>Kategoriler</h2>
+  <ul><li><a href="../../#mobil" data-cat="mobil"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 17.6h2.8"/></svg></span><span>Mobil oyunlar</span></a></li><li><a href="../../#kat-beceri" data-cat="beceri"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Beceri oyunları</span></a></li><li><a href="../../#kat-strateji" data-cat="strateji"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.4" r="2.9"/><path d="M9.3 10.6h5.4M10.3 10.6c-.2 3.2-1.3 5.6-2.9 7.3h9.2c-1.6-1.7-2.7-4.1-2.9-7.3"/><path d="M6 20.6h12"/></svg></span><span>Strateji oyunları</span></a></li><li><a href="../../#kat-zar" data-cat="zar"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.25" fill="currentColor"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.25" fill="currentColor"/></svg></span><span>Zar oyunları</span></a></li><li><a href="../../#kat-okey" data-cat="okey"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="3" width="11.6" height="18" rx="2.6"/><path d="M9.5 7.2h5l-3.2 6.9"/><path d="M9.4 17.3h5.2"/></svg></span><span>Okey ve taş oyunları</span></a></li><li><a href="../../#kat-zeka" data-cat="zeka"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M4 9.4h16M4 14.6h16M9.4 4v16M14.6 4v16"/></svg></span><span>Zeka ve bulmaca</span></a></li><li><a href="../../#kat-kelime" data-cat="kelime"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-6.6l-4.4 3.3v-3.3h-2a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M9 13.4l3-6.4 3 6.4M10.1 11.2h3.8"/></svg></span><span>Kelime oyunları</span></a></li><li><a href="../../#kat-kart" data-cat="kart"><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6.2" width="10.4" height="14.4" rx="2" transform="rotate(-11 8.8 13.4)"/><rect x="10" y="3.4" width="10.4" height="14.4" rx="2"/><path d="M15.2 8.4c-.9-1.4-2.9-.7-2.5.8.3 1 2.5 2.6 2.5 2.6s2.2-1.6 2.5-2.6c.4-1.5-1.6-2.2-2.5-.8z" fill="currentColor"/></svg></span><span>Kart oyunları</span></a></li></ul>
+  <h2>Oyun rehberleri</h2>
+  <ul><li><a href="../okey/" data-cat="okey" aria-current="page"><img class="gi" src="../../assets/kapak/okey.webp" alt="" width="540" height="540" loading="lazy"><span>Okey</span></a></li></ul>
+  <h2>Diğer</h2>
+  <ul><li><a href="../../#misket"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.9 10.2c.6-1.9 2.3-3.2 4.3-3.4"/></svg></span><span>Misket</span></a></li><li><a href="../../#destek"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.6s-7.4-4.4-7.4-9.7A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.4 2.3c0 5.3-7.4 9.7-7.4 9.7z"/></svg></span><span>Destek</span></a></li></ul>
+</div></div>
 
 <main class="wrap">
   <nav class="crumb" aria-label="Sayfa konumu"><a href="../../">Ana sayfa</a> › <a href="../../#kat-okey">Okey ve taş oyunları</a> › <span>Okey rehberi</span></nav>
@@ -222,5 +232,6 @@
   });
 })();
 </script>
+<script src="../../assets/menu.js?v=1" defer></script>
 </body>
 </html>

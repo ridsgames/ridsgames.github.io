@@ -138,3 +138,21 @@ details > div p { margin: 0 0 8px; }
 .foot a { color: var(--dim); }
 .foot a:hover { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card, .cta { transition: none; } }
+.mbtn svg { stroke-width: 2.3; }
+.mnu { position: fixed; inset: 0; z-index: 60; }
+.mnu-bg { position: absolute; inset: 0; background: rgba(3,9,24,.58); opacity: 0; transition: opacity .3s; }
+.mnu-p { position: absolute; top: 0; bottom: 0; left: 0; width: 330px; max-width: 86vw; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-right: 2px solid var(--line); box-shadow: 10px 0 40px rgba(0,0,0,.3); padding: calc(8px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); transform: translateX(-104%); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+.mnu.open .mnu-bg { opacity: 1; }
+.mnu.open .mnu-p { transform: none; }
+.mnu-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 0 2px 0 4px; }
+.mnu-h .logo img { height: 40px; }
+.mnu h2 { margin: 14px 10px 4px; font: 900 12.5px/1.2 var(--bd); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.mnu ul { list-style: none; margin: 0; padding: 0; }
+.mnu li a { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px; border-radius: 13px; font: 800 16.5px/1.15 var(--hd); color: var(--text); text-decoration: none; transition: background-color .2s; }
+.mnu li a:hover, .mnu li a[aria-current="page"] { background: var(--hover); }
+.mnu .ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 2px 0 var(--cd); }
+.mnu .ci { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mnu .ic.n { background: var(--surface); color: var(--acc); border: 2px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+.mnu .gi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 0 var(--cd); }
+html.mnu-on { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .mnu-bg, .mnu-p { transition: none; } }
