@@ -41,6 +41,7 @@
   const IC = {
     lines: '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="3.2" rx="1"/><rect x="0" y="4.4" width="12" height="3.2" rx="1"/><rect x="0" y="8.8" width="12" height="3.2" rx="1"/></svg>',
     flame: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .4C7 3 9.9 4.3 9.9 7.7a3.9 3.9 0 0 1-7.8 0c0-1.9 1-3 1.9-3.6 0 1.5.6 2.3 1.3 2.5C5 4.4 5.4 2.2 6 .4Z"/></svg>',
+    board: '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="5.2" height="5.2" rx="1.3"/><rect x="6.8" y="0" width="5.2" height="5.2" rx="1.3"/><rect x="0" y="6.8" width="5.2" height="5.2" rx="1.3"/><rect x="6.8" y="6.8" width="5.2" height="5.2" rx="1.3"/></svg>',
     crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M18.5 3.5v4.2h-4.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -336,7 +337,7 @@
   const fmtMult = (v) => { const s = Number.isInteger(v) ? String(v) : v.toFixed(1); return EN ? s : s.replace('.', ','); };
 
   let G = null, cs = 32, dragging = false, busy = false, target = null, aimKey = '', glowing = [];
-  let shownScore = 0, scoreTarget = 0, scoreAnim = 0, bestBase = 0, bestCelebrated = false, comboKey = '', boardKey = '', themeKey = '';
+  let shownScore = 0, scoreTarget = 0, scoreAnim = 0, bestBase = 0, bestCelebrated = false, comboKey = '', boardKey = '', themeKey = '', comboHold = null;
   let massEl = null, massKey = '', layerToken = 0, menuFromHome = false;
 
   const root = document.getElementById('app');
@@ -654,18 +655,21 @@
   function renderBlokPreview(sm) {
     const e = sm.res.lines;
     if (!e) { renderCombo(); return; }
-    const key = 'b|' + e + '|' + sm.gain + '|' + sm.combo;
+    const key = 'b|' + e + '|' + sm.gain + '|' + sm.combo + '|' + sm.board;
     if (key === comboKey) return;
     comboKey = key; comboEl.className = 'combo preview';
     const r = el('div', 'chip-prev blk ' + tierCls(e));
     r.append(multBadge(IC.lines, sm.mult, tierCls(e)));
     if (sm.combo > 1) r.append(multBadge(IC.flame, sm.combo, 'cmb'));
+    if (sm.board > 1) r.append(multBadge(IC.board, sm.board, 'brd'));
     r.append(el('b', '', '+' + fmt(sm.gain)));
     comboEl.replaceChildren(r);
+    if (r.scrollWidth > comboEl.clientWidth) r.classList.add('tight');
+    if (r.scrollWidth > comboEl.clientWidth) r.classList.add('tighter');
     anim(r, [{ transform: 'scale(0.85)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 140, easing: OUT });
   }
   function renderCombo() {
-    const i = G ? G.combo : 0, r = 'c|' + i;
+    const i = G ? (comboHold && comboHold.g === G && comboHold.mv === G.moves ? comboHold.v : G.combo) : 0, r = 'c|' + i;
     if (r === comboKey) return;
     const l = comboKey;
     comboKey = r;
@@ -679,7 +683,7 @@
     const c = i >= 9 ? 4 : i >= 6 ? 3 : i >= 4 ? 2 : i >= 2 ? 1 : 0;
     comboEl.className = 'combo heat' + c;
     const h = el('div', 'pill');
-    h.append(el('span', '', TX('kombo', 'combo')), el('b', '', String(i)), el('i', '', '×' + fmtMult(1 + i)));
+    h.append(el('span', '', TX('kombo', 'combo')), el('b', '', '×' + fmtMult(1 + i)));
     comboEl.replaceChildren(h);
     if (l.indexOf('c|') === 0) anim(h, [{ transform: 'scale(0.5)' }, { transform: 'scale(1.18)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
   }
@@ -723,7 +727,7 @@
     const pulse = boardKey !== '';
     boardKey = key;
     boardChip.hidden = !G || G.mode !== 'end' || !G.stage;
-    boardChip.innerHTML = '<b>×' + fmtMult(bm) + '</b>';
+    boardChip.innerHTML = IC.board + '<b>×' + fmtMult(bm) + '</b>';
     boardChip.title = TX('Tahta ×', 'Board ×') + fmtMult(bm);
     if (pulse) anim(boardChip, [{ transform: 'scale(0.4)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
   }
@@ -953,12 +957,11 @@
     const Gy = J < o.top + o.height / 2 ? o.top + o.height * 0.74 : o.top + o.height * 0.28;
     const V = i >= 2 ? PRAISE[Math.min(i, 6) - 2] : '';
     later(h, () => callout(BB.TIER_M[BB.tierOf(i)], F, Gy, { text: V, cls: l }));
-    if (streak >= 2) {
+    if (combo > 1) {
       const y2 = Gy + (Gy > o.top + o.height / 2 ? -1 : 1) * Math.max(70, cs * 1.9);
       later(h + 260, () => {
         const O = el('div', 'callout cmb');
-        O.append(el('b', 'shout cmb', TX('Kombo', 'Combo') + ' ' + streak));
-        if (combo > 1) O.append(el('span', 'mult', '×' + fmtMult(combo)));
+        O.append(el('b', 'shout cmb', TX('Kombo', 'Combo') + ' ×' + fmtMult(combo)));
         showCallout(O, F, y2);
       });
     }
@@ -1027,7 +1030,8 @@
       gain = BB.score(res, G.combo, boardMult());
       if (G.mode !== 'end') gain += res.gems * GEM_PTS + (res.hits + res.broke) * HIT_PTS;
     }
-    return { res, mult: res.lines ? BB.TIER_M[BB.tierOf(res.lines)] : 1, combo: res.lines ? 1 + G.combo : 1, gain, pts: Pc.n * UNIT };
+    const board = res.lines ? boardMult() + (BB.count(res.st.R) === 0 ? 1 : 0) : 1;
+    return { res, mult: res.lines ? BB.TIER_M[BB.tierOf(res.lines)] : 1, combo: res.lines ? 1 + G.combo : 1, board, gain, pts: Pc.n * UNIT };
   }
   function snapshot() {
     return { st: BB.copy(G.st), col: G.col.slice(), own: G.own.slice(), tray: G.tray.slice(), tid: G.tid.slice(), ni: G.ni, rs: G.rng ? G.rng.s : 0, used: G.used, moves: G.moves, lines: G.lines, bonus: G.bonus, sc: G.score, cb: G.combo, mc: G.maxCombo, bm: G.bestMove, mass: G.mass ? { cls: G.mass.cls, cells: G.mass.cells.slice() } : null };
@@ -1071,6 +1075,11 @@
     if (clean) later(f, () => boardClear());
     renderTray(newSet);
     if (newSet) sfx('deal', { at: 0.08 });
+    if (res.lines && sm.combo > 1) {
+      const H = { g: G, mv: G.moves, v: sm.combo - 1 };
+      comboHold = H;
+      later(940, () => { if (comboHold !== H) return; comboHold = null; if (comboKey.indexOf('b|') !== 0) renderCombo(); });
+    }
     updateHud(res.lines > 0); persist();
     if (h) later(h, () => updateProgress());
     if (!bestCelebrated && bestBase > 0 && G.score > bestBase) { bestCelebrated = true; later(h + 150, () => celebrateBest()); }
@@ -1316,7 +1325,7 @@
     r.hidden = true; n.append(r);
     const l = el('dl', 'stats'), stat = (k, v) => l.append(el('dt', '', k), el('dd', '', v));
     stat(TX('Çizgi', 'Lines'), String(G.lines));
-    stat(TX('En iyi kombo', 'Best combo'), String(G.maxCombo));
+    stat(TX('En iyi kombo', 'Best combo'), '×' + fmtMult(1 + G.maxCombo));
     stat(TX('En iyi hamle', 'Best move'), fmt(G.bestMove));
     n.append(l);
     if (coin) { const e = el('div', 'earn'); e.innerHTML = IC.coin; e.append('+' + coin); n.append(e); }
@@ -1782,7 +1791,7 @@
     [
       [TX('Kare', 'Cell'), TX('Tahtaya koyduğun her kare ' + fmt(UNIT) + ' puan.', 'Every cell you place scores ' + fmt(UNIT) + '.')],
       [TX('Hat çarpanı', 'Line multiplier'), TX('Patlayan her kare ' + fmt(UNIT) + ' puan. Aynı anda patlayan hat sayısına göre katlanır: 1 hat ×2, 2 hat ×3, 3 hat ×4, 4 hat ×6, 5 hat ×8, 6 hat ×12.', 'Every burst cell scores ' + fmt(UNIT) + ', multiplied by the lines burst at once: 1 line ×2, 2 lines ×3, 3 lines ×4, 4 lines ×6, 5 lines ×8, 6 lines ×12.')],
-      [TX('Kombo', 'Combo'), TX('Üst üste patlattıkça patlayan her hat komboya eklenir. Sonraki patlama kombo başına ×1 fazla alır: kombo 1 ise ×2, 2 ise ×3, 3 ise ×4. Hat patlatmayan hamlede sıfırlanır.', 'Each line you burst in a row adds to the combo. The next burst gets ×1 more per combo: combo 1 is ×2, 2 is ×3, 3 is ×4. A move without a burst resets it.')],
+      [TX('Kombo', 'Combo'), TX('Üst üste patlattıkça kombo çarpanı büyür: patlayan her hat sonraki patlamanın çarpanını 1 artırır (×2, ×3, ×4...). Hat patlatmayan hamlede sıfırlanır.', 'Burst lines back to back to grow the combo multiplier: every line you burst adds 1 to the next burst\'s multiplier (×2, ×3, ×4...). A move without a burst resets it.')],
       [TX('Temiz tahta', 'Clear board'), TX('Tahtayı tamamen boşaltan patlamanın çarpanı 1 artar. Sonsuz modda bu artış kalıcıdır ve tahtanın rengi değişir.', 'A burst that empties the board gets +1 multiplier. In endless mode it stays for the rest of the game and the board changes colour.')],
       [TX('Bölüm puanı', 'Level score'), TX('Mücevher ' + fmt(GEM_PTS) + ', taş vuruşu ' + fmt(HIT_PTS) + ', bölüm bitince kalan her parça ' + fmt(LEFT_PTS) + ' puan. Yıldızları puan belirler.', 'Gem ' + fmt(GEM_PTS) + ', stone hit ' + fmt(HIT_PTS) + ', every piece left at the end ' + fmt(LEFT_PTS) + ' points. Your score decides the stars.')],
     ].forEach((x) => d.append(el('dt', '', x[0]), el('dd', '', x[1])));

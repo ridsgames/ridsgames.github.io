@@ -30,7 +30,7 @@ button{font:inherit;color:inherit}
 .lblrow{display:flex;align-items:center;gap:6px}
 .bchip{display:inline-flex;align-items:center;gap:4px;padding:1px 6px 0;border-radius:999px;background:#ffcf4a29;color:var(--gold);font:800 12px/1.3 var(--font-tile);white-space:nowrap}
 .bchip span{display:inline-flex;align-items:center;gap:2px;color:var(--muted);font-size:11px}
-.bchip svg{width:9px;height:9px}
+.bchip svg{width:9px;height:9px;fill:currentColor}
 .callout.clean .praise{white-space:nowrap}
 .above{display:grid;grid-template-columns:46px minmax(0, 1fr) 46px;align-items:center;gap:6px}
 .above>.icon-btn{justify-self:end;width:46px;height:46px;min-height:46px;border-radius:14px;background:#ffffff0a;box-shadow:inset 0 0 0 1px var(--hair);color:var(--champ)}
@@ -341,7 +341,13 @@ button{font:inherit;color:inherit}
 .linelet.preview{animation:preview-breathe calc(.9s * var(--loop)) ease-in-out infinite alternate}
 @keyframes preview-breathe{0% {opacity:.85} to {opacity:1}}
 .mb.cmb{background:linear-gradient(180deg, #ffe08a, #ff8a1c 55%, #e0420c);color:#fff;text-shadow:0 1px 2px rgba(90, 20, 0, .8)}
-.shout.cmb{font-size:clamp(26px, calc(var(--cell) * .82), 42px);text-transform:uppercase;background-image:linear-gradient(180deg, #fff3c4, #ffb02e 45%, #ff5a1c);filter:drop-shadow(0 3px 0 rgba(80, 20, 0, .85)) drop-shadow(0 0 12px rgba(255, 120, 30, .65))}
+.chip-prev.blk.tight{gap:4px;padding:3px 4px 3px 7px}
+.chip-prev.blk.tight .mb{gap:2px;padding:3px 5px 1px 4px;font-size:12px}
+.chip-prev.blk.tight .mb svg{width:9px;height:9px}
+.chip-prev.blk.tight b{padding:3px 7px 1px;font-size:13px}
+.chip-prev.blk.tighter .mb svg{display:none}
+.mb.brd{background:linear-gradient(180deg, #c8f4ff, #45bdf0 55%, #1c7cc4);color:#fff;text-shadow:0 1px 2px rgba(0, 40, 90, .8)}
+.shout.cmb{font-size:clamp(22px, calc(var(--cell) * .66), 34px);text-transform:uppercase;background-image:linear-gradient(180deg, #fff3c4, #ffb02e 45%, #ff5a1c);filter:drop-shadow(0 3px 0 rgba(80, 20, 0, .85)) drop-shadow(0 0 12px rgba(255, 120, 30, .65))}
 .callout.cmb .mult{background:linear-gradient(180deg, #ffe08a, #ff8a1c 55%, #e0420c);color:#fff;text-shadow:0 1px 2px rgba(90, 20, 0, .8);box-shadow:inset 0 -3px #b8330a, 0 6px 18px #00000059}
 :root{--sat:env(safe-area-inset-top, 0px);--sab:env(safe-area-inset-bottom, 0px)}
 #app>.goal{width:var(--bw);max-width:100%;flex:none}
