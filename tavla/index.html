@@ -282,6 +282,14 @@ html.sOpen .fab.home span { max-width: 90px; opacity: 1; }
 #dice.miss::after { content: '✕'; position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); font: 900 14px/1 Inter, system-ui, sans-serif; color: #b91c1c; }
 #ghost .ck, #ghost { pointer-events: none; }
 
+.rgd-w { margin: -6px 0 14px; text-align: center; }
+.rgd { display: inline-flex; align-items: center; padding: 7px 15px 7px 12px; border: 2px solid currentColor; border-radius: 999px; color: inherit; font-size: 14.5px; font-weight: 800; line-height: 1.2; text-decoration: none; opacity: .86; }
+.rgd:hover { opacity: 1; }
+.rgd:focus-visible { opacity: 1; }
+.rgd svg { flex: 0 0 auto; width: 18px; height: 18px; margin-right: 7px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.rgd .en { display: none; }
+html[lang="en"] .rgd .tr { display: none; }
+html[lang="en"] .rgd .en { display: inline; }
 </style>
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/', no_onload: /[?&](rot|ic)=1/.test(location.search) };</script>
 <script>
@@ -384,6 +392,7 @@ html.sOpen .fab.home span { max-width: 90px; opacity: 1; }
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle" tabindex="-1">Nasıl oynanır?</h2>
     <p class="sub" id="rulesSub"></p>
+    <p class="rgd-w"><a class="rgd" id="rulesGuide" href="../rehber/tavla/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6c-1.9-1.5-4.6-2-7.6-1.6v12.6c3-.4 5.7.1 7.6 1.6 1.9-1.5 4.6-2 7.6-1.6V5c-3-.4-5.7.1-7.6 1.6zM12 6.6v12.6"/></svg><span class="tr">Ayrıntılı rehberi oku</span><span class="en" lang="en">Full guide (in Turkish)</span></a></p>
     <ul class="rules" id="rulesList"></ul>
     <div class="btns"><button class="big" id="rulesOk" type="button">Tamam</button></div>
   </div>

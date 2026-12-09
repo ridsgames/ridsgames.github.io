@@ -8,6 +8,7 @@
 
 - Kullanıcıya sormadan istatistik paneline de ekle: `panel/index.html` içinde `GAMES` (kapak, `rules`/`cpu`/`solo`), `PAGES` ve `modeLabel`.
 - Aynı işte ana sayfa kartını (`index.html`) ve gizlilik sayfasını (`web-gizlilik.html`: kapsam ve tarayıcıda tutulan veriler) da güncelle.
+- `sitemap.xml`'e de ekle (`https://www.ridsgames.com/<oyun>/`, `lastmod` yayın günü). Yeni rehber ve bilgi sayfaları da girer, gizli tutulan oyunlar (Akın) girmez.
 
 # Yayına alma
 

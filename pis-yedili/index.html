@@ -259,6 +259,14 @@ footer { display: none; }
   #turnName { font-size: 13px; } #turnMsg { font-size: 11px; min-height: 0; margin-top: 0; }
   .skor { padding: 3px 6px; gap: 2px 10px; border-radius: 9px; } .skor > div { font-size: 12.5px; gap: 4px; } .skor .ava { width: 16px; height: 16px; } .skor small { font-size: 10px; min-width: 0; }
 }
+.rgd-w { margin: -6px 0 14px; text-align: center; }
+.rgd { display: inline-flex; align-items: center; padding: 7px 15px 7px 12px; border: 2px solid currentColor; border-radius: 999px; color: inherit; font-size: 14.5px; font-weight: 800; line-height: 1.2; text-decoration: none; opacity: .86; }
+.rgd:hover { opacity: 1; }
+.rgd:focus-visible { opacity: 1; }
+.rgd svg { flex: 0 0 auto; width: 18px; height: 18px; margin-right: 7px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.rgd .en { display: none; }
+html[lang="en"] .rgd .tr { display: none; }
+html[lang="en"] .rgd .en { display: inline; }
 </style>
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script src="../assets/kabuk.js"></script>
@@ -389,6 +397,7 @@ footer { display: none; }
   <div class="card2" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle" tabindex="-1" style="outline:none"></h2>
     <p class="sub" id="rulesSub"></p>
+    <p class="rgd-w"><a class="rgd" id="rulesGuide" href="../rehber/pis-yedili/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6c-1.9-1.5-4.6-2-7.6-1.6v12.6c3-.4 5.7.1 7.6 1.6 1.9-1.5 4.6-2 7.6-1.6V5c-3-.4-5.7.1-7.6 1.6zM12 6.6v12.6"/></svg><span class="tr">Ayrıntılı rehberi oku</span><span class="en" lang="en">Full guide (in Turkish)</span></a></p>
     <ul class="rules" id="rulesList"></ul>
     <div class="btns"><button class="big" id="rulesOk" type="button"></button></div>
   </div>
@@ -1341,7 +1350,7 @@ applySound(); applyDeck(); layout(); applyLang(); openSetup();
   #setupOv .open .play { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 5px 0 #a8741f, 0 12px 0 #fbf5e8, 0 -10px 14px #fbf5e8; }
 }
 #setOv, #scoreOv, #rulesOv, #winOv { background: rgba(0, 0, 0, .32); backdrop-filter: blur(3px); }
-#setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
+#setOv .card, #scoreOv .card, #rulesOv .card, #winOv .card, #rulesOv .card2, #winOv .card2 { background: #fbf5e8; color: #3a210c; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .4); }
 #setOv { align-items: flex-end; padding: 0; }
 #setOv .sheet { max-width: 560px; max-height: 92dvh; border-radius: 26px 26px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); animation: cUp .4s cubic-bezier(.3, 1.1, .4, 1); }
 @keyframes cUp { from { transform: translateY(100%); } }
