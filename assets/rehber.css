@@ -148,11 +148,29 @@ details > div p { margin: 0 0 8px; }
 .mnu-h .logo img { height: 40px; }
 .mnu h2 { margin: 14px 10px 4px; font: 900 12.5px/1.2 var(--bd); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .mnu ul { list-style: none; margin: 0; padding: 0; }
-.mnu li a { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px; border-radius: 13px; font: 800 16.5px/1.15 var(--hd); color: var(--text); text-decoration: none; transition: background-color .2s; }
-.mnu li a:hover, .mnu li a[aria-current="page"] { background: var(--hover); }
+.mnu li a, .mnu summary { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px; border-radius: 13px; font: 800 16.5px/1.15 var(--hd); color: var(--text); text-decoration: none; transition: background-color .2s; }
+.mnu summary { list-style: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mnu summary::-webkit-details-marker { display: none; }
+.mnu summary::marker { content: ""; }
+.mnu li a:hover, .mnu summary:hover, .mnu li a[aria-current="page"], .mnu details[open] > summary { background: var(--hover); }
 .mnu .ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 2px 0 var(--cd); }
 .mnu .ci { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mnu .ic.n { background: var(--surface); color: var(--acc); border: 2px solid var(--line); box-shadow: 0 2px 0 var(--line); }
-.mnu .gi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 0 var(--cd); }
+.mnu .ic.a { background: var(--acc); color: var(--bg); box-shadow: 0 2px 0 rgba(0,0,0,.28); }
+.mnu .gi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: var(--surface2); box-shadow: 0 2px 0 var(--cd); }
+.mnu small { margin-left: auto; padding-left: 8px; font: 800 13.5px/1 var(--bd); color: var(--dim); }
+.mnu .chev { flex: 0 0 auto; width: 18px; height: 18px; margin-left: -2px; fill: none; stroke: var(--dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.mnu details[open] > summary .chev { transform: rotate(180deg); }
+.mnu details { margin: 0; border: 0; border-radius: 0; background: none; }
+.mnu summary::after, .mnu details[open] summary::after { content: none; display: none; }
+.mnu-in, .mc > .mnu-gl { margin: 3px 0 6px 26px; padding: 0 0 0 7px; border-left: 2px solid var(--line); }
+.mc > .mnu-gl { margin-left: 24px; }
+.mnu .mc summary { min-height: 46px; gap: 11px; font-size: 15.5px; }
+.mnu .mc .ic { width: 30px; height: 30px; border-radius: 10px; }
+.mnu .mc .ci { width: 17px; height: 17px; }
+.mnu .mnu-gl a { min-height: 44px; gap: 11px; padding: 5px 10px; font-size: 15.5px; }
+.mnu .mnu-gl .gi { width: 32px; height: 32px; border-radius: 9px; }
+.mnu details[open] > .mnu-in, .mnu details[open] > .mnu-gl { animation: mnuIn .24s ease-out; }
+@keyframes mnuIn { from { opacity: 0; transform: translateY(-6px); } }
 html.mnu-on { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .mnu-bg, .mnu-p { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mnu-bg, .mnu-p, .mnu .chev { transition: none; } .mnu details[open] > .mnu-in, .mnu details[open] > .mnu-gl { animation: none; } }

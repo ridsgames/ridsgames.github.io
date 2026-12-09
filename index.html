@@ -275,15 +275,34 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .mnu-h .logo img { height: 40px; }
 .mnu h2 { margin: 14px 10px 4px; font: 900 12.5px/1.2 var(--bd); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .mnu ul { list-style: none; margin: 0; padding: 0; }
-.mnu li a { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px; border-radius: 13px; font: 800 16.5px/1.15 var(--hd); color: var(--text); transition: background-color .2s; }
-.mnu li a:hover { background: var(--hover); }
+.mnu li a, .mnu summary { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px; border-radius: 13px; font: 800 16.5px/1.15 var(--hd); color: var(--text); text-decoration: none; transition: background-color .2s; }
+.mnu summary { list-style: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mnu summary::-webkit-details-marker { display: none; }
+.mnu summary::marker { content: ""; }
+.mnu li a:hover, .mnu summary:hover, .mnu li a[aria-current="page"], .mnu details[open] > summary { background: var(--hover); }
 .mnu .ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 2px 0 var(--cd); }
-.mnu .ic .ci { width: 19px; height: 19px; stroke-width: 2.2; }
+.mnu .ci { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mnu .ic.n { background: var(--surface); color: var(--acc); border: 2px solid var(--line); box-shadow: 0 2px 0 var(--line); }
-.mnu .gi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 0 var(--cd); }
+.mnu .ic.a { background: var(--acc); color: var(--bg); box-shadow: 0 2px 0 rgba(0,0,0,.28); }
+.mnu .gi { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: var(--surface2); box-shadow: 0 2px 0 var(--cd); }
 .mnu small { margin-left: auto; padding-left: 8px; font: 800 13.5px/1 var(--bd); color: var(--dim); }
+.mnu .chev { flex: 0 0 auto; width: 18px; height: 18px; margin-left: -2px; fill: none; stroke: var(--dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.mnu details[open] > summary .chev { transform: rotate(180deg); }
+.mnu details { margin: 0; border: 0; border-radius: 0; background: none; }
+.mnu summary::after, .mnu details[open] summary::after { content: none; display: none; }
+.mnu-in, .mc > .mnu-gl { margin: 3px 0 6px 26px; padding: 0 0 0 7px; border-left: 2px solid var(--line); }
+.mc > .mnu-gl { margin-left: 24px; }
+.mnu .mc summary { min-height: 46px; gap: 11px; font-size: 15.5px; }
+.mnu .mc .ic { width: 30px; height: 30px; border-radius: 10px; }
+.mnu .mc .ci { width: 17px; height: 17px; }
+.mnu .mnu-gl a { min-height: 44px; gap: 11px; padding: 5px 10px; font-size: 15.5px; }
+.mnu .mnu-gl .gi { width: 32px; height: 32px; border-radius: 9px; }
+.mnu details[open] > .mnu-in, .mnu details[open] > .mnu-gl { animation: mnuIn .24s ease-out; }
+@keyframes mnuIn { from { opacity: 0; transform: translateY(-6px); } }
 html.mnu-on { overflow: hidden; }
-.rm .mnu-bg, .rm .mnu-p { transition: none; }
+@media (prefers-reduced-motion: reduce) { .mnu-bg, .mnu-p, .mnu .chev { transition: none; } .mnu details[open] > .mnu-in, .mnu details[open] > .mnu-gl { animation: none; } }
+.rm .mnu-bg, .rm .mnu-p, .rm .mnu .chev { transition: none; }
+.rm .mnu details[open] > .mnu-in, .rm .mnu details[open] > .mnu-gl { animation: none; }
 @media (max-width: 520px) { .nav a { display: none; } }
 </style>
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
@@ -306,8 +325,11 @@ html.mnu-on { overflow: hidden; }
 </header>
 <div class="mnu" id="menu" hidden><div class="mnu-bg" data-close></div><div class="mnu-p" role="dialog" aria-modal="true" aria-label="Menü" data-i18n-aria="menuAria">
   <div class="mnu-h"><a class="logo" href="./" aria-label="RIDS Games ana sayfa" data-i18n-aria="home"><img src="assets/logo-seffaf.webp" alt="RIDS Games" width="420" height="195"></a><button class="ibtn mnu-x" type="button" aria-label="Kapat" data-i18n-aria="lrClose" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
-  <h2 data-i18n="menuCats">Kategoriler</h2>
-  <ul><li><a href="#mobil" data-cat="mobil" data-n data-top><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 17.6h2.8"/></svg></span><span data-i18n="mobEyebrow">Mobil oyunlar</span><small>9</small></a></li><li><a href="#kat-beceri" data-cat="beceri" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span data-i18n="catBeceri">Beceri oyunları</span><small>3</small></a></li><li><a href="#kat-strateji" data-cat="strateji" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.4" r="2.9"/><path d="M9.3 10.6h5.4M10.3 10.6c-.2 3.2-1.3 5.6-2.9 7.3h9.2c-1.6-1.7-2.7-4.1-2.9-7.3"/><path d="M6 20.6h12"/></svg></span><span data-i18n="catStrateji">Strateji oyunları</span><small>9</small></a></li><li><a href="#kat-zar" data-cat="zar" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.25" fill="currentColor"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.25" fill="currentColor"/></svg></span><span data-i18n="catZar">Zar oyunları</span><small>3</small></a></li><li><a href="#kat-okey" data-cat="okey" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="3" width="11.6" height="18" rx="2.6"/><path d="M9.5 7.2h5l-3.2 6.9"/><path d="M9.4 17.3h5.2"/></svg></span><span data-i18n="catOkey">Okey ve taş oyunları</span><small>3</small></a></li><li><a href="#kat-zeka" data-cat="zeka" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M4 9.4h16M4 14.6h16M9.4 4v16M14.6 4v16"/></svg></span><span data-i18n="catZeka">Zeka ve bulmaca</span><small>5</small></a></li><li><a href="#kat-kelime" data-cat="kelime" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-6.6l-4.4 3.3v-3.3h-2a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M9 13.4l3-6.4 3 6.4M10.1 11.2h3.8"/></svg></span><span data-i18n="catKelime">Kelime oyunları</span><small>5</small></a></li><li><a href="#kat-kart" data-cat="kart" data-n><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6.2" width="10.4" height="14.4" rx="2" transform="rotate(-11 8.8 13.4)"/><rect x="10" y="3.4" width="10.4" height="14.4" rx="2"/><path d="M15.2 8.4c-.9-1.4-2.9-.7-2.5.8.3 1 2.5 2.6 2.5 2.6s2.2-1.6 2.5-2.6c.4-1.5-1.6-2.2-2.5-.8z" fill="currentColor"/></svg></span><span data-i18n="catKart">Kart oyunları</span><small>9</small></a></li></ul>
+  <h2 data-i18n="games">Oyunlar</h2>
+  <div class="mnu-tree">
+    <details class="mg" data-grp="mobil" data-cat="mobil"><summary><span class="ic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 17.6h2.8"/></svg></span><span data-i18n="menuMobile">Mobil tarayıcı oyunları</span><small>9</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5l5 5 5-5"/></svg></summary><div class="mnu-in" data-src="mobil"></div></details>
+    <details class="mg" data-grp="kat"><summary><span class="ic a"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.6"/><path d="M3.2 9.2h17.6M6.6 6.9h.01M9.2 6.9h.01"/></svg></span><span data-i18n="menuBrowser">Basit tarayıcı oyunları</span><small>37</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5l5 5 5-5"/></svg></summary><div class="mnu-in" data-src="kat"></div></details>
+  </div>
   <h2 data-i18n="menuGuides">Oyun rehberleri</h2>
   <ul><li><a href="rehber/okey/" data-cat="okey"><img class="gi" src="assets/kapak/okey.webp" alt="" width="540" height="540" loading="lazy"><span>Okey</span></a></li></ul>
   <h2 data-i18n="menuMore">Diğer</h2>
@@ -555,7 +577,7 @@ html.mnu-on { overflow: hidden; }
 <script>
 const I18N_EN = {
   lrAria: 'Request another language', lrClose: 'Close', lrTitle: 'Want to play in your language?', lrText: 'Pick the language you want. We will add the most requested ones to the site.', lrPh: 'Which language?', lrSend: 'Send request', lrThanks: 'Thank you! Your request has been saved.', lrOther: 'Other',
-  menuAria: 'Menu', menuCats: 'Categories', menuGuides: 'Game guides (in Turkish)', menuMore: 'More',
+  menuAria: 'Menu', menuMobile: 'Mobile browser games', menuBrowser: 'Simple browser games', menuGuides: 'Game guides (in Turkish)', menuMore: 'More',
   title: 'RIDS Games: Games', home: 'RIDS Games home', sections: 'Sections', games: 'Games', support: 'Support',
   featured: 'Featured game', misketName: 'Classic Marbles',
   misketDesc: 'The traditional street marbles game, with glass marbles and no internet needed. Play the street classics Triangle, Line and Hole. In Maze, tilt your phone and guide the marbles past obstacles into their holes: 4 worlds, 105 levels. In Golf, sink your marble in the fewest shots on courses of concrete, grass, sand and water channels.',
@@ -859,6 +881,6 @@ document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('
   });
 })();
 </script>
-<script src="assets/menu.js?v=1" defer></script>
+<script src="assets/menu.js?v=2" defer></script>
 </body>
 </html>
