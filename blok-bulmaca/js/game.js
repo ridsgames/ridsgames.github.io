@@ -787,6 +787,9 @@
     if (o.text) i.append(el('b', 'shout ' + (o.cls || 'c0'), o.text));
     if (mult > 1) i.append(el('span', 'mult', '×' + fmtMult(mult)));
     showCallout(i, x, y);
+    const s = o.fit ? i.querySelector('.shout') : null;
+    if (s && s.offsetWidth > o.fit) s.style.fontSize = (parseFloat(getComputedStyle(s).fontSize) * o.fit / s.offsetWidth) + 'px';
+    return i;
   }
   function flyPoints(text, x, y, n) {
     const o = el('div', 'flypts', text);
@@ -819,6 +822,7 @@
     pt.ring(x, y, s.width * 0.55);
     pt.confetti(x, s.top + s.height * 0.3, 90, PALS[themeOfGame()[1]] || null);
     sfx('best'); haptic([20, 60, 20, 60, 30]);
+    fxTop.querySelectorAll('.callout').forEach((e) => { e.classList.add('gone'); const a = anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); if (a) a.onfinish = () => e.remove(); else e.remove(); });
     const i = el('div', 'callout t3 clean');
     i.append(el('b', 'praise', TX('Tahta temiz!', 'Board clear!')));
     if (G && G.mode === 'end') i.append(el('span', 'mult', TX('Tahta ×', 'Board ×') + fmtMult(boardMult())));
@@ -954,15 +958,17 @@
     if (i >= 4) later(u + 60, () => pt.ring(o.left + o.width / 2, o.top + o.height / 2, o.width * 0.6, c[0]));
     const F = o.left + o.width / 2, pts = lineCells.map((k) => cellCenter(k, o));
     const J = pts.reduce((a, b) => a + b[1], 0) / pts.length;
-    const Gy = J < o.top + o.height / 2 ? o.top + o.height * 0.74 : o.top + o.height * 0.28;
+    const Gy = o.top + o.height / 2, fitW = Math.min(o.width * 0.94, innerWidth - 16);
     const V = i >= 2 ? PRAISE[Math.min(i, 6) - 2] : '';
-    later(h, () => callout(BB.TIER_M[BB.tierOf(i)], F, Gy, { text: V, cls: l }));
+    let pr = null;
+    later(h, () => { pr = callout(BB.TIER_M[BB.tierOf(i)], F, Gy, { text: V, cls: l, fit: fitW }); });
     if (combo > 1) {
-      const y2 = Gy + (Gy > o.top + o.height / 2 ? -1 : 1) * Math.max(70, cs * 1.9);
       later(h + 260, () => {
         const O = el('div', 'callout cmb');
         O.append(el('b', 'shout cmb', TX('Kombo', 'Combo') + ' ×' + fmtMult(combo)));
-        showCallout(O, F, y2);
+        showCallout(O, F, Gy);
+        const ph = pr && pr.isConnected ? pr.offsetHeight : 0;
+        O.style.top = (J > Gy + 1 ? Gy - ph / 2 - 6 - O.offsetHeight / 2 : Gy + ph / 2 + 6 + O.offsetHeight / 2) + 'px';
       });
     }
     if (i >= 3) later(h + 160, () => pt.sparkle(F, Gy, 22 + Math.min(i, 5) * 8, 240));
@@ -985,7 +991,13 @@
     const rt = pts.reduce((a, b) => a + b[0], 0) / pts.length;
     const mt = Math.min(innerWidth - tt.length * Y * 0.6 / 2 - 6, Math.max(tt.length * Y * 0.6 / 2 + 6, rt));
     const j = P2 + 40;
-    later(j, () => { if (G === g0 && tk === fxTok) flyPoints(tt, mt, Math.min(o.bottom - Y, J + cs * 0.9), newScore); });
+    later(j, () => {
+      if (G !== g0 || tk !== fxTok) return;
+      let fx = mt, fy = Math.min(o.bottom - Y, J + cs * 0.9), top = Infinity, bot = -Infinity;
+      fxTop.querySelectorAll('.callout:not(.gone)').forEach((e) => { const cy = parseFloat(e.style.top), hh = e.offsetHeight / 2; top = Math.min(top, cy - hh); bot = Math.max(bot, cy + hh); });
+      if (bot > top && fy + Y / 2 > top - 4 && fy - Y / 2 < bot + 4) { fx = F; fy = bot + Y / 2 + 8 + Y / 2 <= innerHeight ? bot + Y / 2 + 8 : top - Y / 2 - 8; }
+      flyPoints(tt, fx, fy, newScore);
+    });
     return MO ? [P2, j + 900] : [0, 0];
   }
 
