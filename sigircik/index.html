@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr" data-en-title="Sığırcık: Starling Flock | RIDS Games">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sığırcık | RIDS Games</title>
+<meta name="description" content="Sığırcık sürüsünü ağaçların, direklerin ve balonların arasından geçir. Yoldaki kuşları topla, doğandan kaç, gün batmadan tüneğe ulaş. 40 bölüm ve günün uçuşu ile ücretsiz tarayıcı oyunu.">
+<meta name="theme-color" content="#2a2350">
+<link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
+<link rel="stylesheet" href="css/sg.css?v=1">
+<script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
+<script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../assets/olcum.js?v=4" data-page="sigircik" data-name="Sığırcık"></script>
+<script>window.rgSay = function (olay, ad) { try { window.goatcounter.count({ path: "sigircik/" + olay, title: "Sığırcık: " + ad, event: true }); } catch (e) {} };</script>
+</head>
+<body class="menu">
+<canvas id="world"></canvas>
+<div class="shade"></div>
+
+<section id="home" class="screen on">
+  <header class="topbar">
+    <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
+    <div class="sp"></div>
+    <button class="ib" id="lbBtn" type="button" aria-label="Sıralama" data-en-label="Leaderboard"><img src="../pocket-tilt/img/b-trophy.webp" alt=""></button>
+    <button class="ib setBtn" type="button" aria-label="Ayarlar" data-en-label="Settings"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
+  </header>
+  <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Sığırcık</span></h1>
+  <div class="gap"></div>
+  <div class="homeBtns">
+    <button class="btn primary big" id="playBtn" type="button"><b data-en="PLAY">OYNA</b><small id="playSub"></small></button>
+    <div class="row2">
+      <button class="btn" id="levelsBtn" type="button"><span data-en="Levels">Bölümler</span></button>
+      <button class="btn daily" id="dailyBtn" type="button"><span data-en="Daily Flight">Günün Uçuşu</span><small id="dailySub"></small></button>
+    </div>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <header class="topbar">
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Levels">Bölümler</h2>
+    <div class="sp"></div>
+    <div class="starPill"><img src="../pocket-tilt/img/ic-star.webp" alt=""><span id="starSum">0</span></div>
+  </header>
+  <div class="scroll" id="lvList"></div>
+</section>
+
+<section id="records" class="screen">
+  <header class="topbar">
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Leaderboard">Sıralama</h2>
+  </header>
+  <div class="recTabs" id="recTabs" role="tablist"></div>
+  <div class="scroll" id="recList"></div>
+</section>
+
+<section id="game" class="screen">
+  <header class="hud">
+    <button class="ib" id="pauseBtn" type="button" aria-label="Duraklat" data-en-label="Pause"><img src="../pocket-tilt/img/b-pause.webp" alt=""></button>
+    <div class="hudMid">
+      <div class="birdPill" id="birdPill"><svg viewBox="0 0 28 20"><path d="M2 9c4-1 7 0 9 3 2-5 7-9 15-10-4 3-6 7-7 11l4 2-6 1c-2 2-5 3-8 2l-2 1 1-3C6 14 4 12 2 9z"/></svg><span id="birdN">0</span></div>
+      <div class="liveStars" id="liveStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
+    </div>
+    <button class="ib" id="restartBtn" type="button" aria-label="Baştan başla" data-en-label="Restart"><img src="../pocket-tilt/img/b-refresh.webp" alt=""></button>
+  </header>
+  <div class="prog" id="prog"><i id="progBar"></i><b></b></div>
+  <div class="gameGap"><div class="tip" id="tip" hidden></div></div>
+</section>
+
+<div class="ov" id="winOv" hidden><div class="sheet">
+  <h2 class="rb" id="winTitle" data-en="Great!">Harika!</h2>
+  <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
+  <div class="statRow"><div><span id="winSaved">0</span><small data-en="birds home">kuş tünekte</small></div><div><span id="winLost">0</span><small data-en="lost">kayıp</small></div><div><span id="winTime">0</span><small data-en="time">süre</small></div></div>
+  <p class="small" id="winTip"></p>
+  <div id="lbSlot"></div>
+  <button class="btn primary" id="winNext" type="button"><span data-en="Next level">Sonraki bölüm</span></button>
+  <div class="row2">
+    <button class="btn" id="winRetry" type="button"><span data-en="Play again">Tekrar oyna</span></button>
+    <button class="btn" id="winLevels" type="button"><span data-en="Levels">Bölümler</span></button>
+  </div>
+</div></div>
+
+<div class="ov" id="loseOv" hidden><div class="sheet lose">
+  <h2 class="rb" data-en="Flock scattered">Sürü dağıldı</h2>
+  <p id="loseTx" data-en="Too few birds are left to reach the roost. Fly through the gaps a little higher or tighter next time.">Tüneğe ulaşacak kadar kuş kalmadı. Engellerin arasından biraz daha yüksekten ya da sürüyü sıkıştırarak geçmeyi dene.</p>
+  <button class="btn primary" id="loseRestart" type="button"><span data-en="Try again">Tekrar dene</span></button>
+  <button class="btn" id="loseLevels" type="button"><span data-en="Levels">Bölümler</span></button>
+</div></div>
+
+<div class="ov" id="pauseOv" hidden><div class="sheet pause">
+  <h2 class="rb" data-en="Paused">Durdu</h2>
+  <p id="pauseTx"></p>
+  <button class="btn primary" id="pauseGo" type="button"><span data-en="Continue">Devam et</span></button>
+  <div class="row2">
+    <button class="btn" id="pauseRestart" type="button"><span data-en="Restart">Baştan</span></button>
+    <button class="btn" id="pauseLevels" type="button"><span data-en="Levels">Bölümler</span></button>
+  </div>
+  <button class="setRow" id="pauseSfx" type="button"><span data-en="Sound">Ses</span><i class="sw"></i></button>
+</div></div>
+
+<div class="ov" id="setOv" hidden><div class="sheet">
+  <h2 class="rb" data-en="Settings">Ayarlar</h2>
+  <button class="setRow" id="setSfx" type="button"><span data-en="Sound">Ses</span><i class="sw"></i></button>
+  <button class="setRow" id="setVib" type="button"><span data-en="Vibration">Titreşim</span><i class="sw"></i></button>
+  <button class="setRow langRow" type="button"><span>Dil / Language</span><b class="langSeg"><i>TR</i><i>EN</i></b></button>
+  <button class="btn" id="setHelp" type="button"><span data-en="How to play">Nasıl oynanır?</span></button>
+  <button class="btn primary" id="setOk" type="button"><span data-en="OK">Tamam</span></button>
+</div></div>
+
+<div class="ov" id="helpOv" hidden><div class="sheet">
+  <h2 class="rb" data-en="How to play">Nasıl oynanır?</h2>
+  <canvas class="helpPic" id="helpPic" width="300" height="130"></canvas>
+  <p data-en="Slide your finger on the screen and the starling flock flies after it. While you keep your finger down the flock stays tight, when you lift it the flock spreads out.">Parmağını ekranda kaydır, sığırcık sürüsü peşinden uçar. Parmağın ekrandayken sürü sıkı uçar, kaldırınca açılır.</p>
+  <p data-en="Birds that hit trees, poles or other obstacles fall. Fly low past a fallen bird quickly and it rejoins the flock.">Ağaçlara, direklere ve diğer engellere çarpan kuş düşer. Düşen kuşun yanından hemen alçaktan geçersen sürüye geri döner.</p>
+  <p data-en="Pick up the birds waiting along the way. When the falcon's red line locks, pull the flock aside.">Yolda bekleyen kuşları topla. Doğanın kırmızı çizgisi sabitlenince sürüyü kenara çek.</p>
+  <p data-en="The more birds you bring to the roost, the more stars you get. The further right the flock flies, the faster it goes.">Tüneğe ne kadar çok kuş ulaştırırsan o kadar çok yıldız alırsın. Sürü ekranın sağına doğru gittikçe hızlanır.</p>
+  <p class="keys" data-en="On a computer the flock follows the mouse, hold the button to tighten it. Arrow keys and space work too.">Bilgisayarda sürü fareyi izler, tuşu basılı tutunca sıkışır. Ok tuşları ve boşluk da çalışır.</p>
+  <button class="btn primary" id="helpOk" type="button"><span data-en="Got it">Anladım</span></button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/dil.js?v=1"></script>
+<script src="js/core.js?v=1"></script>
+<script src="../assets/siralama.js?v=4"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
