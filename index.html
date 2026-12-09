@@ -241,6 +241,9 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin
 .foot { margin-top: 40px; padding-top: 28px; padding-bottom: calc(36px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--dim); font-size: 14px; border-top: 2px solid var(--line); }
 .foot img { height: 36px; width: auto; filter: var(--logo-f); }
 .foot p { margin: 0; }
+.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.foot nav a { color: var(--dim); }
+.foot nav a:hover { color: var(--text); }
 
 .vt-tema::view-transition-old(root), .vt-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .vt-tema::view-transition-new(root) { z-index: 2; }
@@ -335,7 +338,7 @@ html.mnu-on { overflow: hidden; }
   <h2 data-i18n="menuGuides">Oyun rehberleri</h2>
   <ul><li><a href="rehber/okey/" data-cat="okey"><img class="gi" src="assets/kapak/okey.webp" alt="" width="540" height="540" loading="lazy"><span>Okey</span></a></li><li><a href="rehber/tavla/" data-cat="zar"><img class="gi" src="assets/kapak/tavla.webp" alt="" width="540" height="540" loading="lazy"><span>Tavla</span></a></li><li><a href="rehber/batak/" data-cat="kart"><img class="gi" src="assets/kapak/batak.webp" alt="" width="540" height="540" loading="lazy"><span>Batak</span></a></li><li><a href="rehber/pisti/" data-cat="kart"><img class="gi" src="assets/kapak/pisti.webp" alt="" width="540" height="540" loading="lazy"><span>Pişti</span></a></li><li><a href="rehber/king/" data-cat="kart"><img class="gi" src="assets/kapak/king.webp" alt="" width="540" height="540" loading="lazy"><span>King</span></a></li><li><a href="rehber/konken/" data-cat="kart"><img class="gi" src="assets/kapak/konken.webp" alt="" width="540" height="540" loading="lazy"><span>Konken</span></a></li><li><a href="rehber/pis-yedili/" data-cat="kart"><img class="gi" src="assets/kapak/pis-yedili.webp" alt="" width="540" height="540" loading="lazy"><span>Pis Yedili</span></a></li><li><a href="rehber/dama/" data-cat="strateji"><img class="gi" src="assets/kapak/dama.webp" alt="" width="540" height="540" loading="lazy"><span>Türk Daması</span></a></li></ul>
   <h2 data-i18n="menuMore">Diğer</h2>
-  <ul><li><a href="#misket"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.9 10.2c.6-1.9 2.3-3.2 4.3-3.4"/></svg></span><span data-i18n="navMisket">Misket</span></a></li><li><a href="#destek"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.6s-7.4-4.4-7.4-9.7A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.4 2.3c0 5.3-7.4 9.7-7.4 9.7z"/></svg></span><span data-i18n="support">Destek</span></a></li></ul>
+  <ul><li><a href="#misket"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M7.9 10.2c.6-1.9 2.3-3.2 4.3-3.4"/></svg></span><span data-i18n="navMisket">Misket</span></a></li><li><a href="hakkimizda/"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2M12 7.8h.01"/></svg></span><span data-i18n="about">Hakkımızda</span></a></li><li><a href="iletisim/"><span class="ic n"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.6"/><path d="M4.6 7.6l7.4 5.4 7.4-5.4"/></svg></span><span data-i18n="contact">İletişim</span></a></li></ul>
 </div></div>
 
 <div class="lr-ov" id="lrOv" hidden><div class="lr-box" role="dialog" aria-modal="true" aria-labelledby="lrH">
@@ -574,6 +577,7 @@ html.mnu-on { overflow: hidden; }
 <footer class="wrap foot">
   <img src="assets/logo-seffaf.webp" alt="RIDS Games" width="420" height="195" loading="lazy">
   <p data-i18n="tagline">Klasik oyuncaklardan esinlenen mobil ve tarayıcı oyunları.</p>
+  <nav aria-label="Site bağlantıları" data-i18n-aria="siteLinks"><a href="hakkimizda/" data-i18n="about">Hakkımızda</a><a href="iletisim/" data-i18n="contact">İletişim</a><a href="web-gizlilik.html" data-lang="tr">Gizlilik</a><a href="web-gizlilik.html#en" data-lang="en" lang="en" hidden>Privacy</a></nav>
   <p>© 2026 RIDS Games. <span data-i18n="rights">Tüm hakları saklıdır.</span></p>
 </footer>
 </div>
@@ -581,7 +585,7 @@ html.mnu-on { overflow: hidden; }
 <script>
 const I18N_EN = {
   lrAria: 'Request another language', lrClose: 'Close', lrTitle: 'Want to play in your language?', lrText: 'Pick the language you want. We will add the most requested ones to the site.', lrPh: 'Which language?', lrSend: 'Send request', lrThanks: 'Thank you! Your request has been saved.', lrOther: 'Other',
-  menuAria: 'Menu', menuMobile: 'Mobile browser games', menuBrowser: 'Simple browser games', menuGuides: 'Game guides (in Turkish)', menuMore: 'More',
+  menuAria: 'Menu', menuMobile: 'Mobile browser games', menuBrowser: 'Simple browser games', menuGuides: 'Game guides (in Turkish)', menuMore: 'More', about: 'About us', siteLinks: 'Site links',
   title: 'RIDS Games: Games', home: 'RIDS Games home', sections: 'Sections', games: 'Games', support: 'Support',
   featured: 'Featured game', misketName: 'Classic Marbles',
   misketDesc: 'The traditional street marbles game, with glass marbles and no internet needed. Play the street classics Triangle, Line and Hole. In Maze, tilt your phone and guide the marbles past obstacles into their holes: 4 worlds, 105 levels. In Golf, sink your marble in the fewest shots on courses of concrete, grass, sand and water channels.',

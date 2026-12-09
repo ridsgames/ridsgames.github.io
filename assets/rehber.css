@@ -27,6 +27,7 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.1; color: 
 .page { position: relative; z-index: 1; overflow-x: hidden; }
 .wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 @media (min-width: 720px) { .wrap { padding-left: 28px; padding-right: 28px; } }
+.wrap.dar { max-width: 860px; }
 
 .bar { display: flex; align-items: center; gap: 10px; min-height: 68px; padding-top: env(safe-area-inset-top); }
 .logo { display: block; flex: 0 0 auto; }
@@ -49,6 +50,7 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.1; color: 
 @media (min-width: 720px) { .hero { grid-template-columns: 230px 1fr; gap: 34px; padding: 32px; } }
 .hero .cv { width: 150px; border-radius: 26px; overflow: hidden; border: 3px solid var(--c); box-shadow: 0 6px 0 var(--cd); background: var(--ct); }
 @media (min-width: 720px) { .hero .cv { width: 230px; } }
+@media (min-width: 720px) { .hero.solo { grid-template-columns: 1fr; } }
 .eyebrow { margin: 0 0 8px; font: 800 13px/1.2 var(--hd); letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
 .hero h1 { font-size: clamp(34px, 6.6vw, 50px); }
 .lead { margin: 12px 0 20px; font-size: 18px; line-height: 1.6; }
@@ -81,6 +83,7 @@ h1, h2, h3 { font-family: var(--hd); font-weight: 800; line-height: 1.1; color: 
 .doc strong { color: var(--text); }
 .doc a { color: var(--acc); }
 .doc a.cta { color: #fff; }
+.doc.solo { margin-top: 22px; }
 
 .ex { display: flex; flex-wrap: wrap; gap: 14px 20px; margin: 16px 0; }
 .set { display: grid; justify-items: start; gap: 6px; }

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /panel/
+
+Sitemap: https://www.ridsgames.com/sitemap.xml
