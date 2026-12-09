@@ -7,7 +7,7 @@
 <meta name="description" content="Okun gösterdiği yol açık olan bloğa dokun, tahtadan uçur. Önü kapalı bloğa dokunursan can gider. 100 bölüm ve günün bulmacası ile ücretsiz ok bulmacası.">
 <meta name="theme-color" content="#0f5c4a">
 <link rel="stylesheet" href="../pocket-tilt/fonts/fonts.css">
-<link rel="stylesheet" href="css/ok.css?v=1">
+<link rel="stylesheet" href="css/ok.css?v=2">
 <script>window.goatcounter = { path: (p) => p.split('?')[0] || '/' };</script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=4" data-page="ok-kacisi" data-name="Ok Kaçışı"></script>
@@ -21,6 +21,7 @@
     <a class="ib" href="../" aria-label="RIDS Games"><img src="../pocket-tilt/img/b-home.webp" alt=""></a>
     <div class="sp"></div>
     <div class="coinPill"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span class="coinN">0</span></div>
+    <button class="ib" id="lbBtn" type="button" aria-label="Sıralama" data-en-label="Leaderboard"><img src="../pocket-tilt/img/b-trophy.webp" alt=""></button>
     <button class="ib setBtn" type="button" aria-label="Ayarlar" data-en-label="Settings"><img src="../pocket-tilt/img/b-gear.webp" alt=""></button>
   </header>
   <h1 class="logo"><span class="l1">RIDS</span><span class="l2">Ok Kaçışı</span></h1>
@@ -44,6 +45,15 @@
   <div class="scroll" id="lvList"></div>
 </section>
 
+<section id="records" class="screen">
+  <header class="topbar">
+    <button class="ib back" type="button" aria-label="Geri" data-en-label="Back"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
+    <h2 data-en="Leaderboard">Sıralama</h2>
+  </header>
+  <div class="recTabs" id="recTabs" role="tablist"></div>
+  <div class="scroll" id="recList"></div>
+</section>
+
 <section id="game" class="screen">
   <header class="hud">
     <button class="ib back" type="button" aria-label="Bölümler" data-en-label="Levels"><img src="../pocket-tilt/img/b-back.webp" alt=""></button>
@@ -65,7 +75,8 @@
   <h2 class="rb" id="winTitle" data-en="Great!">Harika!</h2>
   <div class="winStars" id="winStars"><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""><img src="../pocket-tilt/img/ic-star.webp" alt=""></div>
   <div class="statRow"><div><span id="winBlocks">0</span><small data-en="blocks">blok</small></div><div><span id="winMiss">0</span><small data-en="mistakes">hata</small></div><div><span id="winTime">0</span><small data-en="time">süre</small></div></div>
-  <p class="small" data-en="Finish without a mistake for 3 stars.">Hiç hata yapmadan bitirirsen 3 yıldız.</p>
+  <p class="small" id="winTip" data-en="Finish without a mistake for 3 stars.">Hiç hata yapmadan bitirirsen 3 yıldız.</p>
+  <div id="lbSlot"></div>
   <div class="reward"><img src="../pocket-tilt/img/b-coin.webp" alt=""><span id="winCoin">+0</span></div>
   <button class="btn primary" id="winNext" type="button"><span data-en="Next level">Sonraki bölüm</span></button>
   <div class="row2">
@@ -109,6 +120,7 @@
 <script src="../assets/dil.js?v=1"></script>
 <script src="js/core.js?v=1"></script>
 <script src="js/levels.js?v=1"></script>
-<script src="js/game.js?v=1"></script>
+<script src="../assets/siralama.js?v=4"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
