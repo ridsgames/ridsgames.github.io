@@ -69,14 +69,14 @@
   function wingOn() {
     const a = actx(); if (!a || wing) return;
     try {
-      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-      s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 0.6; g.gain.value = 0.0001;
-      s.connect(f); f.connect(g); g.connect(master); s.start();
-      wing = { s, f, g };
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), f2 = a.createBiquadFilter(), g = a.createGain();
+      s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 560; f.Q.value = 0.7; f2.type = 'lowpass'; f2.frequency.value = 900; f2.Q.value = 0.7; g.gain.value = 0.0001;
+      s.connect(f); f.connect(f2); f2.connect(g); g.connect(master); s.start();
+      wing = { s, f, f2, g };
     } catch (e) { wing = null; }
   }
   function wingOff() { if (!wing) return; try { wing.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.05); wing.s.stop(ac.currentTime + 0.3); } catch (e) {} wing = null; }
-  function wingSet(v, fq) { if (!wing || !ac) return; const t = ac.currentTime; wing.g.gain.setTargetAtTime(Math.max(0.0001, v), t, 0.12); wing.f.frequency.setTargetAtTime(fq, t, 0.15); }
+  function wingSet(v, fq) { if (!wing || !ac) return; const t = ac.currentTime; wing.g.gain.setTargetAtTime(Math.max(0.0001, v), t, 0.12); wing.f.frequency.setTargetAtTime(fq, t, 0.15); wing.f2.frequency.setTargetAtTime(fq * 1.6, t, 0.15); }
   let lastHit = 0;
   const Sfx = {
     tap: () => tone(660, 520, 0.06, 0.07, 'triangle'),
@@ -910,7 +910,7 @@
     if (G.tipT > 0) { G.tipT -= dt; if (G.tipT <= 0) showTip(''); }
     else if (G.tipQ.length && !S2.done) { showTip(G.tipQ.shift()); G.tipT = 4.2; }
     if (!G.over) {
-      wingSet(S2.done ? 0.0001 : 0.012 + 0.045 * Math.min(1, S2.alive / 150), 520 + S2.v * 20 + (S2.hold ? 160 : 0));
+      wingSet(S2.done ? 0.0001 : 0.008 + 0.037 * Math.min(1, S2.alive / 150), 380 + S2.v * 15 + (S2.hold ? 90 : 0));
       chirpT -= dt;
       if (chirpT <= 0) { Sfx.chirp(); chirpT = (S2.done ? 0.04 : 0.08) + Math.random() * 30 / Math.max(15, S2.alive); }
     }
