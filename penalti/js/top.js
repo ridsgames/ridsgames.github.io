@@ -81,28 +81,39 @@
       if (yv > 1e-4) { const k = Math.max(0, yv - 1.6 * h) / yv; v.x *= k; v.z *= k; }
       w.set(v.z / R, w.y * Math.exp(-4.85 * h), -v.x / R);
     }
-    B.coz = function (bas, hedef, hiz, w) {
-      const nis = new T.Vector3(hedef.x, hedef.y, hedef.z);
-      const dir = new T.Vector3();
+    function gecis(bas, v0, w, z, out) {
       const dt = 1 / 120;
-      let son = null;
+      _p.copy(bas); _v.copy(v0); _w.copy(w);
+      for (let k = 0; k < 400; k++) {
+        const pz = _p.z;
+        ivme(_p, _v, _w, _i);
+        _v.addScaledVector(_i, dt); _p.addScaledVector(_v, dt);
+        zemin(_p, _v, _w, dt);
+        if (_p.z <= z && pz > z) { const f = (pz - z) / (pz - _p.z); return out.set(_p.x - _v.x * dt * (1 - f), _p.y - _v.y * dt * (1 - f), z); }
+      }
+      return null;
+    }
+    B.coz = function (bas, hedef, hiz, w) {
+      const nis = new T.Vector3(hedef.x, hedef.y, hedef.z), dir = new T.Vector3(), gec = new T.Vector3();
       for (let it = 0; it < 14; it++) {
         dir.subVectors(nis, bas).normalize();
-        _p.copy(bas); _v.copy(dir).multiplyScalar(hiz); _w.copy(w);
-        let gec = null;
-        for (let k = 0; k < 400; k++) {
-          const pz = _p.z;
-          ivme(_p, _v, _w, _i);
-          _v.addScaledVector(_i, dt); _p.addScaledVector(_v, dt);
-          zemin(_p, _v, _w, dt);
-          if (_p.z <= hedef.z && pz > hedef.z) { const f = (pz - hedef.z) / (pz - _p.z); gec = new T.Vector3(_p.x - _v.x * dt * (1 - f), _p.y - _v.y * dt * (1 - f), hedef.z); break; }
-        }
-        if (!gec) { nis.y += 0.6; continue; }
-        son = gec;
+        if (!gecis(bas, _c.copy(dir).multiplyScalar(hiz), w, hedef.z, gec)) { nis.y += 0.6; continue; }
         nis.x += hedef.x - gec.x; nis.y += hedef.y - gec.y;
         if (Math.abs(hedef.x - gec.x) + Math.abs(hedef.y - gec.y) < 0.004) break;
       }
       return dir.multiplyScalar(hiz);
+    };
+    B.cozYer = function (bas, hx, hiz, w, vy) {
+      const v = new T.Vector3(), gec = new T.Vector3(), yh = Math.sqrt(Math.max(1, hiz * hiz - vy * vy));
+      let nx = hx;
+      for (let it = 0; it < 14; it++) {
+        const dx = nx - bas.x, dz = -bas.z, L = Math.sqrt(dx * dx + dz * dz);
+        v.set(dx / L * yh, vy, dz / L * yh);
+        if (!gecis(bas, v, w, 0, gec)) break;
+        nx += hx - gec.x;
+        if (Math.abs(hx - gec.x) < 0.004) break;
+      }
+      return v;
     };
     B.tahmin = function (z, maxT) {
       _p.copy(B.p); _v.copy(B.v); _w.copy(B.w);

@@ -128,7 +128,7 @@
 
   function yeniMac(mod, A, B2, z, zi, turAd) {
     const ilk = Math.random() < 0.5 ? 0 : 1;
-    return { mod: mod, A: A, B: B2, kitA: A.ev, kitB: PN.formaSec(A, B2), skor: [0, 0], atis: [[], []], ilk: ilk, sira: ilk, z: z, zi: zi, turAd: turAd || '', kaleKod: '', no: [0, 0], benGol: 0, benAtis: 0, benKurt: 0, bitti: -1, tr: '' };
+    return { mod: mod, A: A, B: B2, kitA: A.ev, kitB: PN.formaSec(A, B2), skor: [0, 0], atis: [[], []], ilk: ilk, sira: ilk, z: z, zi: zi, turAd: turAd || '', kaleKod: '', no: [0, 0], benGol: 0, benAtis: 0, benKurt: 0, bitti: -1, tr: '', yon: [] };
   }
   function tribun(t) {
     if (tribunKod === t.kod) return;
@@ -146,7 +146,8 @@
     sut.hazirla(T0, 0.3 + Math.random() * 0.2, 1.45 + Math.random() * 0.5);
     kk.yerles(0, 0.25);
     kk.hiz = insanKaleci() ? 1.08 : 1;
-    kk.hizli = insanKaleci() ? 0.45 : lerp(0.98, 0.68, m.z);
+    kk.hizli = insanKaleci() ? 0.62 : lerp(0.98, 0.68, m.z);
+    kk.erisim = insanKaleci() ? 1.78 : lerp(1.6, 1.8, m.z);
     S.file.sifirla();
     S.cosku(0.15);
     faz = 'hazir'; fazT = 0; ucusT = 0; sonuc = ''; plan = null; kPlan = null; kTap = null; dudukCaldi = false;
@@ -170,16 +171,23 @@
     if (macta()) ugul(0.085, 0.5);
   }
   function cpuSut() {
-    const z = oyun.z, yan = Math.random() < 0.5 ? -1 : 1;
-    let tx, ty;
-    if (Math.random() < 0.08) { tx = gauss() * 0.35; ty = 0.3 + Math.random() * 1.3; }
-    else if (Math.random() < lerp(0.35, 0.65, z)) { tx = yan * (2.6 + Math.random() * 0.7); ty = Math.random() < 0.6 ? 0.25 + Math.random() * 0.35 : 1.75 + Math.random() * 0.45; }
-    else { tx = yan * (1.3 + Math.random() * 1.5); ty = 0.2 + Math.random() * 1.6; }
+    const z = oyun.z, yan = Math.random() < 0.5 ? -1 : 1, r = Math.random();
     const guc = Math.random(), v = 18 + guc * 9 * (0.6 + 0.4 * z);
     const sig = lerp(0.45, 0.2, z) * (0.8 + guc * 0.5);
+    const sp = Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28) : 0;
+    if (r < 0.28) {
+      const w = new T.Vector3(0, sp * 0.6, 0);
+      plan = { v: B.cozYer(T0, yan * (1.2 + Math.random() * 2.0) + gauss() * sig, v - 1, w, 0.4 + Math.random() * 1.0), w: w, hiz: v - 1 };
+      sutBasla();
+      return;
+    }
+    let tx, ty;
+    if (r < 0.35) { tx = gauss() * 0.35; ty = 0.4 + Math.random() * 1.2; }
+    else if (Math.random() < lerp(0.3, 0.55, z)) { tx = yan * (2.5 + Math.random() * 0.75); ty = Math.random() < 0.45 ? 0.45 + Math.random() * 0.3 : 1.7 + Math.random() * 0.5; }
+    else { tx = yan * (1.1 + Math.random() * 1.5); ty = 0.45 + Math.random() * 1.45; }
     tx += gauss() * sig;
-    ty = Math.max(PN.TOP_R, ty + gauss() * sig * 0.7);
-    const w = new T.Vector3(-6, Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28) : 0, 0);
+    ty = Math.max(0.4, ty + gauss() * sig * 0.7);
+    const w = new T.Vector3(-6, sp, 0);
     plan = { v: B.coz(T0, new T.Vector3(tx, ty, 0), v, w), w: w, hiz: v };
     sutBasla();
   }
@@ -190,27 +198,35 @@
     if (-dy < 0.05 * H || -dy < 0.35 * Math.abs(dx)) return false;
     let t0 = a.t;
     for (let i = 1; i < n; i++) { if (Math.hypot(iz[i].x - a.x, iz[i].y - a.y) > 0.015 * H) { t0 = iz[i - 1].t; break; } }
-    const sure = Math.max(0.03, (b.t - t0) / 1000), uz = Math.hypot(dx, dy);
-    const hiz = sinir(13 + (uz / H / sure - 0.6) * 7, 13, 30);
-    const top = ekranda(T0.x, T0.y, T0.z), alt = ekranda(0, 0.1, 0), ust = ekranda(0, 2.44, 0);
+    const sure = Math.max(0.03, (b.t - t0) / 1000), uz = Math.hypot(dx, dy), yer = -dy < 0.15 * H;
+    const hiz = yer ? sinir(14 + (uz / H / sure - 0.45) * 8, 14, 28) : sinir(13 + (uz / H / sure - 0.6) * 7, 13, 30);
+    const top = ekranda(T0.x, T0.y, T0.z), alt = ekranda(0, yer ? PN.TOP_R : 0.4, 0), ust = ekranda(0, 2.44, 0);
     const dAlt = top.y - alt.y, dUst = top.y - ust.y;
-    const hedefDy = Math.max(0.9 * dAlt, dAlt + (-dy - 0.12 * H) * (dUst - dAlt) / (0.27 * H));
+    const hedefDy = yer ? dAlt : dAlt + (-dy - 0.15 * H) * (dUst - dAlt) / (0.25 * H);
     const m = hedefDy / -dy;
     const hedef = kaleye(top.x + dx * m, top.y + dy * m, new T.Vector3()) || new T.Vector3(0, 1, 0);
     let bul = 0;
     for (let i = 1; i < n - 1; i++) { const d = ((iz[i].y - a.y) * dx - (iz[i].x - a.x) * dy) / uz; if (Math.abs(d) > Math.abs(bul)) bul = d; }
     bul /= uz;
     const bk = Math.sign(bul) * Math.max(0, Math.abs(bul) - 0.03);
-    insanSut(hedef, hiz, sinir(bk / 0.17, -1, 1) * 55);
+    insanSut(hedef, hiz, sinir(bk / 0.17, -1, 1) * 55, yer);
     return true;
   }
-  function insanSut(hedef, hiz, sp) {
+  function insanSut(hedef, hiz, sp, yer) {
     const sig = 0.05 + 0.32 * Math.pow((hiz - 13) / 17, 2);
     hedef.x += gauss() * sig;
-    hedef.y = Math.max(PN.TOP_R, hedef.y + gauss() * sig * 0.8);
-    hedef.z = 0;
-    const w = new T.Vector3(-6, sp, 0);
-    plan = { v: B.coz(T0, hedef, hiz, w), w: w, hiz: hiz };
+    let w;
+    if (yer) {
+      w = new T.Vector3(0, sp * 0.6, 0);
+      plan = { v: B.cozYer(T0, hedef.x, hiz, w, 0.4 + Math.random() * 0.9), w: w, hiz: hiz };
+    } else {
+      hedef.y = Math.max(0.3, hedef.y + gauss() * sig * 0.8);
+      hedef.z = 0;
+      w = new T.Vector3(-6, sp, 0);
+      plan = { v: B.coz(T0, hedef, hiz, w), w: w, hiz: hiz };
+    }
+    oyun.yon.push(hedef.x < -0.8 ? -1 : (hedef.x > 0.8 ? 1 : 0));
+    if (oyun.yon.length > 4) oyun.yon.shift();
     oyun.benAtis++;
     if (!(ayar.ogrendi & 1)) { ayar.ogrendi |= 1; kaydet(); }
     sutBasla();
@@ -222,10 +238,23 @@
     const p = kaleye(sx, sy, new T.Vector3());
     if (!p) return;
     halka(sx, sy);
-    kaleciHedef(p.x, p.y);
+    kaleciHedef(p.x, p.y, sx, sy);
   }
-  function kaleciHedef(x, y) {
-    kTap = { tx: sinir(x, -4.2, 4.2), ty: sinir(y, 0.15, 2.6) };
+  function kaleciHedef(x, y, sx, sy) {
+    let tx = x, ty = y;
+    if (faz === 'ucus') {
+      const t = B.tahmin(KZ, 2.5);
+      if (t) {
+        let yakin = false;
+        if (sx !== undefined) {
+          const b = ekranda(B.p.x, B.p.y, B.p.z), c = ekranda(t.x, t.y, KZ), r = Math.min(ekW, ekH);
+          yakin = Math.hypot(sx - b.x, sy - b.y) < 0.2 * r || Math.hypot(sx - c.x, sy - c.y) < 0.24 * r;
+        }
+        const ayni = Math.abs(t.x) < 0.9 ? Math.abs(x) < 1.5 : t.x * x > 0;
+        if (yakin || ayni) { const k = yakin ? 0.78 : 0.6; tx = x + (t.x - x) * k + gauss() * 0.18; ty = y + (t.y - y) * k + gauss() * 0.12; }
+      }
+    }
+    kTap = { tx: sinir(tx, -4.2, 4.2), ty: sinir(ty, 0.15, 2.6) };
     ipucuGizle();
     if (!(ayar.ogrendi & 2)) { ayar.ogrendi |= 2; kaydet(); }
     if (faz === 'ucus') kaleciAtla(kTap.tx, kTap.ty);
@@ -234,21 +263,30 @@
     const z = oyun.z;
     let tah = B.tahmin(KZ, 2.5);
     if (!tah) tah = { x: sinir(B.p.x + B.v.x * 0.6, -3, 3), y: 0.15, t: 0.9 };
-    const spin = Math.min(1, Math.abs(B.w.y) / 55);
-    const sig = lerp(0.55, 0.18, z) * (1 + 0.8 * spin);
-    const disari = Math.abs(tah.x) > 4.2 || tah.y > 2.95;
-    if (Math.random() < lerp(0.45, 0.4, z)) {
-      const r = Math.random(), g = r < 0.43 ? -1 : (r < 0.57 ? 0 : 1);
-      const gercek = tah.x < -0.75 ? -1 : (tah.x > 0.75 ? 1 : 0);
-      let tx, ty;
-      if (g === gercek) { const sg = lerp(0.7, 0.28, z); tx = tah.x + gauss() * sg; ty = tah.y + gauss() * sg * 0.6; }
-      else if (g === 0) { tx = gauss() * 0.25; ty = 0.35 + Math.random() * 0.9; }
-      else { tx = g * (1.2 + Math.random() * 1.8); ty = 0.3 + Math.random() * 1.4; }
-      kPlan = { t: 0, tx: sinir(tx, -4.2, 4.2), ty: sinir(ty, 0.15, 2.6), varis: tah.t };
-    } else if (!disari) {
-      const tau = lerp(0.34, 0.2, z);
-      kPlan = { t: tau, tx: sinir(tah.x + gauss() * sig * 0.6, -4.2, 4.2), ty: sinir(tah.y + gauss() * sig * 0.4, 0.15, 2.6), varis: Math.max(0.05, tah.t - tau) };
+    const gercek = tah.x < -0.8 ? -1 : (tah.x > 0.8 ? 1 : 0);
+    let g;
+    if (Math.random() < lerp(0.06, 0.24, z)) g = gercek;
+    else {
+      let e = 0;
+      const y = oyun.yon;
+      if (insanSutcu() && y.length) { for (let i = 0; i < y.length; i++) e += y[i]; e = e / y.length * lerp(0, 0.2, z); }
+      const q = Math.random();
+      g = q < 0.12 ? 0 : (q < 0.56 - e ? -1 : 1);
     }
+    const sapma = lerp(0.8, 0.32, z);
+    let tx, ty, t0 = Math.random() * 0.06;
+    if (g !== 0 && g === gercek) { tx = tah.x + gauss() * sapma; ty = tah.y + gauss() * sapma * 0.6; }
+    else if (g !== 0) {
+      const h = Math.random();
+      tx = g * (1.5 + Math.random() * 1.3);
+      ty = h < 0.5 ? 0.25 + Math.random() * 0.45 : (h < 0.8 ? 0.8 + Math.random() * 0.6 : 1.5 + Math.random() * 0.5);
+    } else {
+      if (Math.abs(tah.x) > 4.2 || tah.y > 2.95) return;
+      const uz = lerp(1.2, 1.9, z);
+      t0 = lerp(0.3, 0.18, z) + Math.random() * 0.06;
+      tx = sinir(tah.x + gauss() * sapma * 0.5, -uz, uz); ty = tah.y + gauss() * sapma * 0.3;
+    }
+    kPlan = { t: t0, tx: sinir(tx, -4.2, 4.2), ty: sinir(ty, 0.15, 2.6), varis: Math.max(0.05, tah.t - t0) };
   }
   function tutabilir(tur, hiz) {
     if (tur !== 'el' && tur !== 'govde') return false;
@@ -270,7 +308,7 @@
     titret(15);
     if (macta()) hizGoster(plan.hiz);
     if (insanKaleci()) {
-      olcekHedef = lerp(0.3, 0.45, oyun.z);
+      olcekHedef = lerp(0.42, 0.56, oyun.z);
       if (kTap) {
         const t = B.tahmin(KZ, 2.5);
         let tx = kTap.tx, ty = kTap.ty;
@@ -961,5 +999,5 @@
   ['touchend', 'click'].forEach(function (t) { window.addEventListener(t, function () { if (sesHazir && ayar.sfx) PN.Ses.ac(); }, { capture: true, passive: true }); });
   const fontSoz = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('800 40px "Baloo 2"', 'TÜRKİYE ŞĞÇÖ 0123456789'), new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
   fontSoz.then(baslat, baslat);
-  window.PNOyun = { ileri: function (n, dt) { for (let i = 0; i < n; i++) adim(dt || 1 / 60); }, dondur: function (v) { dur = !!v; }, sut: function (x, y, hiz, sp) { if (faz === 'hazir' && insanSutcu() && fazT > 0.45) { insanSut(new T.Vector3(x, y, 0), hiz, sp || 0); return true; } return false; }, kaleci: function (x, y) { if (insanKaleci() && !kTap && kk.durum === 'bekle' && (faz === 'hazir' || faz === 'kos' || faz === 'ucus')) { kaleciHedef(x, y); return true; } return false; }, kaydir: function (iz) { if (faz === 'hazir' && insanSutcu() && fazT > 0.45) { izNok = iz; izSil = 0; parmakGizle(); return kaydirmaBitti(iz); } return false; }, durum: function () { return { faz: faz, fazT: fazT, insanS: insanSutcu(), insanK: insanKaleci(), mod: oyun ? oyun.mod : '', sira: oyun ? oyun.sira : -1, skor: oyun ? oyun.skor.slice() : [], atis: oyun ? [oyun.atis[0].slice(), oyun.atis[1].slice()] : [], sonuc: sonuc, kk: kk ? kk.durum : '', top: B ? [B.p.x, B.p.y, B.p.z] : [] }; }, ekranda: function (x, y, z) { return ekranda(x, y, z); }, tahmin: function (d) { const t = B && B.ucuyor ? B.tahmin(KZ, 2.5) : null; return t ? (d ? t : ekranda(t.x, t.y, KZ)) : null; } };
+  window.PNOyun = { ileri: function (n, dt) { for (let i = 0; i < n; i++) adim(dt || 1 / 60); }, dondur: function (v) { dur = !!v; }, sut: function (x, y, hiz, sp) { if (faz === 'hazir' && insanSutcu() && fazT > 0.45) { insanSut(new T.Vector3(x, y, 0), hiz, sp || 0, y < 0.2); return true; } return false; }, dokun: function (sx, sy) { if (insanKaleci() && !kTap && kk.durum === 'bekle') { kaleciDokun(sx, sy); return !!kTap; } return false; }, kaleci: function (x, y) { if (insanKaleci() && !kTap && kk.durum === 'bekle' && (faz === 'hazir' || faz === 'kos' || faz === 'ucus')) { kaleciHedef(x, y); return true; } return false; }, kaydir: function (iz) { if (faz === 'hazir' && insanSutcu() && fazT > 0.45) { izNok = iz; izSil = 0; parmakGizle(); return kaydirmaBitti(iz); } return false; }, durum: function () { return { faz: faz, fazT: fazT, insanS: insanSutcu(), insanK: insanKaleci(), mod: oyun ? oyun.mod : '', sira: oyun ? oyun.sira : -1, skor: oyun ? oyun.skor.slice() : [], atis: oyun ? [oyun.atis[0].slice(), oyun.atis[1].slice()] : [], sonuc: sonuc, kk: kk ? kk.durum : '', kx: ko ? ko.kok.position.x : 0, top: B ? [B.p.x, B.p.y, B.p.z] : [] }; }, ekranda: function (x, y, z) { return ekranda(x, y, z); }, tahmin: function (d) { const t = B && B.ucuyor ? B.tahmin(KZ, 2.5) : null; return t ? (d ? t : ekranda(t.x, t.y, KZ)) : null; } };
 })();

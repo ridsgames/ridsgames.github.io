@@ -115,7 +115,7 @@
   };
 
   PN.Kaleci = function (O) {
-    const K = { durum: 'bekle', t: 0, tutuyor: false, hiz: 1, hizli: 0.7 };
+    const K = { durum: 'bekle', t: 0, tutuyor: false, hiz: 1, hizli: 0.7, erisim: 1.7 };
     const kok = O.kok, p = PN.yeniPoz(), q = PN.yeniPoz(), r = PN.yeniPoz(), bas0 = PN.yeniPoz();
     const H0 = new T.Vector3(), He = new T.Vector3(), Hd = new T.Vector3(), Hs = new T.Vector3(), hed = new T.Vector3();
     let x0 = 0, z0 = 0.25, sd = 1, the = 1.2, Te = 0.4, Tf = 0.3, tur = 'dalis', yuk = 0.5, ziplaH = 0.3, hazirlan = 0, tepki = '', yaw0 = 0;
@@ -163,7 +163,7 @@
         yuk = sinir((ty - 0.4) / 1.6, 0, 1);
         const of = elOfset(sd, the, yuk, _a);
         He.set(tx - of.x, ty - of.y, hed.z - of.z);
-        He.x = H0.x + sinir(He.x - H0.x, -1.7, 1.7);
+        He.x = H0.x + sinir(He.x - H0.x, -K.erisim, K.erisim);
         He.y = sinir(He.y, 0.24, 1.38);
         Te = 0.3 + 0.1 * Math.abs(He.x - H0.x) + 0.08 * Math.max(0, He.y - 0.9);
         Tf = 0.16 + 0.22 * Math.max(0, He.y - 0.2);
