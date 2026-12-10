@@ -29,7 +29,29 @@
   const say = (olay, ad) => { if (window.rgSay) window.rgSay(olay, ad); };
   const vib = (ms) => { if (!save.vib) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
-  let ac = null, noiseBuf = null, master = null, wing = null;
+  let ac = null, noiseBuf = null, master = null, wing = null, kus = null, kusYuk = false;
+  const KUS = [[0.12, 0.44], [0.71, 0.4], [1.26, 0.39], [1.8, 0.43], [2.38, 0.48]], KUS_SEC = [0, 0, 1, 2, 2, 3, 3, 4];
+  function kusYukle(a) {
+    if (kusYuk) return; kusYuk = true;
+    try {
+      const x = new XMLHttpRequest();
+      x.open('GET', 'ses/sigircik.mp3?v=1', true); x.responseType = 'arraybuffer';
+      x.onload = () => {
+        if ((x.status && x.status !== 200) || !x.response) return;
+        try { const p = a.decodeAudioData(x.response, (b) => { kus = b; }, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      };
+      x.send();
+    } catch (e) {}
+  }
+  function kusSes(vol) {
+    const a = actx(); if (!a || !kus) return false;
+    try {
+      const k = KUS[KUS_SEC[Math.floor(Math.random() * KUS_SEC.length)]], s = a.createBufferSource(), g = a.createGain();
+      s.buffer = kus; s.playbackRate.value = 0.82 + Math.random() * 0.3; g.gain.value = vol;
+      s.connect(g); g.connect(master); s.start(a.currentTime, k[0], k[1]);
+      return true;
+    } catch (e) { return false; }
+  }
   function actx() {
     if (!save.sfx) return null;
     try {
@@ -38,6 +60,7 @@
         master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
         noiseBuf = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate);
         const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        kusYukle(ac);
       }
       if (ac.state === 'suspended') ac.resume();
     } catch (e) { ac = null; }
@@ -80,7 +103,7 @@
   let lastHit = 0;
   const Sfx = {
     tap: () => tone(660, 520, 0.06, 0.07, 'triangle'),
-    chirp: () => { const f = 2600 + Math.random() * 2200, k = Math.random(); tone(f, f * (k < 0.5 ? 1.35 : 0.8), 0.045 + Math.random() * 0.05, 0.009 + Math.random() * 0.008, 'sine'); if (k < 0.3) tone(f * 1.1, f * 1.5, 0.04, 0.008, 'sine', 0.07); },
+    chirp: () => { if (kusSes(0.013 + Math.random() * 0.013)) return; const f = 2600 + Math.random() * 2200, k = Math.random(); tone(f, f * (k < 0.5 ? 1.35 : 0.8), 0.045 + Math.random() * 0.05, 0.009 + Math.random() * 0.008, 'sine'); if (k < 0.3) tone(f * 1.1, f * 1.5, 0.04, 0.008, 'sine', 0.07); },
     join: (n) => { [2349, 2794, 3136, 3729].slice(0, 2 + Math.min(2, Math.floor(n / 4))).forEach((f, i) => tone(f, f * 1.18, 0.07, 0.035, 'sine', i * 0.055)); noise(0.18, 0.04, 1800, 3200, 0, 1.4); },
     hit: () => { const n = performance.now(); if (n - lastHit < 90) return; lastHit = n; tone(240, 90, 0.12, 0.09, 'sine'); noise(0.07, 0.05, 1300, 500, 0, 1); tone(1500, 900, 0.06, 0.02, 'square', 0.01); },
     back: () => tone(1700, 2600, 0.09, 0.03, 'triangle'),
@@ -88,7 +111,7 @@
     lock: () => { tone(980, 980, 0.07, 0.035, 'square'); tone(980, 980, 0.07, 0.035, 'square', 0.12); },
     dive: () => noise(0.7, 0.13, 350, 2600, 0, 0.8),
     caught: () => { tone(1300, 650, 0.13, 0.04, 'square'); noise(0.12, 0.06, 2500, 900, 0, 1.5); },
-    done: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.32, 0.07, 'triangle', 0.05 + i * 0.1)); for (let i = 0; i < 7; i++) setTimeout(Sfx.chirp, 200 + i * 90); },
+    done: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.32, 0.07, 'triangle', 0.05 + i * 0.1)); for (let i = 0; i < 6; i++) setTimeout(Sfx.chirp, 200 + i * 110); },
     win: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.28, 0.07, 'triangle', i * 0.08)); },
     lose: () => { [392, 349, 311, 262].forEach((f, i) => tone(f, f * 0.98, 0.22, 0.06, 'triangle', i * 0.16)); },
   };
@@ -912,7 +935,7 @@
     if (!G.over) {
       wingSet(S2.done ? 0.0001 : 0.008 + 0.037 * Math.min(1, S2.alive / 150), 380 + S2.v * 15 + (S2.hold ? 90 : 0));
       chirpT -= dt;
-      if (chirpT <= 0) { Sfx.chirp(); chirpT = (S2.done ? 0.04 : 0.13) + Math.random() * 36 / Math.max(15, S2.alive); }
+      if (chirpT <= 0) { Sfx.chirp(); chirpT = (S2.done ? 0.1 : 0.24) + Math.random() * (S2.done ? 30 : 54) / Math.max(15, S2.alive); }
     }
     if (S2.done && !G.fin && S2.t - S2.doneT > 2.7) { G.fin = true; finish(); }
   }
