@@ -80,7 +80,7 @@
   let lastHit = 0;
   const Sfx = {
     tap: () => tone(660, 520, 0.06, 0.07, 'triangle'),
-    chirp: () => { const f = 2600 + Math.random() * 2200, k = Math.random(); tone(f, f * (k < 0.5 ? 1.35 : 0.8), 0.045 + Math.random() * 0.05, 0.012 + Math.random() * 0.01, 'sine'); if (k < 0.3) tone(f * 1.1, f * 1.5, 0.04, 0.01, 'sine', 0.07); },
+    chirp: () => { const f = 2600 + Math.random() * 2200, k = Math.random(); tone(f, f * (k < 0.5 ? 1.35 : 0.8), 0.045 + Math.random() * 0.05, 0.009 + Math.random() * 0.008, 'sine'); if (k < 0.3) tone(f * 1.1, f * 1.5, 0.04, 0.008, 'sine', 0.07); },
     join: (n) => { [2349, 2794, 3136, 3729].slice(0, 2 + Math.min(2, Math.floor(n / 4))).forEach((f, i) => tone(f, f * 1.18, 0.07, 0.035, 'sine', i * 0.055)); noise(0.18, 0.04, 1800, 3200, 0, 1.4); },
     hit: () => { const n = performance.now(); if (n - lastHit < 90) return; lastHit = n; tone(240, 90, 0.12, 0.09, 'sine'); noise(0.07, 0.05, 1300, 500, 0, 1); tone(1500, 900, 0.06, 0.02, 'square', 0.01); },
     back: () => tone(1700, 2600, 0.09, 0.03, 'triangle'),
@@ -912,7 +912,7 @@
     if (!G.over) {
       wingSet(S2.done ? 0.0001 : 0.008 + 0.037 * Math.min(1, S2.alive / 150), 380 + S2.v * 15 + (S2.hold ? 90 : 0));
       chirpT -= dt;
-      if (chirpT <= 0) { Sfx.chirp(); chirpT = (S2.done ? 0.04 : 0.08) + Math.random() * 30 / Math.max(15, S2.alive); }
+      if (chirpT <= 0) { Sfx.chirp(); chirpT = (S2.done ? 0.04 : 0.13) + Math.random() * 36 / Math.max(15, S2.alive); }
     }
     if (S2.done && !G.fin && S2.t - S2.doneT > 2.7) { G.fin = true; finish(); }
   }
