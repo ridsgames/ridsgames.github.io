@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#8a9bb0}canvas{display:block}</style></head><body>
+<script src="three.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1600), H = +(Q.get('h') || 900);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setClearColor(0x8a9bb0); r.setScissorTest(true);
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+sc.add(new THREE.HemisphereLight(0xdde8ff, 0x605040, 0.7));
+const g1 = new THREE.DirectionalLight(0xffffff, 0.9); g1.position.set(1.5, 3, 4); sc.add(g1);
+const g2 = new THREE.DirectionalLight(0xffffff, 0.35); g2.position.set(-3, 1.5, -2); sc.add(g2);
+fetch(Q.get('m') || 'model.bin').then(x => x.arrayBuffer()).then(b => {
+  const n = new Uint32Array(b, 0, 2), nv = n[0], nf = n[1];
+  const pos = new Float32Array(b, 8, nv * 3), col = new Float32Array(b, 8 + nv * 12, nv * 3), idx = new Uint32Array(b, 8 + nv * 24, nf * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0, flatShading: Q.get("flat") === "1", wireframe: Q.get("tel") === "1" }));
+  sc.add(m);
+  const gor = (Q.get('v') || '0,90,180,35').split(',').map(Number);
+  const hy = +(Q.get('y') || 0.92), sz = +(Q.get('s') || 1.0), zm = +(Q.get('zm') || 0);
+  const pw = Math.floor(W / gor.length);
+  gor.forEach((a, i) => {
+    const cam = new THREE.OrthographicCamera(-sz * pw / H, sz * pw / H, sz, -sz, 0.1, 20);
+    const t = a * Math.PI / 180;
+    cam.position.set(Math.sin(t) * 6, hy + zm, Math.cos(t) * 6);
+    cam.lookAt(0, hy, 0);
+    r.setViewport(i * pw, 0, pw, H); r.setScissor(i * pw, 0, pw, H);
+    r.render(sc, cam);
+  });
+  document.title = 'hazir';
+});
+</script></body></html>
