@@ -148,6 +148,8 @@
     kk.hiz = insanKaleci() ? 1.08 : 1;
     kk.hizli = insanKaleci() ? 0.62 : lerp(0.98, 0.68, m.z);
     kk.erisim = insanKaleci() ? 1.78 : lerp(1.6, 1.8, m.z);
+    kk.uzanK = insanKaleci() ? 0.85 : lerp(0.45, 0.82, m.z);
+    kk.uzanG = insanKaleci() ? 0.12 : lerp(0.22, 0.14, m.z);
     S.file.sifirla();
     S.cosku(0.15);
     faz = 'hazir'; fazT = 0; ucusT = 0; sonuc = ''; plan = null; kPlan = null; kTap = null; dudukCaldi = false;
@@ -303,6 +305,8 @@
     if (!plan) return;
     B.at(plan.v, plan.w);
     onceP.copy(B.p); gecti = null;
+    const tg = B.tahmin(KZ, 2.5);
+    if (tg) kk.topGel(tg.x, tg.y, tg.t);
     faz = 'ucus'; fazT = 0; ucusT = 0; temasZ = kZaman;
     sesCal('vurus', plan.hiz / 28);
     titret(15);
@@ -489,6 +493,7 @@
     ko.kok.updateMatrixWorld(true);
     kBag.dt = dt;
     B.kaleciGuncelle();
+    if (B.temasKaleci) kk.uzanDur();
     if (kPlan) { kPlan.t -= dt; if (kPlan.t <= 0) { kk.atla(kPlan.tx, kPlan.ty, kPlan.varis); kPlan = null; } }
     if (B.ucuyor) B.adim(dt);
     if (B.tutuldu) kk.topTut(B.p);

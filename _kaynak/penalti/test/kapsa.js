@@ -22,6 +22,7 @@
     O.kok.updateMatrixWorld(true);
     const v = hz || 22, z0 = KZ + v * varis;
     let k0 = kopya(O.kapsuller());
+    if (window.UZ !== false && K.topGel) K.topGel(bx, by, varis);
     K.atla(tx, ty, varis);
     const nf = Math.ceil((varis + 0.3) / dt);
     for (let f = 0; f < nf; f++) {

@@ -202,6 +202,37 @@
     return B;
   }
 
+  function Yay(O, kanal) {
+    const n = kanal.length, x = new Float32Array(n), v = new Float32Array(n);
+    let ilk = true;
+    const Y = {};
+    Y.sifirla = function () { ilk = true; };
+    Y.uygula = function (p, dt) {
+      if (ilk || !(dt > 0) || dt > 0.1) {
+        for (let i = 0; i < n; i++) { x[i] = p[kanal[i][0]]; v[i] = 0; }
+        ilk = false;
+        return;
+      }
+      const ns = Math.max(1, Math.ceil(dt * 240)), h = dt / ns;
+      for (let i = 0; i < n; i++) {
+        const c = kanal[i][0], om = kanal[i][1], ze = kanal[i][2];
+        const hd = x[i] + aciFark(x[i], p[c]);
+        let xi = x[i], vi = v[i];
+        for (let s = 0; s < ns; s++) { vi += (om * om * (hd - xi) - 2 * ze * om * vi) * h; xi += vi * h; }
+        x[i] = xi; v[i] = vi; p[c] = xi;
+      }
+      O.poz(p); O.kok.updateMatrixWorld(true);
+    };
+    return Y;
+  }
+  function kanallar(liste) {
+    const o = [];
+    liste.forEach(function (d) { for (let i = 0; i < 3; i++) o.push([d[0] + i, d[1], d[2]]); });
+    return o;
+  }
+  const YAY_SUT = kanallar([[3, 20, 0.72], [45, 18, 0.7], [6, 16, 0.75], [9, 14, 0.7], [48, 18, 0.75], [51, 18, 0.75], [12, 24, 0.78], [15, 24, 0.78], [18, 19, 0.62], [21, 19, 0.62], [54, 15, 0.6], [57, 15, 0.6]]);
+  const YAY_KAL = kanallar([[3, 26, 0.75], [45, 24, 0.72], [6, 18, 0.75], [9, 16, 0.72], [18, 30, 0.7], [21, 30, 0.7], [54, 18, 0.65], [57, 18, 0.65]]);
+
   function yonPoz(src, d, kal, gov, bas, uyz, out) {
     out.set(src);
     out[1] += kal * d; out[4] += gov * d; out[10] += bas * d; out[29] += uyz * d;
@@ -220,6 +251,7 @@
     let yr = Math.PI, ky = Math.PI, yf = Math.PI, hB = 0.95, h1 = 0.9, h2 = 0.9, h3 = 0.9, vurdu = false, tepki = '';
     let plan = [null, null], yolP = null, yolH = null, yolY = null, kTr = null, tY0 = 0, tYd = 0, zp = null;
     const FAZ = [[0, -0.12], [0.21, 0.25], [0.43, 0.75], [0.62, 1.25]];
+    const yay = Yay(O, YAY_SUT);
     S.yon = 0;
 
     function faz(t) {
@@ -279,7 +311,7 @@
       const c = [S0.x, S0.z];
       dur[0] = ayak(0, 0, yr + 0.12); solAyak(c, yr, 0.11, dur[0]);
       dur[1] = ayak(0, 0, yr - 0.12); solAyak(c, yr, -0.11, dur[1]);
-      S.durum = 'bekle'; S.t = 0; vurdu = false; tepki = '';
+      S.durum = 'bekle'; S.t = 0; vurdu = false; tepki = ''; yay.sifirla();
       p.set(POZ.bekle);
       kopyala(dur[0], fs[0]); kopyala(dur[1], fs[1]);
       uygula(S0.x, S0.z, yr, hB);
@@ -418,6 +450,7 @@
         }
         uygula(Rt.x, Rt.z, yaw, h, h < hB + 0.03);
       }
+      yay.uygula(p, dt);
       return p;
     };
     S.konum = function () { return kok.position; };
@@ -433,7 +466,82 @@
     let x0 = 0, z0 = 0.25, sd = 1, the = 1.2, Te = 0.4, tur = 'dalis', yuk = 0.5, ziplaH = 0.3, hz = 0, hzT = -1, tepki = '';
     let sp = 0.3, tc = 0.09, vyE = 0, kay = 0, tDus = 0.4, hBas = 0.8, hR = 0.9, tk = 0.22, tIn = 9, vIn = 0, yIn = 0, dusY = 0;
     let plan = [null, null], kTr = null, yakala = false;
+    const yay = Yay(O, YAY_KAL);
+    let uz = null, uzT = 0, uzK = 0, uzW = 0, uzL = -1, uzDur = false, ux = 0, uh = 0;
+    const UP = new T.Vector3(), US = new T.Vector3(), UD = new T.Vector3(), UQ = new T.Quaternion();
+    const KOLU = [['kolSol', 12, 18], ['kolSag', 15, 21]], UYGUN = { bekle: 1, orta: 1, ayakta: 1, zipla: 1, dalis: 1 }, AYAKTA = { bekle: 1, orta: 1, ayakta: 1 };
     K.x = function () { return x0; };
+    K.topGel = function (x, y, t) { uz = { x: x, y: y }; uzT = 0; uzK = t; uzL = -1; uzDur = false; UP.set(x, y, z0 + 0.12); };
+    K.uzanDur = function () { uzDur = true; };
+    K.uzanK = 1; K.uzanG = 0.1;
+
+    function uzanSec() {
+      kok.updateMatrixWorld(true);
+      const kx = kok.position.x, dx = Math.abs(uz.x - kx);
+      if (AYAKTA[K.durum] && uz.y < 0.5 && dx > 0.22 && dx < 1.45 * K.uzanK) return uz.x > kx ? 2 : 3;
+      let en = -1, ed = (AYAKTA[K.durum] ? 1.25 : 1.0) * K.uzanK;
+      for (let i = 0; i < 2; i++) {
+        O.nokta(KOLU[i][0], 0, 0, 0, US);
+        const d = US.distanceTo(UP);
+        if (d < ed) { ed = d; en = i; }
+      }
+      return en;
+    }
+    function uzanGuncelle(dt) {
+      if (!uz) { uzW = 0; return; }
+      uzT += dt;
+      const ok = !uzDur && !K.tutuyor && UYGUN[K.durum] && uzT > K.uzanG && uzT < uzK + 0.1;
+      if (!UYGUN[K.durum]) { uzW = 0; uz = null; return; }
+      if (ok && uzL < 0) uzL = uzanSec();
+      if (ok && uzL >= 2 && !AYAKTA[K.durum]) uzL = -1;
+      const hd = ok && uzL >= 0 ? 1 : 0;
+      uzW = hd > uzW ? Math.min(1, uzW + dt / 0.14) : Math.max(0, uzW - dt / 0.4);
+      if (!ok && uzW <= 0 && uzT > uzK) { uz = null; uzL = -1; }
+    }
+    function uzanOn(x, h) {
+      ux = x; uh = h;
+      if (!uz || uzW <= 0 || uzL < 0) return;
+      const w = yumusak(uzW), sg = uz.x > x ? 1 : -1, dx = Math.abs(uz.x - x);
+      if (uzL >= 2) {
+        const j = uzL - 2, f = fs[j];
+        ux = x + sg * sinir(dx - 0.35, 0, 0.55) * w;
+        uh = h - 0.24 * w;
+        const g = fs[1 - j];
+        g.x += sg * 0.2 * w; g.y = Math.max(g.y, 0.06 * Math.sin(Math.PI * w)); g.psi = lerp(g.psi, sg * 0.25, w); if (w > 0.05 && w < 0.95) g.yuk = 0;
+        f.x = lerp(f.x, uz.x - sg * 0.06, w); f.z = lerp(f.z, UP.z + 0.03, w); f.y = lerp(f.y, Math.max(0.02, uz.y - 0.12), w);
+        f.th = lerp(f.th, 0, w); f.tb = lerp(f.tb, 0, w); f.psi = lerp(f.psi, sg * 0.5, w);
+        if (w > 0.15) f.yuk = 0;
+      } else {
+        ux = x + sg * sinir(dx - 0.6, 0, 0.32) * w;
+        uh = h - (uz.y < 0.9 ? 0.12 : 0.03) * w;
+      }
+    }
+    function kolUzan(i, w) {
+      const jk = KOLU[i][1], jo = KOLU[i][2];
+      O.nokta('kalca', 0, 0, 0, US);
+      O.k.kalca.getWorldQuaternion(UQ); UQ.invert();
+      UD.copy(UP).sub(US).applyQuaternion(UQ);
+      const yan = sinir(UD.x * 1.5, -1, 1);
+      p[47] -= yan * 0.32 * w; p[45] += sinir((0.9 - UD.y) * 0.25, -0.15, 0.3) * w * Math.abs(yan);
+      O.poz(p); kok.updateMatrixWorld(true);
+      O.nokta(KOLU[i][0], 0, 0, 0, US);
+      O.k.gogus.getWorldQuaternion(UQ); UQ.invert();
+      UD.copy(UP).sub(US).normalize().applyQuaternion(UQ);
+      const zt = Math.asin(sinir(UD.x, -1, 1)), xt = Math.atan2(-UD.z, -UD.y);
+      p[jk] = aciKaristir(p[jk], xt, w); p[jk + 1] *= 1 - w; p[jk + 2] = aciKaristir(p[jk + 2], zt, w);
+      p[jo] = lerp(p[jo], -0.06, w); p[jo + 1] *= 1 - w; p[jo + 2] *= 1 - w;
+      O.poz(p); kok.updateMatrixWorld(true);
+    }
+    function uzanSon() {
+      if (!uz || uzW <= 0 || uzL < 0) return;
+      const w = yumusak(uzW);
+      kok.updateMatrixWorld(true);
+      if (uzL >= 2) { kolUzan(uzL - 2, w * 0.55); return; }
+      kolUzan(uzL, w);
+      const o = 1 - uzL;
+      O.nokta(KOLU[o][0], 0, 0, 0, US);
+      if (US.distanceTo(UP) < 0.95) kolUzan(o, w * 0.55);
+    }
 
     function yukseklik(poz) { kok.position.set(0, 0, 0); kok.rotation.y = 0; O.yereBas(poz); return O.k.kalca.position.y; }
     const hDik = yukseklik(POZ.dik), hDiz = yukseklik(DIZ_KURTAR) - 0.04, hEgil = yukseklik(POZ.egil), hHaz = 0.83, hCok = 0.77;
@@ -472,6 +580,7 @@
     K.yerles = function (x, z) {
       x0 = x; z0 = z === undefined ? 0.25 : z;
       K.durum = 'bekle'; K.t = 0; K.tutuyor = false; hz = 0; hzT = -1; tepki = '';
+      uz = null; uzW = 0; uzL = -1; yay.sifirla();
       dur[0] = ayak(x0 + 0.24, z0 - 0.03, 0.22);
       dur[1] = ayak(x0 - 0.24, z0 - 0.03, -0.22);
       p.set(POZ.kaleciHazir);
@@ -552,6 +661,7 @@
     K.guncelle = function (dt) {
       K.t += dt;
       const u = K.t;
+      uzanGuncelle(dt);
       if (K.durum === 'bekle') {
         if (hz) { hz = Math.min(1, hz + dt * 3); hzT += dt; }
         const w = yumusak(hz);
@@ -566,7 +676,8 @@
           const th = 0.12 * w + 0.3 * hop;
           fs[j].th = th; fs[j].tb = -th; fs[j].y = 0.035 * hop; fs[j].yuk = hop > 0 ? 0 : 1;
         }
-        uygula(x0, z0, h);
+        uzanOn(x0, h);
+        uygula(ux, z0, uh);
       } else if (K.durum === 'orta') {
         const s = sinir(u / Te, 0, 1), w = yumusak(s);
         const alcak = hed.y < 0.55;
@@ -583,7 +694,8 @@
         ayakOku(plan[0], u, fs[0]); ayakOku(plan[1], u, fs[1]);
         let h = lerp(hBas, alcak ? hDiz : hCok - 0.02, w);
         if (K.tutuyor) h = lerp(h, hCok + 0.04, yumusak((u - Te) / 0.3));
-        uygula(x0 + dx, z0 + 0.1 * w, h);
+        uzanOn(x0 + dx, h);
+        uygula(ux, z0 + 0.1 * w, uh);
         if (u > Te + 1.2 && !K.tutuyor) ayaktaGec(kok.position.x, kok.position.z);
       } else if (K.durum === 'zipla') {
         const s = u / Te;
@@ -685,7 +797,8 @@
         p[3] += 0.015 * Math.sin(u * 2);
         if (u < 0.4) PN.karistir(bas0, p, yumusak(u / 0.4), p);
         kopyala(dur[0], fs[0]); kopyala(dur[1], fs[1]);
-        uygula(Hs.x, Hs.z, lerp(hR, hDik, yumusak(u / 0.4)));
+        uzanOn(Hs.x, lerp(hR, hDik, yumusak(u / 0.4)));
+        uygula(ux, Hs.z, uh);
       } else if (K.durum === 'tepki') {
         const w = yumusak(u / 0.4);
         let h = hDik;
@@ -701,6 +814,8 @@
         kopyala(dur[0], fs[0]); kopyala(dur[1], fs[1]);
         uygula(Hs.x, Hs.z, lerp(hR, h, w));
       }
+      yay.uygula(p, dt);
+      if (UYGUN[K.durum]) uzanSon();
       return p;
     };
     K.elOrta = function (out) { kok.updateMatrixWorld(true); return O.elOrta(out); };
