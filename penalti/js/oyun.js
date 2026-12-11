@@ -312,7 +312,6 @@
     titret(15);
     if (macta()) hizGoster(plan.hiz);
     if (insanKaleci()) {
-      olcekHedef = lerp(0.42, 0.56, oyun.z);
       if (kTap) {
         const t = B.tahmin(KZ, 2.5);
         let tx = kTap.tx, ty = kTap.ty;
@@ -381,8 +380,7 @@
   function sonrakiAdim() {
     if (faz !== 'sonuc') return;
     faz = 'gecis';
-    if (macta() && ayar.tekrar && kSay > 20) gecis(tekrarBasla, true);
-    else gecis(sonraki, true);
+    gecis(sonraki, true);
   }
 
   let gecisNo = 0, gecisKul = false;
