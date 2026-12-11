@@ -736,7 +736,7 @@
         const s = u / Te;
         q.set(POZ.kollarYukari);
         const egim = sinir((hed.x - x0) * 0.35, -0.3, 0.3);
-        q[2] = -egim; q[12] = -2.85; q[15] = -2.85; q[14] = -0.08 + egim * 0.3; q[17] = 0.08 + egim * 0.3; q[18] = -0.2; q[21] = -0.2;
+        q[2] = -egim; q[12] = -2.85; q[15] = -2.85; q[14] = -0.08 + egim * 0.3; q[17] = 0.08 + egim * 0.3; q[18] = -0.2; q[21] = -0.2; q[19] = 1.45; q[22] = -1.45;
         PN.karistir(bas0, q, yumusak(s / 0.7), p);
         const tepe = hDik + ziplaH, v0 = 9.8 * (Te - tk), y0 = tepe - 4.9 * (Te - tk) * (Te - tk);
         let y, yerde = true;
