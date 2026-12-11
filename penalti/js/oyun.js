@@ -164,7 +164,7 @@
   }
 
   function sutBasla() {
-    sut.basla();
+    sut.basla(plan ? plan.v : null);
     kk.hazirlan();
     faz = 'kos'; fazT = 0;
     ipucuGizle(); parmakGizle();
