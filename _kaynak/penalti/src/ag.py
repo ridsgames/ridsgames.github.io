@@ -7,10 +7,6 @@ def agirlik(v):
     r, o = sdf.F['bas']
     yb = (v - o) @ r
     w = 1 + 7 * np.clip((yb[:, 1] + 0.03) / 0.05, 0, 1) * np.clip((yb[:, 2] + 0.02) / 0.06, 0.25, 1)
-    for el in ('elSol', 'elSag'):
-        r, o = sdf.F[el]
-        d = np.linalg.norm(v - (o + r @ np.array([0, -0.07, 0.02])), axis=1)
-        w += 2 * np.clip(1 - d / 0.12, 0, 1)
     for ay in ('aySol', 'aySag'):
         r, o = sdf.F[ay]
         d = np.linalg.norm(v - (o + r @ np.array([0, -0.03, 0.05])), axis=1)
@@ -33,7 +29,11 @@ elif MOD == 'b':
     ms.meshing_decimation_quadric_edge_collapse(targetfacenum=HEDEF, qualitythr=0.7, preservenormal=True, optimalplacement=True, planarquadric=True, autoclean=True)
 elif MOD == 'c':
     ms.meshing_decimation_quadric_edge_collapse(targetfacenum=160000, qualitythr=0.5, preservenormal=True, optimalplacement=True, planarquadric=True, autoclean=True)
-    ms.meshing_isotropic_explicit_remeshing(iterations=8, adaptive=False, targetlen=ml.PureValue(0.006), checksurfdist=True, maxsurfdist=ml.PureValue(0.001))
+    ms.compute_selection_by_condition_per_face(condselect='(y0 > 1.55) && (y1 > 1.55) && (y2 > 1.55)')
+    ms.apply_selection_inverse(invfaces=True)
+    ms.meshing_isotropic_explicit_remeshing(iterations=8, adaptive=False, selectedonly=True, targetlen=ml.PureValue(0.006), checksurfdist=True, maxsurfdist=ml.PureValue(0.001))
+    ms.compute_selection_by_condition_per_face(condselect='(y0 > 1.55) && (y1 > 1.55) && (y2 > 1.55)')
+    ms.meshing_isotropic_explicit_remeshing(iterations=8, adaptive=False, selectedonly=True, targetlen=ml.PureValue(0.0032), checksurfdist=True, maxsurfdist=ml.PureValue(0.0004))
     m = ms.current_mesh()
     v = m.vertex_matrix(); f = m.face_matrix()
     print('izo', len(f), round(time.time() - t0, 1), flush=True)

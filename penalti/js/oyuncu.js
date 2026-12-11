@@ -61,7 +61,7 @@
     for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i);
     return new Tur(u.buffer);
   }
-  const HUC = Object.assign({ kirpik: 19 }, G.hucre);
+  const HUC = Object.assign({ kirpik: 19, bebek: 20, kapakAlt: 21 }, G.hucre);
   function hucreUV(c) { return [(c % 16 + 0.5) / 16, (Math.floor(c / 16) + 0.5) / 16]; }
   function normalHesapla(geo, q) {
     const p = geo.attributes.position.array, ix = geo.index.array, n = p.length / 3;
@@ -105,7 +105,8 @@
     return a;
   }
 
-  const ORTAK = { sac: {}, eld: {} };
+  const SR0 = 164, SR1 = 508;
+  const ORTAK = { sac: {}, eld: {}, el: {} };
   function govdeGeo() {
     if (ORTAK.govde) return ORTAK.govde;
     const d = G.govde, v = coz(d.v, Int16Array), t = coz(d.t, Uint16Array), a = coz(d.a, Uint8Array);
@@ -120,10 +121,28 @@
   }
   function sacGeo(st) {
     if (!ORTAK.sac[st]) {
-      const d = G.sac[st], v = coz(d.v, Int16Array);
-      ORTAK.sac[st] = geoYap(v, coz(d.i, Uint16Array), sabitUV(v.length / 3, HUC.sac));
+      const d = G.sac[st], v = coz(d.v, Int16Array), n = v.length / 3;
+      let uv;
+      if (d.g) {
+        const t = coz(d.g, Uint8Array);
+        uv = new Float32Array(n * 2);
+        for (let i = 0; i < n; i++) { uv[i * 2] = (SR0 + t[i] / 255 * (SR1 - SR0)) / 512; uv[i * 2 + 1] = 1.5 / 16; }
+      } else uv = sabitUV(n, HUC.sac);
+      ORTAK.sac[st] = geoYap(v, coz(d.i, Uint16Array), uv);
     }
     return ORTAK.sac[st];
+  }
+  function tenGeo(d) {
+    const v = coz(d.v, Int16Array);
+    return geoYap(v, coz(d.i, Uint16Array), sabitUV(v.length / 3, HUC.ten));
+  }
+  function kulakGeo() {
+    if (!ORTAK.kulak) ORTAK.kulak = tenGeo(G.kulak);
+    return ORTAK.kulak;
+  }
+  function elGeo(ad) {
+    if (!ORTAK.el[ad]) ORTAK.el[ad] = tenGeo(G.el[ad]);
+    return ORTAK.el[ad];
   }
   function eldivenGeo(ad) {
     if (!ORTAK.eld[ad]) {
@@ -148,25 +167,37 @@
       for (let i = 0; i < ix.length; i++) I.push(ix[i] + o);
       g.dispose();
     }
-    function kapak(x, y, z, r, t0, t1, c, ck, ust) {
-      const ws = 16, hs = 5, g = new T.SphereGeometry(r, ws, hs, 0, Math.PI * 2, t0, t1 - t0), o = P.length / 3;
-      const p = g.attributes.position, n = g.attributes.normal, h = hucreUV(c), hk = hucreUV(ck);
-      for (let i = 0; i < p.count; i++) {
-        const sat = Math.floor(i / (ws + 1)), kn = ust ? sat === hs : sat === 0;
-        P.push(x + p.getX(i), y + p.getY(i), z + p.getZ(i));
-        N.push(n.getX(i), n.getY(i), n.getZ(i));
-        U.push(kn ? hk[0] : h[0], kn ? hk[1] : h[1]);
+    function kapak(x, y, z, ro, ri, t0, t1, c, ck, ust, eg) {
+      const ws = 24, hs = 7, g = new T.SphereGeometry(ro, ws, hs, 0, Math.PI * 2, t0, t1 - t0), o = P.length / 3;
+      const p = g.attributes.position, n = g.attributes.normal, h = hucreUV(c), hk = hucreUV(ck), ce = Math.cos(eg), se = Math.sin(eg);
+      function koy(px, py, pz, nx, ny, nz, uv) {
+        P.push(x + px, y + py * ce - pz * se, z + py * se + pz * ce);
+        N.push(nx, ny * ce - nz * se, ny * se + nz * ce);
+        U.push(uv[0], uv[1]);
       }
+      for (let i = 0; i < p.count; i++) koy(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), h);
       const ix = g.index.array;
       for (let i = 0; i < ix.length; i++) I.push(ix[i] + o);
       g.dispose();
+      const te = ust ? t1 : t0, sk = ust ? 1 : -1, st = Math.sin(te), ct = Math.cos(te), o2 = P.length / 3;
+      for (let k = 0; k <= ws; k++) {
+        const f = k / ws * Math.PI * 2, cf = Math.cos(f), sf = Math.sin(f);
+        const nx = -cf * ct * sk, ny = -st * sk, nz = sf * ct * sk;
+        koy(-ro * cf * st, ro * ct, ro * sf * st, nx, ny, nz, hk);
+        koy(-ri * cf * st, ri * ct, ri * sf * st, nx, ny, nz, hk);
+      }
+      for (let k = 0; k < ws; k++) {
+        const a = o2 + k * 2, b = a + 2;
+        if (ust) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1);
+      }
     }
     [1, -1].forEach(function (s) {
-      const x = s * 0.032, y = 0.116, z = 0.0715;
+      const x = s * 0.032, y = 0.116, z = 0.078;
       kure(x, y, z, 0.0125, 1, HUC.gozBeyaz);
-      kure(x, y, z + 0.0106, 0.0066, 0.45, HUC.gozIris);
-      kapak(x, y, z, 0.0133, 0, 1.2, HUC.ten, HUC.kirpik, true);
-      kapak(x, y, z, 0.0132, 2.06, Math.PI, HUC.ten, HUC.ten, false);
+      kure(x, y, z + 0.0106, 0.0062, 0.45, HUC.gozIris);
+      kure(x, y, z + 0.0128, 0.0024, 0.35, HUC.bebek);
+      kapak(x, y, z, 0.0147, 0.0127, 0, 1.6, HUC.ten, HUC.kirpik, true, -0.3);
+      kapak(x, y, z, 0.0142, 0.0127, 1.6, Math.PI, HUC.ten, HUC.kapakAlt, false, 0.38);
     });
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -178,13 +209,14 @@
   }
 
   const TW = 512, MR = 3 / 512;
-  const JV0 = 0.38, JV1 = 0.995, FY0 = 0.98, FY1 = 1.54, HV0 = 0.125, HV1 = 0.375, BV0 = -0.075, BV1 = 0.19;
+  const JV0 = 0.38, JV1 = 0.995, FY0 = 0.98, FY1 = 1.54, HV0 = 0.125, HV1 = 0.375, BV0 = G.bv ? G.bv[0] : -0.075, BV1 = G.bv ? G.bv[1] : 0.19;
   const JPY = (JV1 - JV0 - 2 * MR) * TW / (FY1 - FY0);
   function jY(y) { return (1 - (JV0 + MR + (JV1 - JV0 - 2 * MR) * (y - FY0) / (FY1 - FY0))) * TW; }
   function bY(y) { return (1 - (HV0 + MR + (HV1 - HV0 - 2 * MR) * (y - BV0) / (BV1 - BV0))) * TW; }
   function bX(x, z) { return (Math.atan2(x, z) / (Math.PI * 2) + 0.5) * TW; }
   function renk(r) { return new T.Color(r); }
   function css(c) { return '#' + c.getHexString(); }
+  function bayt(c) { const h = c.getHex(); return [(h >> 16) & 255, (h >> 8) & 255, h & 255]; }
 
   function formaCiz(g, k, no) {
     const H = Math.ceil(TW * (1 - JV0)) + 1;
@@ -241,8 +273,39 @@
       gr.addColorStop(0, 'rgba(190,70,60,0.10)'); gr.addColorStop(1, 'rgba(190,70,60,0)');
       g.fillStyle = gr; g.fillRect(x - 10, y - 10, 20, 20);
     });
+    const st = k.sacStil || 'kisa', SC = G.sacCizgi;
+    if (SC && st !== 'kel') {
+      if (!ORTAK.cizgi) ORTAK.cizgi = coz(SC.s, Uint8Array);
+      const q = ORTAK.cizgi, NU = SC.n[0], NV = SC.n[1], kab = !G.sac[st];
+      const rk = bayt(kab ? C.kazima : C.sac.clone().lerp(C.ten, 0.12)), kr = rk[0], kg = rk[1], kb = rk[2];
+      const im = g.getImageData(0, y0, TW, y1 - y0), d = im.data, R2 = PN.rastgele(no * 17 + 9);
+      for (let j = 0; j < y1 - y0; j++) {
+        const yb = BV0 + (1 - (y0 + j + 0.5) / TW - HV0 - MR) / (HV1 - HV0 - 2 * MR) * (BV1 - BV0);
+        if (yb < 0.02) continue;
+        let fi = (yb - BV0) / (BV1 - BV0) * NV - 0.5;
+        fi = fi < 0 ? 0 : (fi > NV - 1 ? NV - 1 : fi);
+        const i0 = Math.min(NV - 2, Math.floor(fi)), fr = fi - i0;
+        for (let i = 0; i < TW; i++) {
+          const fu = (i + 0.5) / TW * NU - 0.5, c0 = Math.floor(fu), fc = fu - c0, a0 = (c0 + NU) % NU, a1 = (c0 + 1) % NU;
+          const ust = q[(i0 + 1) * NU + a0] * (1 - fc) + q[(i0 + 1) * NU + a1] * fc, alt = q[i0 * NU + a0] * (1 - fc) + q[i0 * NU + a1] * fc;
+          const s = ((alt + (ust - alt) * fr) / 255 - 0.5) * 0.04;
+          let a;
+          if (kab) a = yumusak((s + 0.0012) / 0.0035);
+          else {
+            a = (s + 0.0015) / 0.0085;
+            if (a <= 0) continue;
+            a = a > 1 ? 1 : a;
+            a = Math.max(0, Math.min(0.92, a * 0.92 + (R2() - 0.5) * 0.5 * a * (1 - a)));
+          }
+          if (a <= 0) continue;
+          const o = (j * TW + i) * 4;
+          d[o] += (kr - d[o]) * a; d[o + 1] += (kg - d[o + 1]) * a; d[o + 2] += (kb - d[o + 2]) * a;
+        }
+      }
+      g.putImageData(im, 0, y0);
+    }
     if (k.sakal) {
-      const im = g.getImageData(0, y0, TW, y1 - y0), d = im.data, sk = C.sakal;
+      const im = g.getImageData(0, y0, TW, y1 - y0), d = im.data, sk = bayt(C.sakal);
       for (let j = 0; j < y1 - y0; j++) {
         const yb = BV0 + (1 - (y0 + j + 0.5) / TW - HV0 - MR) / (HV1 - HV0 - 2 * MR) * (BV1 - BV0);
         for (let i = 0; i < TW; i++) {
@@ -250,26 +313,38 @@
           if (fi > 1.6) continue;
           const ust = fi < 0.42 ? 0.074 : 0.074 + (fi - 0.42) * 0.045;
           let a = Math.min(1, (ust - yb) / 0.01) * Math.min(1, (yb + 0.005 + 0.02 * Math.min(1, fi)) / 0.02) * Math.min(1, (1.55 - fi) / 0.12);
-          if (fi < 0.25 && yb > 0.046 && yb < 0.064) a *= 0.15;
+          const ex = fi / 0.27, ey = (yb - 0.0555) / 0.0115, er = Math.sqrt(ex * ex + ey * ey);
+          if (er < 1.15) a *= 0.12 + 0.88 * yumusak((er - 0.7) / 0.45);
           if (a <= 0) continue;
-          a = Math.min(1, a) * (0.62 + (R() - 0.5) * 0.3);
+          a = Math.min(1, a) * (0.7 + (R() - 0.5) * 0.3);
           const o = (j * TW + i) * 4;
-          d[o] += (sk.r * 255 - d[o]) * a; d[o + 1] += (sk.g * 255 - d[o + 1]) * a; d[o + 2] += (sk.b * 255 - d[o + 2]) * a;
+          d[o] += (sk[0] - d[o]) * a; d[o + 1] += (sk[1] - d[o + 1]) * a; d[o + 2] += (sk[2] - d[o + 2]) * a;
         }
       }
       g.putImageData(im, 0, y0);
     }
     g.lineCap = 'round'; g.lineJoin = 'round';
     [1, -1].forEach(function (s) {
-      g.strokeStyle = css(C.kas); g.lineWidth = 3.2;
-      g.beginPath(); g.moveTo(bX(s * 0.013, 0.1), bY(0.1335)); g.quadraticCurveTo(bX(s * 0.034, 0.095), bY(0.1395), bX(s * 0.057, 0.08), bY(0.1335)); g.stroke();
+      const A = [bX(s * 0.012, 0.1), bY(0.1325)], B = [bX(s * 0.032, 0.095), bY(0.1445)], D = [bX(s * 0.056, 0.08), bY(0.1335)], U = [], L = [];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+        const x = a * A[0] + b * B[0] + c * D[0], y = a * A[1] + b * B[1] + c * D[1];
+        const tx = (1 - t) * (B[0] - A[0]) + t * (D[0] - B[0]), ty = (1 - t) * (B[1] - A[1]) + t * (D[1] - B[1]);
+        const l = Math.sqrt(tx * tx + ty * ty) || 1, w = 0.5 * (3.3 - 2.1 * t) * (t > 0.85 ? 1 - (t - 0.85) * 4 : 1);
+        U.push([x + ty / l * w, y - tx / l * w]); L.push([x - ty / l * w, y + tx / l * w]);
+      }
+      g.save(); g.fillStyle = css(C.kas); g.shadowColor = css(C.kas); g.shadowBlur = 1.2; g.globalAlpha = 0.93;
+      g.beginPath(); g.moveTo(U[0][0], U[0][1]);
+      for (let i = 1; i < U.length; i++) g.lineTo(U[i][0], U[i][1]);
+      for (let i = L.length - 1; i >= 0; i--) g.lineTo(L[i][0], L[i][1]);
+      g.closePath(); g.fill(); g.restore();
       g.strokeStyle = 'rgba(40,22,16,0.5)'; g.lineWidth = 1.6;
       g.beginPath(); g.moveTo(bX(s * 0.02, 0.09), bY(0.1215)); g.quadraticCurveTo(bX(s * 0.032, 0.093), bY(0.1255), bX(s * 0.046, 0.084), bY(0.1215)); g.stroke();
     });
-    const dx = bX(0.021, 0.095) - TW / 2, mx = TW / 2, my = bY(0.0465);
+    const dx = bX(0.02, 0.095) - TW / 2, mx = TW / 2, my = bY(0.0565);
     g.fillStyle = css(C.dudak);
-    g.beginPath(); g.moveTo(mx - dx, my); g.quadraticCurveTo(mx - dx * 0.5, my - 3.2, mx, my - 2.2); g.quadraticCurveTo(mx + dx * 0.5, my - 3.2, mx + dx, my);
-    g.quadraticCurveTo(mx + dx * 0.4, my + 3.6, mx, my + 3.6); g.quadraticCurveTo(mx - dx * 0.4, my + 3.6, mx - dx, my); g.fill();
+    g.beginPath(); g.moveTo(mx - dx, my); g.quadraticCurveTo(mx - dx * 0.5, my - 3.8, mx, my - 2.7); g.quadraticCurveTo(mx + dx * 0.5, my - 3.8, mx + dx, my);
+    g.quadraticCurveTo(mx + dx * 0.4, my + 4.4, mx, my + 4.4); g.quadraticCurveTo(mx - dx * 0.4, my + 4.4, mx - dx, my); g.fill();
     g.strokeStyle = 'rgba(70,24,20,0.7)'; g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(mx - dx * 0.95, my); g.quadraticCurveTo(mx, my + 0.8, mx + dx * 0.95, my); g.stroke();
   }
@@ -283,8 +358,8 @@
       eldiven: renk(k.eldiven || '#f1f1f1'), eldivenB: renk(k.eldivenBant || '#1d1f26'), eldivenIc: renk(k.eldivenIc || '#d8dcdf'),
       dudak: renk(k.ten).lerp(renk('#7a3328'), 0.42)
     };
-    C.sakal = C.ten.clone().lerp(C.sac, 0.6);
-    C.kazima = C.sac.clone().lerp(C.ten, 0.35);
+    C.sakal = C.sac.clone().lerp(C.ten, 0.22).multiplyScalar(0.85);
+    C.kazima = C.sac.clone().lerp(C.ten, 0.3);
     C.kas = C.sac.clone().lerp(renk('#2a1c14'), 0.35).lerp(C.ten, 0.15);
     const st = k.sacStil || 'kisa', uzun = !!k.kaleci;
     formaCiz(g, k, no);
@@ -296,12 +371,19 @@
     P[HUC.sort] = C.sort; P[HUC.sortBant] = C.sortBant; P[HUC.corap] = C.corap; P[HUC.corapBant] = C.corapBant;
     P[HUC.krampon] = C.krampon; P[HUC.taban] = C.taban; P[HUC.kSerit] = C.kSerit;
     P[HUC.eldiven] = C.eldiven; P[HUC.eldivenBant] = C.eldivenB; P[HUC.eldivenIc] = C.eldivenIc;
-    P[HUC.sac] = C.sac; P[HUC.gozBeyaz] = renk('#dcd6cc'); P[HUC.gozIris] = renk('#2e1d14'); P[HUC.kirpik] = C.sac.clone().lerp(renk('#140c08'), 0.6);
+    P[HUC.sac] = C.sac; P[HUC.gozBeyaz] = renk('#dcd6cc'); P[HUC.gozIris] = renk('#4a2e1c'); P[HUC.kirpik] = C.sac.clone().lerp(renk('#140c08'), 0.6); P[HUC.bebek] = renk('#090706'); P[HUC.kapakAlt] = C.ten.clone().lerp(renk('#b4685a'), 0.3);
     g.fillStyle = css(C.ten); g.fillRect(0, TW - 64, TW, 64);
     Object.keys(P).forEach(function (c) {
       const i = +c;
       g.fillStyle = css(P[c]); g.fillRect((i % 16) * 32, TW - (Math.floor(i / 16) + 1) * 32, 32, 32);
     });
+    const koyu = C.sac.clone().multiplyScalar(0.55), acik = C.sac.clone().lerp(renk('#e6cfae'), 0.3), r = new T.Color();
+    for (let x = 128; x < TW; x++) {
+      let t = (x + 0.5 - SR0) / (SR1 - SR0);
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      if (t < 0.5) r.copy(koyu).lerp(C.sac, t * 2); else r.copy(C.sac).lerp(acik, t * 2 - 1);
+      g.fillStyle = css(r); g.fillRect(x, TW - 64, 1, 32);
+    }
   }
 
   PN.Oyuncu = function (sahne) {
@@ -321,6 +403,7 @@
     govde.bind(new T.Skeleton(kemikler), govde.matrixWorld);
     const goz = new T.Mesh(gozGeo(), mat);
     k.bas.add(goz);
+    if (G.kulak) { const ku = new T.Mesh(kulakGeo(), mat); ku.castShadow = true; k.bas.add(ku); }
     O.kok = kok; O.k = k; O.mat = mat; O.govde = govde;
     let sacM = null, eldM = [];
     O.giydir = function (kit) {
@@ -332,7 +415,10 @@
       if (G.sac[st]) { sacM = new T.Mesh(sacGeo(st), mat); sacM.castShadow = true; k.bas.add(sacM); }
       eldM.forEach(function (m) { m.parent.remove(m); });
       eldM = [];
-      if (kit.kaleci) ['elSol', 'elSag'].forEach(function (ad) { const m = new T.Mesh(eldivenGeo(ad), mat); m.castShadow = true; k[ad].add(m); eldM.push(m); });
+      ['elSol', 'elSag'].forEach(function (ad) {
+        const geo = kit.kaleci ? eldivenGeo(ad) : (G.el ? elGeo(ad) : null);
+        if (geo) { const m = new T.Mesh(geo, mat); m.castShadow = true; k[ad].add(m); eldM.push(m); }
+      });
       O.kit = kit;
     };
     const son = yeniPoz(), _e = new T.Euler(), _q = new T.Quaternion(), _d = new T.Vector3();

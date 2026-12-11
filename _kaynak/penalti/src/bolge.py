@@ -5,6 +5,7 @@ import sdf, beden, sac
 ETIKET = ['ten', 'kolAlt', 'bas', 'kafa', 'forma', 'kol', 'manset', 'yaka', 'sort', 'sortBant', 'corap', 'corapBant', 'krampon', 'taban', 'kSerit']
 S = beden.sahne()
 YAKA_R = 0.082
+KAFA_D = 0.012
 G = S['deriGrup']
 
 def ev(node, P):
@@ -44,8 +45,8 @@ def skorlar(P):
     Sk[:, 0] = np.maximum(dd, -np.minimum(gK, gBas))
     Sk[:, 1] = np.maximum(dd, gK)
     sB = sac.bolge(yerel(P, 'bas'))
-    Sk[:, 2] = np.maximum(np.maximum(dd, gBas), sB)
-    Sk[:, 3] = np.maximum(np.maximum(dd, gBas), -sB)
+    Sk[:, 2] = np.maximum(np.maximum(dd, gBas), sB - KAFA_D)
+    Sk[:, 3] = np.maximum(np.maximum(dd, gBas), KAFA_D - sB)
     ry = np.sqrt(P[:, 0] ** 2 + ((P[:, 2] + 0.008) / 0.92) ** 2) - YAKA_R
     Sk[:, 4] = np.maximum(d['formaGovde'], -ry)
     Sk[:, 5] = np.maximum(d['kol'], -gM)
@@ -121,7 +122,7 @@ def hucre(c):
 HUCRE = {'ten': 0, 'kolAlt': 1, 'kafa': 2, 'kol': 3, 'manset': 4, 'yaka': 5, 'sort': 6, 'sortBant': 7, 'corap': 8, 'corapBant': 9,
          'krampon': 10, 'taban': 11, 'kSerit': 12, 'eldiven': 13, 'eldivenBant': 14, 'eldivenIc': 15, 'sac': 16, 'gozBeyaz': 17, 'gozIris': 18}
 FY0, FY1 = 0.98, 1.54
-BV0, BV1 = -0.075, 0.19
+BV0, BV1 = -0.075, 0.21
 JV0, JV1 = 0.38, 0.995
 HV0, HV1 = 0.125, 0.375
 

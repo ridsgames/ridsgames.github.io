@@ -222,6 +222,17 @@ class Oy(Dugum):
         h = np.clip(0.5 - 0.5 * (a + b) / self.k, 0, 1)
         return a * (1 - h) + (-b) * h + self.k * h * (1 - h)
 
+class SiskinY(Dugum):
+    def __init__(self, ana, t0, t1, y0, y1):
+        self.ana = ana; self.t0 = t0; self.t1 = t1; self.y0 = y0; self.y1 = y1
+    def ev(self, P, bb):
+        a = self.ana.ev(P, bb)
+        if a is None:
+            return None
+        u = np.clip((P[:, 1] - self.y0) / (self.y1 - self.y0), 0, 1)
+        u = u * u * (3 - 2 * u)
+        return a - (self.t0 + (self.t1 - self.t0) * u)
+
 class Siskin(Dugum):
     def __init__(self, ana, t):
         self.ana = ana; self.t = t

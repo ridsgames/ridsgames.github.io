@@ -1,29 +1,30 @@
 import numpy as np
-from sdf import Kure, Elips, Koni, Simit, Duzlem, Birles, Kes, Oy, Siskin
+from sdf import Kure, Elips, Koni, Simit, Duzlem, Birles, Kes, Oy, Siskin, SiskinY
 
 def yan(s):
     return 'Sol' if s > 0 else 'Sag'
 
 def kafa():
     b = 'bas'
-    kafatasi = Elips(b, (0, 0.125, -0.012), (0.081, 0.094, 0.1))
+    kafatasi = Elips(b, (0, 0.13, -0.012), (0.081, 0.089, 0.1))
     alin = Elips(b, (0, 0.14, 0.04), (0.07, 0.06, 0.055))
-    yuzAlt = Elips(b, (0, 0.068, 0.026), (0.066, 0.066, 0.072))
-    ceneUc = Elips(b, (0, 0.021, 0.066), (0.025, 0.02, 0.022))
-    elmacik = [Elips(b, (s * 0.049, 0.1, 0.05), (0.02, 0.014, 0.024)) for s in (1, -1)]
-    cene = [Kure(b, (s * 0.038, 0.043, -0.002), 0.023) for s in (1, -1)]
-    kas = Elips(b, (0, 0.138, 0.082), (0.058, 0.012, 0.018))
-    burunKok = Koni(b, (0, 0.132, 0.09), (0, 0.089, 0.111), 0.008, 0.0105)
-    burunUc = Kure(b, (0, 0.085, 0.108), 0.0122)
-    kanat = [Kure(b, (s * 0.0135, 0.082, 0.098), 0.0092) for s in (1, -1)]
+    yuzAlt = Elips(b, (0, 0.068, 0.026), (0.054, 0.066, 0.072))
+    ceneUc = Elips(b, (0, 0.022, 0.067), (0.024, 0.019, 0.021))
+    elmacik = [Elips(b, (s * 0.05, 0.099, 0.048), (0.023, 0.016, 0.027)) for s in (1, -1)]
+    yanak = [Elips(b, (s * 0.037, 0.08, 0.046), (0.025, 0.025, 0.034)) for s in (1, -1)]
+    cene = [Koni(b, (s * 0.041, 0.05, -0.012), (s * 0.018, 0.022, 0.058), 0.014, 0.0125) for s in (1, -1)]
+    agizCevre = Elips(b, (0, 0.058, 0.068), (0.028, 0.021, 0.024))
+    kas = Elips(b, (0, 0.137, 0.08), (0.056, 0.011, 0.016))
+    burunKok = Koni(b, (0, 0.13, 0.091), (0, 0.091, 0.105), 0.0078, 0.0098)
+    burunUc = Kure(b, (0, 0.085, 0.103), 0.0112)
+    kanat = [Kure(b, (s * 0.0125, 0.081, 0.095), 0.0086) for s in (1, -1)]
     dudakU = Elips(b, (0, 0.062, 0.089), (0.021, 0.006, 0.009))
     dudakA = Elips(b, (0, 0.051, 0.087), (0.019, 0.007, 0.009))
-    kulak = [Elips(b, (s * 0.079, 0.108, -0.012), (0.011, 0.03, 0.019), dondur=(-0.25, s * 0.35, 0)) for s in (1, -1)]
-    yuz = Birles([kafatasi, (alin, 0.03), (yuzAlt, 0.035), (ceneUc, 0.018)] + [(e, 0.02) for e in elmacik] + [(c, 0.025) for c in cene]
-                 + [(kas, 0.015), (burunKok, 0.008), (burunUc, 0.008)] + [(k, 0.006) for k in kanat]
-                 + [(dudakU, 0.009), (dudakA, 0.009)] + [(k, 0.008) for k in kulak])
-    goz = Birles([Kure(b, (s * 0.032, 0.117, 0.085), 0.0165) for s in (1, -1)])
-    yuz = Oy(yuz, goz, 0.007)
+    yuz = Birles([kafatasi, (alin, 0.03), (yuzAlt, 0.035), (ceneUc, 0.018)] + [(e, 0.022) for e in elmacik] + [(y, 0.025) for y in yanak]
+                 + [(c, 0.016) for c in cene] + [(agizCevre, 0.02), (kas, 0.015), (burunKok, 0.008), (burunUc, 0.008)]
+                 + [(k, 0.006) for k in kanat] + [(dudakU, 0.009), (dudakA, 0.009)])
+    goz = Birles([Elips(b, (s * 0.032, 0.1165, 0.0905), (0.0165, 0.0095, 0.012)) for s in (1, -1)])
+    yuz = Oy(yuz, goz, 0.004)
     agiz = Elips(b, (0, 0.0565, 0.096), (0.019, 0.0016, 0.01))
     yuz = Oy(yuz, agiz, 0.002)
     return yuz
@@ -63,9 +64,7 @@ def altKolListe(s):
     P.append((Kure(on, (0, 0.0, -0.02), 0.03), 0.02))
     P.append((Koni(on, (0, -0.01, 0), (0, -0.25, 0), 0.041, 0.027, olcek=(0.82, 1, 1)), 0.02))
     P.append((Elips(on, (0, -0.075, 0.004), (0.039, 0.088, 0.043)), 0.02))
-    P.append((Elips(el, (0, -0.052, 0.004), (0.018, 0.056, 0.043)), 0.02))
-    P.append((Elips(el, (-s * 0.006, -0.12, 0.006), (0.0145, 0.05, 0.039), dondur=(0, 0, -s * 0.18)), 0.015))
-    P.append((Koni(el, (-s * 0.008, -0.022, 0.032), (-s * 0.021, -0.075, 0.052), 0.013, 0.011), 0.01))
+    P.append((Elips(el, (0, -0.045, 0.0), (0.0105, 0.04, 0.032)), 0.012))
     return P
 
 def ustBacakListe(s, km=1.0):
@@ -101,7 +100,7 @@ def deri(G):
     return Birles([G['govde'], (G['kafa'], 0.02), (G['kolSol'], 0.03), (G['kolSag'], 0.03), (G['bacakSol'], 0.04), (G['bacakSag'], 0.04)])
 
 def formaGovde():
-    g = Siskin(Birles(govdeListe(2.4, kalca=False)), 0.011)
+    g = SiskinY(Birles(govdeListe(2.4, kalca=False)), 0.025, 0.011, 1.0, 1.07)
     return Kes(g, Duzlem(None, (0, 1.0, 0), (0, -1, 0)))
 
 def forma(fg, kl):

@@ -2,7 +2,7 @@ import sys, time, base64, json
 import numpy as np
 import sdf
 sdf.ayarla(sdf.APOZ)
-import bolge, sac
+import bolge, sac, uzuv
 from skimage.measure import marching_cubes
 import pymeshlab as ml
 
@@ -64,11 +64,12 @@ govde = {
 }
 
 saclar = {}
-for st, hedef in (('kisa', 900), ('yukari', 1100), ('kivircik', 1600)):
+for st, hedef in (('kisa', 2000), ('yukari', 2400), ('kivircik', 3200)):
     sv, sf = mc(lambda P: sac.sacSDF(st, P), (-0.12, -0.02, -0.15), (0.12, 0.275, 0.17), 0.002)
     n0 = len(sf)
     sv, sf = sadele(sv, sf, hedef)
-    saclar[st] = {'v': b64(np.round(sv * 1e4).astype(np.int16)), 'i': b64(sf.astype(np.uint16))}
+    g = np.round(sac.sacTon(st, sv) * 255).astype(np.uint8)
+    saclar[st] = {'v': b64(np.round(sv * 1e4).astype(np.int16)), 'i': b64(sf.astype(np.uint16)), 'g': b64(g)}
     print('sac', st, n0, '->', len(sv), len(sf), round(time.time() - t0, 1), flush=True)
 
 eldiven = {}
@@ -82,8 +83,46 @@ for ad, s in (('elSol', 1), ('elSag', -1)):
     eldiven[ad] = {'v': b64(np.round(EV * 1e4).astype(np.int16)), 'c': b64(c.astype(np.uint8)), 'i': b64(EY.astype(np.uint16))}
     print('eldiven', ad, len(EV), len(EY), np.bincount(EL, minlength=3), flush=True)
 
+kv, kf = mc(uzuv.kulakSDF, (0.055, 0.06, -0.06), (0.115, 0.15, 0.02), 0.0008)
+kv, kf = sadele(kv, kf, 460)
+KV = np.concatenate([kv, kv * np.array([-1.0, 1.0, 1.0])])
+KF = np.concatenate([kf, kf[:, ::-1] + len(kv)])
+kulak = {'v': b64(np.round(KV * 1e4).astype(np.int16)), 'i': b64(KF.astype(np.uint16))}
+print('kulak', len(KV), len(KF), round(time.time() - t0, 1), flush=True)
+
+eller = {}
+for ad, s in (('elSol', 1), ('elSag', -1)):
+    dg = uzuv.elDugum(s)
+    ev_, ef_ = mc(lambda P: uzuv.ev(dg, P), (-0.045, -0.19, -0.05), (0.045, 0.035, 0.07), 0.001)
+    ev_, ef_ = sadele(ev_, ef_, 1100)
+    eller[ad] = {'v': b64(np.round(ev_ * 1e4).astype(np.int16)), 'i': b64(ef_.astype(np.uint16))}
+    print('el', ad, len(ev_), len(ef_), round(time.time() - t0, 1), flush=True)
+
+NU, NV = 128, 64
+rb, ob = sdf.F['bas']
+th = ((np.arange(NU) + 0.5) / NU - 0.5) * 2 * np.pi
+yv = bolge.BV0 + (np.arange(NV) + 0.5) / NV * (bolge.BV1 - bolge.BV0)
+YY, TT = np.meshgrid(yv, th, indexing='ij')
+yon = np.stack([np.sin(TT), np.zeros_like(TT), np.cos(TT)], -1).reshape(-1, 3)
+ts = np.arange(0.004, 0.14, 0.0005)
+Lk = np.stack([np.zeros(NU * NV), YY.reshape(-1), np.zeros(NU * NV)], -1)
+vur = np.full(NU * NV, np.nan)
+for t in ts:
+    L = Lk + yon * t
+    d = sdf.degerlendir(bolge.S['deri'], L @ rb.T + ob)
+    yeni = np.isnan(vur) & (d > 0)
+    vur[yeni] = t
+vur[np.isnan(vur)] = ts[-1]
+H = Lk + yon * vur[:, None]
+sc = sac.bolge(H)
+for st in ('kisa', 'yukari', 'kivircik'):
+    ort = sac.sacSDF(st, H) < 0
+    print('kapsama', st, 'acik en buyuk s', round(float(np.max(np.where(~ort & (sc > 0), sc, -1))), 4), flush=True)
+sacCizgi = {'n': [NU, NV], 's': b64(np.clip(np.round((sc / 0.04 + 0.5) * 255), 0, 255).astype(np.uint8))}
+print('sacCizgi', round(time.time() - t0, 1), flush=True)
+
 kemik = [[ad, ([k[0] for k in sdf.KEMIKLER].index(u) if u else -1), list(of)] for ad, u, of in sdf.KEMIKLER]
-veri = {'kemik': kemik, 'apoz': {k: list(v) for k, v in sdf.APOZ.items()}, 'govde': govde, 'sac': saclar, 'eldiven': eldiven,
+veri = {'kemik': kemik, 'apoz': {k: list(v) for k, v in sdf.APOZ.items()}, 'govde': govde, 'sac': saclar, 'eldiven': eldiven, 'kulak': kulak, 'el': eller, 'sacCizgi': sacCizgi, 'kafaD': bolge.KAFA_D, 'bv': [bolge.BV0, bolge.BV1],
         'hucre': bolge.HUCRE}
 js = "'use strict';\nwindow.PN = window.PN || {};\nPN.GOVDE = " + json.dumps(veri, separators=(',', ':')) + ";\n"
 open(sys.argv[2], 'w').write(js)
