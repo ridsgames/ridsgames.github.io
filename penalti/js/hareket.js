@@ -130,7 +130,7 @@
       return out.sub(_b);
     }
     function kalcaKoy(H, poz) {
-      kok.position.set(H.x - poz[42], H.y - 0.95 - poz[43], H.z - poz[44]);
+      kok.position.set(H.x - poz[42], H.y - PN.KALCA_Y - poz[43], H.z - poz[44]);
       O.poz(poz);
     }
 
@@ -251,7 +251,7 @@
         PN.karistir(bas0, POZ.dik, w, p);
         kok.rotation.y = 0;
         O.poz(p);
-        Hd.set(Hs.x, Hs.y + (0.95 - Hs.y) * w, Hs.z);
+        Hd.set(Hs.x, Hs.y + (PN.KALCA_Y - Hs.y) * w, Hs.z);
         kalcaKoy(Hd, p);
         if (s >= 1) { kok.position.y = 0; O.yereBas(p); K.durum = 'ayakta'; K.t = 0; Hs.copy(kok.position); bas0.set(p); }
       } else if (K.durum === 'ayakta') {

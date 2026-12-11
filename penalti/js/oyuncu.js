@@ -1,15 +1,17 @@
 'use strict';
 (function () {
-  const T = window.THREE, PN = window.PN;
-  const KEMIK = ['kalca', 'govde', 'boyun', 'bas', 'kolSol', 'kolSag', 'onSol', 'onSag', 'uySol', 'uySag', 'baSol', 'baSag', 'aySol', 'aySag'];
-  const PL = 45, KALCA_Y = 0.95;
-  PN.KEMIK = KEMIK; PN.POZ_UZ = PL;
+  const T = window.THREE, PN = window.PN, G = PN.GOVDE;
+  const KEMIK = ['kalca', 'govde', 'boyun', 'bas', 'kolSol', 'kolSag', 'onSol', 'onSag', 'uySol', 'uySag', 'baSol', 'baSag', 'aySol', 'aySag', 'gogus', 'omuzSol', 'omuzSag', 'elSol', 'elSag', 'parmakSol', 'parmakSag'];
+  const PL = 66, KALCA_Y = G.kemik[0][2][1];
+  const YER = {};
+  KEMIK.forEach(function (ad, i) { YER[ad] = i < 14 ? i * 3 : 45 + (i - 14) * 3; });
+  PN.KEMIK = KEMIK; PN.POZ_UZ = PL; PN.KALCA_Y = KALCA_Y; PN.POZ_YER = YER;
 
   function yeniPoz() { return new Float32Array(PL); }
   function pz(o) {
     const p = yeniPoz();
     if (o) {
-      KEMIK.forEach(function (ad, i) { const r = o[ad]; if (r) { p[i * 3] = r[0] || 0; p[i * 3 + 1] = r[1] || 0; p[i * 3 + 2] = r[2] || 0; } });
+      KEMIK.forEach(function (ad) { const r = o[ad]; if (r) { const j = YER[ad]; p[j] = r[0] || 0; p[j + 1] = r[1] || 0; p[j + 2] = r[2] || 0; } });
       if (o.k) { p[42] = o.k[0] || 0; p[43] = o.k[1] || 0; p[44] = o.k[2] || 0; }
     }
     return p;
@@ -54,89 +56,146 @@
     return f;
   };
 
-  function renk(r) { return new T.Color(r); }
-  function lathe(pr, seg) {
-    const pts = [];
-    for (let i = 0; i < pr.length; i++) pts.push(new T.Vector2(Math.max(0.0006, pr[i][0]), pr[i][1]));
-    return new T.LatheGeometry(pts, seg || 16);
+  function coz(s, Tur) {
+    const b = atob(s), n = b.length, u = new Uint8Array(n);
+    for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i);
+    return new Tur(u.buffer);
   }
-  function kure(r, a, b) { return new T.SphereGeometry(r, a || 14, b || 10); }
-  const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3();
-  function yer(g, x, y, z, sx, sy, sz, rx, ry, rz) {
-    _p.set(x || 0, y || 0, z || 0);
-    _s.set(sx || 1, sy || 1, sz || 1);
-    _e.set(rx || 0, ry || 0, rz || 0);
-    _q.setFromEuler(_e);
-    _m.compose(_p, _q, _s);
-    g.applyMatrix4(_m);
-    return g;
-  }
-  function boya(g, fn) {
-    const p = g.attributes.position, n = p.count, a = new Float32Array(n * 3);
+  const HUC = Object.assign({ kirpik: 19 }, G.hucre);
+  function hucreUV(c) { return [(c % 16 + 0.5) / 16, (Math.floor(c / 16) + 0.5) / 16]; }
+  function normalHesapla(geo, q) {
+    const p = geo.attributes.position.array, ix = geo.index.array, n = p.length / 3;
+    const anah = new Map(), grup = new Int32Array(n);
+    let ng = 0;
     for (let i = 0; i < n; i++) {
-      const c = typeof fn === 'function' ? fn(p.getX(i), p.getY(i), p.getZ(i)) : fn;
-      a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b;
+      const k = q[i * 3] + ',' + q[i * 3 + 1] + ',' + q[i * 3 + 2];
+      let g = anah.get(k);
+      if (g === undefined) { g = ng++; anah.set(k, g); }
+      grup[i] = g;
     }
-    g.setAttribute('color', new T.BufferAttribute(a, 3));
+    const top = new Float32Array(ng * 3);
+    for (let f = 0; f < ix.length; f += 3) {
+      const a = ix[f] * 3, b = ix[f + 1] * 3, c = ix[f + 2] * 3;
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      for (let s = 0; s < 3; s++) { const g = grup[ix[f + s]] * 3; top[g] += nx; top[g + 1] += ny; top[g + 2] += nz; }
+    }
+    const nr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const g = grup[i] * 3, x = top[g], y = top[g + 1], z = top[g + 2], l = Math.sqrt(x * x + y * y + z * z) || 1;
+      nr[i * 3] = x / l; nr[i * 3 + 1] = y / l; nr[i * 3 + 2] = z / l;
+    }
+    geo.setAttribute('normal', new T.BufferAttribute(nr, 3));
+  }
+  function geoYap(v, ix, uv) {
+    const n = v.length / 3, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) pos[i] = v[i] / 1e4;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    g.setIndex(new T.BufferAttribute(ix, 1));
+    normalHesapla(g, v);
+    g.computeBoundingSphere();
     return g;
   }
-  function uvSabit(g, u, v) {
-    const n = g.attributes.position.count, a = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { a[i * 2] = u; a[i * 2 + 1] = v; }
-    g.setAttribute('uv', new T.BufferAttribute(a, 2));
+  function sabitUV(n, c) {
+    const a = new Float32Array(n * 2), h = hucreUV(c);
+    for (let i = 0; i < n; i++) { a[i * 2] = h[0]; a[i * 2 + 1] = h[1]; }
+    return a;
+  }
+
+  const ORTAK = { sac: {}, eld: {} };
+  function govdeGeo() {
+    if (ORTAK.govde) return ORTAK.govde;
+    const d = G.govde, v = coz(d.v, Int16Array), t = coz(d.t, Uint16Array), a = coz(d.a, Uint8Array);
+    const n = v.length / 3, uv = new Float32Array(n * 2), w = new Float32Array(n * 4);
+    for (let i = 0; i < n * 2; i++) uv[i] = t[i] / 32768;
+    for (let i = 0; i < n * 4; i++) w[i] = a[i] / 255;
+    const g = geoYap(v, coz(d.i, Uint16Array), uv);
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(coz(d.j, Uint8Array)), 4));
+    g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
+    ORTAK.govde = g;
     return g;
   }
-  function birlestir(list) {
-    let nv = 0, ni = 0;
-    const renkli = list.every(function (g) { return !!g.attributes.color; }), uvli = list.every(function (g) { return !!g.attributes.uv; });
-    list.forEach(function (g) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
-    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3);
-    const col = renkli ? new Float32Array(nv * 3) : null, uv = uvli ? new Float32Array(nv * 2) : null;
-    const idx = nv > 65000 ? new Uint32Array(ni) : new Uint16Array(ni);
-    let ov = 0, oi = 0;
-    list.forEach(function (g) {
-      const n = g.attributes.position.count;
-      pos.set(g.attributes.position.array, ov * 3);
-      nor.set(g.attributes.normal.array, ov * 3);
-      if (renkli) col.set(g.attributes.color.array, ov * 3);
-      if (uvli) uv.set(g.attributes.uv.array, ov * 2);
-      if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[oi + i] = a[i] + ov; oi += a.length; }
-      else { for (let i = 0; i < n; i++) idx[oi + i] = ov + i; oi += n; }
-      ov += n;
+  function sacGeo(st) {
+    if (!ORTAK.sac[st]) {
+      const d = G.sac[st], v = coz(d.v, Int16Array);
+      ORTAK.sac[st] = geoYap(v, coz(d.i, Uint16Array), sabitUV(v.length / 3, HUC.sac));
+    }
+    return ORTAK.sac[st];
+  }
+  function eldivenGeo(ad) {
+    if (!ORTAK.eld[ad]) {
+      const d = G.eldiven[ad], v = coz(d.v, Int16Array), c = coz(d.c, Uint8Array), uv = new Float32Array(c.length * 2);
+      for (let i = 0; i < c.length; i++) { const h = hucreUV(c[i]); uv[i * 2] = h[0]; uv[i * 2 + 1] = h[1]; }
+      ORTAK.eld[ad] = geoYap(v, coz(d.i, Uint16Array), uv);
+    }
+    return ORTAK.eld[ad];
+  }
+  function gozGeo() {
+    if (ORTAK.goz) return ORTAK.goz;
+    const P = [], N = [], U = [], I = [];
+    function kure(x, y, z, r, sz, c) {
+      const g = new T.SphereGeometry(r, 12, 8), o = P.length / 3, h = hucreUV(c);
+      const p = g.attributes.position, n = g.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        P.push(x + p.getX(i), y + p.getY(i), z + p.getZ(i) * sz);
+        N.push(n.getX(i), n.getY(i), n.getZ(i));
+        U.push(h[0], h[1]);
+      }
+      const ix = g.index.array;
+      for (let i = 0; i < ix.length; i++) I.push(ix[i] + o);
       g.dispose();
+    }
+    function kapak(x, y, z, r, t0, t1, c, ck, ust) {
+      const ws = 16, hs = 5, g = new T.SphereGeometry(r, ws, hs, 0, Math.PI * 2, t0, t1 - t0), o = P.length / 3;
+      const p = g.attributes.position, n = g.attributes.normal, h = hucreUV(c), hk = hucreUV(ck);
+      for (let i = 0; i < p.count; i++) {
+        const sat = Math.floor(i / (ws + 1)), kn = ust ? sat === hs : sat === 0;
+        P.push(x + p.getX(i), y + p.getY(i), z + p.getZ(i));
+        N.push(n.getX(i), n.getY(i), n.getZ(i));
+        U.push(kn ? hk[0] : h[0], kn ? hk[1] : h[1]);
+      }
+      const ix = g.index.array;
+      for (let i = 0; i < ix.length; i++) I.push(ix[i] + o);
+      g.dispose();
+    }
+    [1, -1].forEach(function (s) {
+      const x = s * 0.032, y = 0.116, z = 0.0715;
+      kure(x, y, z, 0.0125, 1, HUC.gozBeyaz);
+      kure(x, y, z + 0.0106, 0.0066, 0.45, HUC.gozIris);
+      kapak(x, y, z, 0.0133, 0, 1.2, HUC.ten, HUC.kirpik, true);
+      kapak(x, y, z, 0.0132, 2.06, Math.PI, HUC.ten, HUC.ten, false);
     });
-    const out = new T.BufferGeometry();
-    out.setAttribute('position', new T.BufferAttribute(pos, 3));
-    out.setAttribute('normal', new T.BufferAttribute(nor, 3));
-    if (renkli) out.setAttribute('color', new T.BufferAttribute(col, 3));
-    if (uvli) out.setAttribute('uv', new T.BufferAttribute(uv, 2));
-    out.setIndex(new T.BufferAttribute(idx, 1));
-    out.computeBoundingSphere();
-    return out;
-  }
-  function kapsul(rUst, rAlt, L, ara) {
-    const pr = [], N = 5;
-    for (let i = 0; i <= N; i++) { const a = -Math.PI / 2 + i / N * Math.PI / 2; pr.push([rAlt * Math.cos(a), -L + rAlt * Math.sin(a)]); }
-    (ara || []).forEach(function (p) { pr.push(p); });
-    for (let i = 0; i <= N; i++) { const a = i / N * Math.PI / 2; pr.push([rUst * Math.cos(a), rUst * Math.sin(a)]); }
-    return pr;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+    g.setIndex(I);
+    ORTAK.goz = g;
+    return g;
   }
 
-  const GOVDE_PR = [[0.001, -0.07], [0.149, -0.07], [0.152, -0.05], [0.149, -0.02], [0.142, 0.03], [0.137, 0.1], [0.143, 0.2], [0.153, 0.29], [0.158, 0.35], [0.159, 0.4], [0.152, 0.435], [0.13, 0.465], [0.09, 0.488], [0.045, 0.5], [0.001, 0.503]];
-  const G_Y0 = -0.07, G_H = 0.573, G_DER = 0.72;
+  const TW = 512, MR = 3 / 512;
+  const JV0 = 0.38, JV1 = 0.995, FY0 = 0.98, FY1 = 1.54, HV0 = 0.125, HV1 = 0.375, BV0 = -0.075, BV1 = 0.19;
+  const JPY = (JV1 - JV0 - 2 * MR) * TW / (FY1 - FY0);
+  function jY(y) { return (1 - (JV0 + MR + (JV1 - JV0 - 2 * MR) * (y - FY0) / (FY1 - FY0))) * TW; }
+  function bY(y) { return (1 - (HV0 + MR + (HV1 - HV0 - 2 * MR) * (y - BV0) / (BV1 - BV0))) * TW; }
+  function bX(x, z) { return (Math.atan2(x, z) / (Math.PI * 2) + 0.5) * TW; }
+  function renk(r) { return new T.Color(r); }
+  function css(c) { return '#' + c.getHexString(); }
 
-  function formaDokusu(k, no) {
-    const W = 512, H = 512, c = PN.tuval(W, H), g = c.getContext('2d');
-    const px = 544, py = H / G_H;
-    const vY = function (y) { return (1 - (y - G_Y0) / G_H) * H; };
-    g.fillStyle = k.forma; g.fillRect(0, 0, W, H);
+  function formaCiz(g, k, no) {
+    const H = Math.ceil(TW * (1 - JV0)) + 1;
+    g.fillStyle = k.forma; g.fillRect(0, 0, TW, H);
     if (k.desen === 'serit') {
       const n = 14; g.fillStyle = k.ikinci;
-      for (let i = 0; i < n; i += 2) g.fillRect((i + 0.5) * W / n, 0, W / n, H);
+      for (let i = 0; i < n; i += 2) g.fillRect((i + 0.5) * TW / n, 0, TW / n, H);
     } else if (k.desen === 'kare') {
-      const sx = 0.072 * px, sy = 0.072 * py;
+      const sx = 0.072 * JPY, sy = 0.072 * JPY, y0 = jY(1.31);
       g.fillStyle = k.ikinci;
-      for (let j = 0; j * sy < H + sy; j++) for (let i = 0; i * sx < W + sx; i++) if ((i + j) & 1) g.fillRect(W / 2 + (i - 8) * sx, vY(0.27) + (j - 6) * sy, sx + 0.5, sy + 0.5);
+      for (let j = -8; j < 10; j++) for (let i = -12; i < 12; i++) if ((i + j) & 1) g.fillRect(i * sx, y0 + j * sy, sx + 0.5, sy + 0.5);
     } else if (k.desen === 'kaleci') {
       g.save(); g.globalAlpha = 0.16; g.fillStyle = k.ikinci;
       for (let i = -12; i < 24; i++) { g.beginPath(); g.moveTo(i * 44, H); g.lineTo(i * 44 + 22, H); g.lineTo(i * 44 + 22 + H * 0.6, 0); g.lineTo(i * 44 + H * 0.6, 0); g.closePath(); g.fill(); }
@@ -144,27 +203,26 @@
     }
     if (k.desen !== 'serit' && k.desen !== 'kare') {
       g.fillStyle = k.yaka;
-      [0.25, 0.75].forEach(function (u) { g.fillRect(u * W - 0.018 * px, vY(0.42), 0.036 * px, vY(-0.06) - vY(0.42)); });
+      [0.25, 0.75].forEach(function (u) { g.fillRect(u * TW - 0.018 * JPY, jY(1.4), 0.036 * JPY, jY(0.96) - jY(1.4)); });
     }
-    const im = g.getImageData(0, 0, W, H), d = im.data, R = PN.rastgele(no * 7 + 3);
+    const im = g.getImageData(0, 0, TW, H), d = im.data, R = PN.rastgele(no * 7 + 3);
     for (let i = 0; i < d.length; i += 4) {
-      const y = (i / 4 / W) | 0, n = (R() - 0.5) * 7 - (y / H) * 10;
+      const y = (i / 4 / TW) | 0, n = (R() - 0.5) * 7 - (y / H) * 10;
       d[i] += n; d[i + 1] += n; d[i + 2] += n;
     }
     g.putImageData(im, 0, 0);
-    g.fillStyle = k.yaka; g.fillRect(0, 0, W, 9);
-    const yaz = function (x, y, h, sx) {
-      g.save(); g.translate(x, y); g.scale(sx, 1);
+    const yaz = function (x, y, h) {
+      g.save(); g.translate(x, y);
       g.font = '800 ' + Math.round(h) + 'px "Baloo 2", "Arial Black", system-ui, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
       if (k.numaraKenar) { g.lineWidth = h * 0.13; g.strokeStyle = k.numaraKenar; g.strokeText(String(no), 0, h * 0.07); }
       g.fillStyle = k.numara; g.fillText(String(no), 0, h * 0.07);
       g.restore();
     };
-    yaz(W / 2, vY(0.25), 0.23 * py, px / py);
-    yaz(0.085 * W, vY(0.31), 0.085 * py, px / py);
-    g.save(); g.translate(0.915 * W, vY(0.31)); g.scale(px / py, 1);
-    const r = 0.04 * py;
+    yaz(TW / 2, jY(1.235), 0.2 * JPY);
+    yaz(0.915 * TW, jY(1.335), 0.075 * JPY);
+    g.save(); g.translate(0.085 * TW, jY(1.335));
+    const r = 0.036 * JPY;
     g.beginPath(); g.moveTo(-r * 0.8, -r); g.lineTo(r * 0.8, -r); g.lineTo(r * 0.8, r * 0.1); g.quadraticCurveTo(r * 0.8, r * 0.8, 0, r * 1.15); g.quadraticCurveTo(-r * 0.8, r * 0.8, -r * 0.8, r * 0.1); g.closePath();
     g.fillStyle = k.numara; g.fill();
     g.lineWidth = r * 0.16; g.strokeStyle = k.forma; g.stroke();
@@ -172,244 +230,148 @@
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = (i & 1) ? r * 0.2 : r * 0.48; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr + r * 0.05); }
     g.closePath(); g.fill();
     g.restore();
-    const t = PN.doku(c);
-    t.anisotropy = PN.maxAni || 1;
-    return t;
   }
 
-  const BAS_C = [0, 0.115, -0.005], BAS_R = 0.11, BAS_SX = 0.92;
-  function basBuk(x, y, z, out) {
-    const yr = y - BAS_C[1], zr = z - BAS_C[2];
-    let t = (0.02 - yr) / 0.13; t = t < 0 ? 0 : (t > 1 ? 1 : t); t = t * t * (3 - 2 * t);
-    let f = (zr + 0.02) / 0.08; f = f < 0 ? 0 : (f > 1 ? 1 : f);
-    out[0] = x * (1 - 0.28 * t); out[1] = y - 0.012 * t * f; out[2] = z + 0.028 * t * f + 0.01 * t * (1 - f);
-    return out;
-  }
-  function yuzNokta(x, y) {
-    let xu = x, yu = y;
-    const o = [0, 0, 0];
-    for (let i = 0; i < 4; i++) {
-      const ux = xu / BAS_SX, uy = yu - BAS_C[1];
-      const zr = Math.sqrt(Math.max(0, BAS_R * BAS_R - ux * ux - uy * uy));
-      basBuk(xu, yu, BAS_C[2] + zr, o);
-      xu += x - o[0]; yu += y - o[1];
-    }
-    return o;
-  }
-  function basGeo(C, sakal) {
-    const W = 32, H = 24;
-    const g = yer(new T.SphereGeometry(BAS_R, W, H), BAS_C[0], BAS_C[1], BAS_C[2], BAS_SX, 1, 1);
-    const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), o = [0, 0, 0];
-    for (let i = 0; i < n; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const yr = y - BAS_C[1], zr = z - BAS_C[2];
-      basBuk(x, y, z, o);
-      p.setXYZ(i, o[0], o[1], o[2]);
-      const c = (sakal && (yr < -0.045 || (yr < -0.02 && zr < 0.02 && zr > -0.06))) ? C.sakal : C.ten;
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    }
-    g.setAttribute('color', new T.BufferAttribute(col, 3));
-    g.computeVertexNormals();
-    const nr = g.attributes.normal, w = W + 1;
-    for (let iy = 0; iy <= H; iy++) {
-      const a = iy * w, b = iy * w + W;
-      const x = nr.getX(a) + nr.getX(b), y = nr.getY(a) + nr.getY(b), z = nr.getZ(a) + nr.getZ(b), l = Math.sqrt(x * x + y * y + z * z) || 1;
-      nr.setXYZ(a, x / l, y / l, z / l); nr.setXYZ(b, x / l, y / l, z / l);
-    }
-    for (let ix = 0; ix <= W; ix++) { nr.setXYZ(ix, 0, 1, 0); nr.setXYZ(H * w + ix, 0, -1, 0); }
-    return g;
-  }
-
-  function sacGeo(stil) {
-    const NU = 36, NV = 12, np = NV + 1;
-    let kal = 0.0075, puruz = 0.25, frek = 9, on = 0;
-    if (stil === 'kazima') { kal = 0.0022; puruz = 0; }
-    else if (stil === 'kivircik') { kal = 0.018; puruz = 0.42; frek = 24; }
-    else if (stil === 'yukari') { kal = 0.008; on = 0.024; puruz = 0.3; frek = 7; }
-    const pos = new Float32Array((NU + 1) * np * 3), idx = [];
-    const rx = 0.1012, ry = 0.11, rz = 0.11, cy = 0.115, cz = -0.005;
-    for (let i = 0; i <= NU; i++) {
-      const fi = i / NU * Math.PI * 2 + Math.PI;
-      let af = fi % (Math.PI * 2); if (af > Math.PI) af = Math.PI * 2 - af;
-      const te = 1.6 - 0.66 * Math.cos(fi) + 0.2 * Math.exp(-Math.pow((af - 1.2) / 0.12, 2));
-      for (let j = 0; j <= NV; j++) {
-        const th = te * j / NV, st = Math.sin(th), ct = Math.cos(th);
-        const dx = st * Math.sin(fi), dy = ct, dz = st * Math.cos(fi);
-        let k2 = kal;
-        if (puruz) k2 += kal * puruz * 2 * Math.sin(dx * frek * 3 + dy * 5) * Math.sin(dz * frek * 2.7 + dy * 3.3 + 1.1);
-        if (on) k2 += on * Math.max(0, dz) * Math.max(0, dy) * 2.2;
-        k2 *= Math.min(1, (te - th) / 0.14 + 0.25);
-        const o = (i * np + j) * 3;
-        pos[o] = dx * (rx + k2); pos[o + 1] = cy + dy * (ry + k2); pos[o + 2] = cz + dz * (rz + k2);
+  function kafaCiz(g, k, C, no) {
+    const y0 = Math.floor(TW * (1 - HV1)), y1 = Math.ceil(TW * (1 - HV0));
+    g.fillStyle = css(C.ten); g.fillRect(0, y0, TW, y1 - y0);
+    const R = PN.rastgele(no * 13 + 5);
+    [1, -1].forEach(function (s) {
+      const x = bX(s * 0.05, 0.075), y = bY(0.083), gr = g.createRadialGradient(x, y, 0, x, y, 9);
+      gr.addColorStop(0, 'rgba(190,70,60,0.10)'); gr.addColorStop(1, 'rgba(190,70,60,0)');
+      g.fillStyle = gr; g.fillRect(x - 10, y - 10, 20, 20);
+    });
+    if (k.sakal) {
+      const im = g.getImageData(0, y0, TW, y1 - y0), d = im.data, sk = C.sakal;
+      for (let j = 0; j < y1 - y0; j++) {
+        const yb = BV0 + (1 - (y0 + j + 0.5) / TW - HV0 - MR) / (HV1 - HV0 - 2 * MR) * (BV1 - BV0);
+        for (let i = 0; i < TW; i++) {
+          const fi = Math.abs(((i + 0.5) / TW - 0.5) * Math.PI * 2);
+          if (fi > 1.6) continue;
+          const ust = fi < 0.42 ? 0.074 : 0.074 + (fi - 0.42) * 0.045;
+          let a = Math.min(1, (ust - yb) / 0.01) * Math.min(1, (yb + 0.005 + 0.02 * Math.min(1, fi)) / 0.02) * Math.min(1, (1.55 - fi) / 0.12);
+          if (fi < 0.25 && yb > 0.046 && yb < 0.064) a *= 0.15;
+          if (a <= 0) continue;
+          a = Math.min(1, a) * (0.62 + (R() - 0.5) * 0.3);
+          const o = (j * TW + i) * 4;
+          d[o] += (sk.r * 255 - d[o]) * a; d[o + 1] += (sk.g * 255 - d[o + 1]) * a; d[o + 2] += (sk.b * 255 - d[o + 2]) * a;
+        }
       }
+      g.putImageData(im, 0, y0);
     }
-    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
-      const a = i * np + j, b = (i + 1) * np + j;
-      idx.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(pos, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    const n = g.attributes.normal;
-    for (let j = 0; j < np; j++) {
-      const a = j, b = NU * np + j;
-      const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.sqrt(x * x + y * y + z * z) || 1;
-      n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
-    }
-    for (let i = 0; i <= NU; i++) n.setXYZ(i * np, 0, 1, 0);
-    return g;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    [1, -1].forEach(function (s) {
+      g.strokeStyle = css(C.kas); g.lineWidth = 3.2;
+      g.beginPath(); g.moveTo(bX(s * 0.013, 0.1), bY(0.1335)); g.quadraticCurveTo(bX(s * 0.034, 0.095), bY(0.1395), bX(s * 0.057, 0.08), bY(0.1335)); g.stroke();
+      g.strokeStyle = 'rgba(40,22,16,0.5)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(bX(s * 0.02, 0.09), bY(0.1215)); g.quadraticCurveTo(bX(s * 0.032, 0.093), bY(0.1255), bX(s * 0.046, 0.084), bY(0.1215)); g.stroke();
+    });
+    const dx = bX(0.021, 0.095) - TW / 2, mx = TW / 2, my = bY(0.0465);
+    g.fillStyle = css(C.dudak);
+    g.beginPath(); g.moveTo(mx - dx, my); g.quadraticCurveTo(mx - dx * 0.5, my - 3.2, mx, my - 2.2); g.quadraticCurveTo(mx + dx * 0.5, my - 3.2, mx + dx, my);
+    g.quadraticCurveTo(mx + dx * 0.4, my + 3.6, mx, my + 3.6); g.quadraticCurveTo(mx - dx * 0.4, my + 3.6, mx - dx, my); g.fill();
+    g.strokeStyle = 'rgba(70,24,20,0.7)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(mx - dx * 0.95, my); g.quadraticCurveTo(mx, my + 0.8, mx + dx * 0.95, my); g.stroke();
   }
 
-  function parcalar(k) {
+  function atlasCiz(c, k) {
+    const g = c.getContext('2d'), no = k.no || 1;
     const C = {
       ten: renk(k.ten), sac: renk(k.sac), forma: renk(k.forma), kol: renk(k.kolRenk || k.forma), yaka: renk(k.yaka),
       sort: renk(k.sort), sortBant: renk(k.sortBant || k.sort), corap: renk(k.corap), corapBant: renk(k.corapBant || k.corap),
       krampon: renk(k.krampon || '#16181e'), taban: renk(k.taban || '#e8e8e8'), kSerit: renk(k.kramponSerit || '#f4f4f4'),
       eldiven: renk(k.eldiven || '#f1f1f1'), eldivenB: renk(k.eldivenBant || '#1d1f26'), eldivenIc: renk(k.eldivenIc || '#d8dcdf'),
-      goz: renk('#1b1411'), dudak: renk(k.ten).lerp(renk('#7a3328'), 0.45)
+      dudak: renk(k.ten).lerp(renk('#7a3328'), 0.42)
     };
     C.sakal = C.ten.clone().lerp(C.sac, 0.6);
     C.kazima = C.sac.clone().lerp(C.ten, 0.35);
+    C.kas = C.sac.clone().lerp(renk('#2a1c14'), 0.35).lerp(C.ten, 0.15);
+    const st = k.sacStil || 'kisa', uzun = !!k.kaleci;
+    formaCiz(g, k, no);
+    kafaCiz(g, k, C, no);
     const P = {};
-    const uzunKol = !!k.kaleci;
-
-    const gv = yer(lathe(GOVDE_PR, 26), 0, 0, 0, 1, 1, G_DER);
-    const uv = gv.attributes.uv, pp = gv.attributes.position;
-    for (let i = 0; i < uv.count; i++) uv.setY(i, Math.min(0.999, (pp.getY(i) - G_Y0) / G_H));
-    const yakaG = uvSabit(yer(new T.TorusGeometry(0.066, 0.013, 8, 22), 0, 0.488, 0.004, 1, 0.82, 1, Math.PI / 2, 0, 0), 0.5, 0.995);
-    P.govde = birlestir([gv, yakaG]);
-    P.doku = formaDokusu(k, k.no);
-
-    P.kalca = boya(yer(lathe([[0.001, -0.112], [0.07, -0.11], [0.13, -0.098], [0.163, -0.065], [0.172, -0.02], [0.168, 0.03], [0.157, 0.07], [0.148, 0.09]], 20), 0, 0, 0, 1, 1, 0.76), C.sort);
-
-    P.boyun = boya(yer(new T.CylinderGeometry(0.05, 0.058, 0.13, 14, 1, true), 0, 0.035, 0.0), C.ten);
-
-    const bas = [];
-    bas.push(basGeo(C, !!k.sakal));
-    [1, -1].forEach(function (sd) {
-      bas.push(boya(yer(kure(0.028, 10, 8), sd * 0.095, 0.105, -0.008, 0.42, 1, 0.75), C.ten));
-      const g = yuzNokta(sd * 0.035, 0.114);
-      bas.push(boya(yer(kure(0.0125, 10, 8), g[0], g[1], g[2] - 0.004, 1, 1, 0.6), C.goz));
-      const k2 = yuzNokta(sd * 0.036, 0.139);
-      bas.push(boya(yer(kure(1, 8, 6), k2[0], k2[1], k2[2] + 0.001, 0.023, 0.0065, 0.011, 0, 0, sd * 0.12), C.sac));
+    P[HUC.ten] = C.ten; P[HUC.kolAlt] = uzun ? C.kol : C.ten;
+    P[HUC.kafa] = st === 'kel' ? C.ten.clone().multiplyScalar(0.97) : (st === 'kazima' ? C.kazima : C.sac);
+    P[HUC.kol] = C.kol; P[HUC.manset] = uzun ? C.kol : C.yaka; P[HUC.yaka] = C.yaka;
+    P[HUC.sort] = C.sort; P[HUC.sortBant] = C.sortBant; P[HUC.corap] = C.corap; P[HUC.corapBant] = C.corapBant;
+    P[HUC.krampon] = C.krampon; P[HUC.taban] = C.taban; P[HUC.kSerit] = C.kSerit;
+    P[HUC.eldiven] = C.eldiven; P[HUC.eldivenBant] = C.eldivenB; P[HUC.eldivenIc] = C.eldivenIc;
+    P[HUC.sac] = C.sac; P[HUC.gozBeyaz] = renk('#dcd6cc'); P[HUC.gozIris] = renk('#2e1d14'); P[HUC.kirpik] = C.sac.clone().lerp(renk('#140c08'), 0.6);
+    g.fillStyle = css(C.ten); g.fillRect(0, TW - 64, TW, 64);
+    Object.keys(P).forEach(function (c) {
+      const i = +c;
+      g.fillStyle = css(P[c]); g.fillRect((i % 16) * 32, TW - (Math.floor(i / 16) + 1) * 32, 32, 32);
     });
-    const bu = yuzNokta(0, 0.084);
-    bas.push(boya(yer(kure(0.019, 10, 8), 0, bu[1], bu[2] - 0.006, 0.75, 1, 1.1), C.ten));
-    const ag = yuzNokta(0, 0.047);
-    bas.push(boya(yer(kure(1, 10, 6), 0, ag[1], ag[2] - 0.005, 0.021, 0.0048, 0.009), C.dudak));
-    const st = k.sacStil || 'kisa';
-    if (st !== 'kel') bas.push(boya(sacGeo(st), st === 'kazima' ? C.kazima : C.sac));
-    P.bas = birlestir(bas);
-
-    P.kol = [1, -1].map(function (sd) {
-      const pr = kapsul(0.062, 0.042, 0.28, [[0.046, -0.24], [0.052, -0.18], [0.0555, -0.1465], [0.07, -0.146], [0.0702, -0.132], [0.0703, -0.1305], [0.069, -0.09], [0.066, -0.04]]);
-      const g = boya(lathe(pr, 14), function (x, y) { return uzunKol ? C.kol : (y < -0.1462 ? C.ten : (y < -0.131 ? C.yaka : C.kol)); });
-      const omuz = boya(yer(kure(0.062, 14, 10), -sd * 0.006, 0.0, 0, 1, 1, 0.95), C.kol);
-      return birlestir([g, omuz]);
-    });
-
-    P.on = [1, -1].map(function (sd) {
-      const pr = kapsul(0.044, 0.03, 0.25, [[0.0335, -0.21], [0.0336, -0.205], [0.043, -0.12], [0.046, -0.06]]);
-      const g = boya(lathe(pr, 12), function (x, y) { return uzunKol ? (y < -0.206 ? C.yaka : C.kol) : C.ten; });
-      const el = [g];
-      if (k.kaleci) {
-        el.push(boya(yer(new T.CylinderGeometry(0.041, 0.04, 0.055, 12), 0, -0.255, 0), C.eldivenB));
-        el.push(yer(boya(kure(1, 14, 10), function (x) { return x * sd < -0.35 ? C.eldivenIc : C.eldiven; }), 0, -0.345, 0.006, 0.031, 0.094, 0.06));
-        el.push(boya(yer(kure(1, 10, 8), -sd * 0.012, -0.315, 0.052, 0.019, 0.048, 0.02, -0.45, 0, 0), C.eldiven));
-      } else {
-        el.push(boya(yer(kure(1, 12, 8), 0, -0.318, 0.004, 0.018, 0.068, 0.041), C.ten));
-        el.push(boya(yer(kure(1, 8, 6), -sd * 0.01, -0.3, 0.036, 0.012, 0.034, 0.013, -0.4, 0, 0), C.ten));
-      }
-      return birlestir(el);
-    });
-
-    P.uy = [1, -1].map(function (sd) {
-      const deri = boya(yer(lathe(kapsul(0.082, 0.056, 0.43, [[0.066, -0.33], [0.08, -0.2], [0.086, -0.1]]), 14), 0, 0, 0, 1, 1, 0.96), C.ten);
-      const paca = boya(lathe([[0.108, -0.225], [0.1085, -0.207], [0.1086, -0.205], [0.107, -0.15], [0.104, -0.07], [0.1, 0.03]], 18), function (x, y) { return y < -0.206 ? C.sortBant : C.sort; });
-      return birlestir([deri, paca]);
-    });
-
-    P.ba = [1, -1].map(function () {
-      const pr = kapsul(0.053, 0.034, 0.4, [[0.04, -0.33], [0.05, -0.25], [0.06, -0.15], [0.062, -0.1], [0.0612, -0.0725], [0.0608, -0.071], [0.057, -0.046], [0.0558, -0.044], [0.054, -0.02]]);
-      return boya(yer(lathe(pr, 14), 0, 0, 0, 1, 1, 0.95), function (x, y) { return y > -0.045 ? C.ten : (y > -0.0715 ? C.corapBant : C.corap); });
-    });
-
-    P.ay = [1, -1].map(function (sd) {
-      const g = kure(1, 18, 12);
-      yer(g, 0, -0.032, 0.046, 0.05, 0.047, 0.135);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) < -0.074) p.setY(i, -0.074);
-      boya(g, function (x, y, z) {
-        if (y < -0.066) return C.taban;
-        if (x * sd > 0.022 && y > -0.05 && y < -0.034 && z > -0.03 && z < 0.12) return C.kSerit;
-        return C.krampon;
-      });
-      const bilek = boya(yer(new T.CylinderGeometry(0.041, 0.047, 0.05, 12, 1, true), 0, -0.004, 0.002), C.krampon);
-      return birlestir([g, bilek]);
-    });
-    return P;
-  }
-
-  const ORTAK = {};
-  function vMat() {
-    if (!ORTAK.v) ORTAK.v = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.64, metalness: 0 });
-    return ORTAK.v;
   }
 
   PN.Oyuncu = function (sahne) {
     const O = {}, k = {};
     const kok = new T.Group(); sahne.add(kok);
-    function kemik(ad, ust, x, y, z) { const g = new T.Group(); g.position.set(x, y, z); ust.add(g); k[ad] = g; return g; }
-    kemik('kalca', kok, 0, KALCA_Y, 0);
-    kemik('govde', k.kalca, 0, 0.03, 0);
-    kemik('boyun', k.govde, 0, 0.49, 0);
-    kemik('bas', k.boyun, 0, 0.085, 0);
-    kemik('kolSol', k.govde, 0.18, 0.42, 0);
-    kemik('kolSag', k.govde, -0.18, 0.42, 0);
-    kemik('onSol', k.kolSol, 0, -0.28, 0);
-    kemik('onSag', k.kolSag, 0, -0.28, 0);
-    kemik('uySol', k.kalca, 0.092, -0.035, 0);
-    kemik('uySag', k.kalca, -0.092, -0.035, 0);
-    kemik('baSol', k.uySol, 0, -0.43, 0);
-    kemik('baSag', k.uySag, 0, -0.43, 0);
-    kemik('aySol', k.baSol, 0, -0.4, 0);
-    kemik('aySag', k.baSag, 0, -0.4, 0);
-    O.kok = kok; O.k = k;
-    const liste = KEMIK.map(function (ad) { return k[ad]; });
-    let meshler = [], formaM = null;
-    function tak(ad, geo, mat) { const m = new T.Mesh(geo, mat); m.castShadow = true; k[ad].add(m); meshler.push(m); }
+    const kemikler = G.kemik.map(function (d) { const b = new T.Bone(); b.name = d[0]; b.position.set(d[2][0], d[2][1], d[2][2]); k[d[0]] = b; return b; });
+    G.kemik.forEach(function (d, i) { (d[1] < 0 ? kok : kemikler[d[1]]).add(kemikler[i]); });
+    Object.keys(G.apoz).forEach(function (ad) { const r = G.apoz[ad]; k[ad].rotation.set(r[0], r[1], r[2]); });
+    const tuval = PN.tuval(TW, TW), doku = PN.doku(tuval);
+    doku.wrapS = T.RepeatWrapping;
+    doku.anisotropy = PN.maxAni || 1;
+    const mat = new T.MeshStandardMaterial({ map: doku, roughness: 0.78, metalness: 0 });
+    const govde = new T.SkinnedMesh(govdeGeo(), mat);
+    govde.castShadow = true; govde.frustumCulled = false;
+    kok.add(govde);
+    kok.updateMatrixWorld(true);
+    govde.bind(new T.Skeleton(kemikler), govde.matrixWorld);
+    const goz = new T.Mesh(gozGeo(), mat);
+    k.bas.add(goz);
+    O.kok = kok; O.k = k; O.mat = mat; O.govde = govde;
+    let sacM = null, eldM = [];
     O.giydir = function (kit) {
-      meshler.forEach(function (m) { m.parent.remove(m); m.geometry.dispose(); });
-      meshler = [];
-      if (formaM) { formaM.map.dispose(); formaM.dispose(); }
-      const P = parcalar(kit);
-      formaM = new T.MeshStandardMaterial({ map: P.doku, roughness: 0.8, metalness: 0 });
-      const v = vMat();
-      tak('govde', P.govde, formaM);
-      tak('kalca', P.kalca, v);
-      tak('boyun', P.boyun, v);
-      tak('bas', P.bas, v);
-      tak('kolSol', P.kol[0], v); tak('kolSag', P.kol[1], v);
-      tak('onSol', P.on[0], v); tak('onSag', P.on[1], v);
-      tak('uySol', P.uy[0], v); tak('uySag', P.uy[1], v);
-      tak('baSol', P.ba[0], v); tak('baSag', P.ba[1], v);
-      tak('aySol', P.ay[0], v); tak('aySag', P.ay[1], v);
+      atlasCiz(tuval, kit);
+      doku.anisotropy = PN.maxAni || 1;
+      doku.needsUpdate = true;
+      if (sacM) { sacM.parent.remove(sacM); sacM = null; }
+      const st = kit.sacStil || 'kisa';
+      if (G.sac[st]) { sacM = new T.Mesh(sacGeo(st), mat); sacM.castShadow = true; k.bas.add(sacM); }
+      eldM.forEach(function (m) { m.parent.remove(m); });
+      eldM = [];
+      if (kit.kaleci) ['elSol', 'elSag'].forEach(function (ad) { const m = new T.Mesh(eldivenGeo(ad), mat); m.castShadow = true; k[ad].add(m); eldM.push(m); });
       O.kit = kit;
     };
+    const son = yeniPoz(), _e = new T.Euler(), _q = new T.Quaternion(), _d = new T.Vector3();
+    O.son = son;
+    function kol(ad, omuz, sd, p) {
+      const j = YER[ad], jo = YER[omuz];
+      _e.set(p[j], p[j + 1], p[j + 2]);
+      _q.setFromEuler(_e);
+      _d.set(0, -1, 0).applyQuaternion(_q);
+      const u = yumusak((_d.y + 0.25) / 1.15);
+      k[omuz].rotation.set(p[jo], p[jo + 1], p[jo + 2] + sd * 0.3 * u);
+      k[ad].quaternion.copy(k[omuz].quaternion).invert().multiply(_q);
+    }
+    function dondur(ad, p) { const j = YER[ad]; k[ad].rotation.set(p[j], p[j + 1], p[j + 2]); }
     O.poz = function (p) {
-      for (let i = 0; i < 14; i++) liste[i].rotation.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+      if (p !== son) for (let j = 0; j < PL; j++) son[j] = j < p.length ? p[j] : 0;
+      p = son;
+      dondur('kalca', p);
+      k.govde.rotation.set(p[3] * 0.5, p[4] * 0.5, p[5] * 0.5);
+      k.gogus.rotation.set(p[3] * 0.5 + p[45], p[4] * 0.5 + p[46], p[5] * 0.5 + p[47]);
+      dondur('boyun', p); dondur('bas', p);
+      kol('kolSol', 'omuzSol', 1, p); kol('kolSag', 'omuzSag', -1, p);
+      dondur('onSol', p); dondur('onSag', p); dondur('elSol', p); dondur('elSag', p);
+      dondur('uySol', p); dondur('uySag', p); dondur('baSol', p); dondur('baSag', p);
+      dondur('aySol', p); dondur('aySag', p); dondur('parmakSol', p); dondur('parmakSag', p);
       k.kalca.position.set(p[42], KALCA_Y + p[43], p[44]);
     };
     const _v = new T.Vector3();
-    O.nokta = function (ad, x, y, z, out) { return (out || new T.Vector3()).set(x, y, z).applyMatrix4(k[ad].matrixWorld); };
-    const AYAK_N = [[0, -0.074, -0.075], [0, -0.074, 0.175], [0.035, -0.074, 0.05], [-0.035, -0.074, 0.05]];
+    O.nokta = function (ad, x, y, z, out) {
+      if (ad === 'govde' && y > 0.2) { ad = 'gogus'; y -= 0.2; }
+      else if ((ad === 'onSol' || ad === 'onSag') && y < -0.26) { ad = ad === 'onSol' ? 'elSol' : 'elSag'; y += 0.26; }
+      return (out || new T.Vector3()).set(x, y, z).applyMatrix4(k[ad].matrixWorld);
+    };
+    const AYAK_N = [['aySol', 0, -0.075, -0.08], ['aySol', 0.04, -0.075, 0.06], ['aySol', -0.04, -0.075, 0.06], ['parmakSol', 0, -0.015, 0.055],
+      ['aySag', 0, -0.075, -0.08], ['aySag', 0.04, -0.075, 0.06], ['aySag', -0.04, -0.075, 0.06], ['parmakSag', 0, -0.015, 0.055]];
     O.ayakAlt = function () {
       kok.updateMatrixWorld(true);
       let m = 9;
-      ['aySol', 'aySag'].forEach(function (ad) {
-        AYAK_N.forEach(function (n) { O.nokta(ad, n[0], n[1], n[2], _v); if (_v.y < m) m = _v.y; });
-      });
+      for (let i = 0; i < AYAK_N.length; i++) { const n = AYAK_N[i]; O.nokta(n[0], n[1], n[2], n[3], _v); if (_v.y < m) m = _v.y; }
       return m;
     };
     O.yereBas = function (p, sinir) {
@@ -422,30 +384,32 @@
       return m;
     };
     const KAP = [
-      ['onSol', [0, -0.27, 0], [0, -0.42, 0.01], 0.075, 'el'], ['onSag', [0, -0.27, 0], [0, -0.42, 0.01], 0.075, 'el'],
+      ['elSol', [0, -0.01, 0], [0, -0.16, 0.01], 0.075, 'el'], ['elSag', [0, -0.01, 0], [0, -0.16, 0.01], 0.075, 'el'],
       ['onSol', [0, 0, 0], [0, -0.25, 0], 0.05, 'kol'], ['onSag', [0, 0, 0], [0, -0.25, 0], 0.05, 'kol'],
-      ['kolSol', [0, 0, 0], [0, -0.28, 0], 0.06, 'kol'], ['kolSag', [0, 0, 0], [0, -0.28, 0], 0.06, 'kol'],
-      ['govde', [0, 0.02, 0], [0, 0.4, 0], 0.15, 'govde'], ['bas', [0, 0.1, 0], [0, 0.12, 0], 0.12, 'bas'],
-      ['uySol', [0, 0, 0], [0, -0.43, 0], 0.085, 'bacak'], ['uySag', [0, 0, 0], [0, -0.43, 0], 0.085, 'bacak'],
-      ['baSol', [0, 0, 0], [0, -0.4, 0], 0.06, 'bacak'], ['baSag', [0, 0, 0], [0, -0.4, 0], 0.06, 'bacak'],
+      ['kolSol', [0, 0, 0], [0, -0.29, 0], 0.06, 'kol'], ['kolSag', [0, 0, 0], [0, -0.29, 0], 0.06, 'kol'],
+      ['govde', [0, 0.0, 0], [0, 0.2, 0], 0.15, 'govde'], ['gogus', [0, 0, 0], [0, 0.22, 0], 0.15, 'govde'],
+      ['bas', [0, 0.1, -0.01], [0, 0.14, -0.01], 0.115, 'bas'],
+      ['uySol', [0, 0, 0], [0, -0.44, 0], 0.085, 'bacak'], ['uySag', [0, 0, 0], [0, -0.44, 0], 0.085, 'bacak'],
+      ['baSol', [0, 0, 0], [0, -0.405, 0], 0.06, 'bacak'], ['baSag', [0, 0, 0], [0, -0.405, 0], 0.06, 'bacak'],
       ['aySol', [0, -0.035, -0.04], [0, -0.035, 0.15], 0.05, 'ayak'], ['aySag', [0, -0.035, -0.04], [0, -0.035, 0.15], 0.05, 'ayak']
     ];
     const kapsuller = KAP.map(function (d) { return { a: new T.Vector3(), b: new T.Vector3(), r: d[3], tur: d[4] }; });
     O.kapsuller = function () {
       for (let i = 0; i < KAP.length; i++) {
         const d = KAP[i], c = kapsuller[i];
-        O.nokta(d[0], d[1][0], d[1][1], d[1][2], c.a);
-        O.nokta(d[0], d[2][0], d[2][1], d[2][2], c.b);
+        c.a.set(d[1][0], d[1][1], d[1][2]).applyMatrix4(k[d[0]].matrixWorld);
+        c.b.set(d[2][0], d[2][1], d[2][2]).applyMatrix4(k[d[0]].matrixWorld);
       }
       return kapsuller;
     };
     O.elOrta = function (out) {
       out = out || new T.Vector3();
-      O.nokta('onSol', 0, -0.34, 0.03, out);
-      O.nokta('onSag', 0, -0.34, 0.03, _v);
+      out.set(0, -0.08, 0.03).applyMatrix4(k.elSol.matrixWorld);
+      _v.set(0, -0.08, 0.03).applyMatrix4(k.elSag.matrixWorld);
       return out.add(_v).multiplyScalar(0.5);
     };
     O.gorunur = function (v) { kok.visible = v; };
+    O.poz(pz({ kolSol: [0.04, 0, 0.12], kolSag: [0.04, 0, -0.12] }));
     return O;
   };
 

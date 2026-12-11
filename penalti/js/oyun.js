@@ -128,7 +128,7 @@
 
   function yeniMac(mod, A, B2, z, zi, turAd) {
     const ilk = Math.random() < 0.5 ? 0 : 1;
-    return { mod: mod, A: A, B: B2, kitA: A.ev, kitB: PN.formaSec(A, B2), skor: [0, 0], atis: [[], []], ilk: ilk, sira: ilk, z: z, zi: zi, turAd: turAd || '', kaleKod: '', no: [0, 0], benGol: 0, benAtis: 0, benKurt: 0, bitti: -1, tr: '', yon: [] };
+    return { mod: mod, A: A, B: B2, kitA: A.ev, kitB: PN.formaSec(A, B2), skor: [0, 0], atis: [[], []], ilk: ilk, sira: ilk, z: z, zi: zi, turAd: turAd || '', kaleKod: '', no: [0, 0], benGol: 0, benAtis: 0, benKurt: 0, bitti: -1, tr: '', yon: [], tohum: Math.floor(Math.random() * 100000) };
   }
   function tribun(t) {
     if (tribunKod === t.kod) return;
@@ -139,7 +139,7 @@
   function atisHazirla() {
     const m = oyun, s = m.sira;
     const atan = s === 0 ? m.A : m.B, kaleT = s === 0 ? m.B : m.A;
-    ao.giydir(PN.oyuncuKit(atan, s === 0 ? m.kitA : m.kitB, m.no[s]++));
+    ao.giydir(PN.oyuncuKit(atan, s === 0 ? m.kitA : m.kitB, m.no[s]++, m.tohum));
     if (m.kaleKod !== kaleT.kod) { ko.giydir(PN.kaleciKit(kaleT)); m.kaleKod = kaleT.kod; }
     B.koy(T0.x, T0.y, T0.z);
     B.mesh.quaternion.setFromEuler(_eu.set(Math.random() * 6.28, Math.random() * 6.28, 0));
@@ -398,41 +398,42 @@
 
   const KN = 1500, kayit = [];
   let kSay = 0, kZaman = 0, tk = null, canliFile = null;
+  const PU = PN.POZ_UZ, OU = PU + 7, BO = OU * 2, FO = BO + 7, KU = FO + 12, _rp = PN.yeniPoz();
   function oyuncuYaz(O, d, o) {
     const kp = O.kok.position;
     d[o] = kp.x; d[o + 1] = kp.y; d[o + 2] = kp.z; d[o + 3] = O.kok.rotation.y;
-    let j = o + 4;
-    for (let i = 0; i < 14; i++) { const r = O.k[PN.KEMIK[i]].rotation; d[j] = r.x; d[j + 1] = r.y; d[j + 2] = r.z; j += 3; }
-    const h = O.k.kalca.position;
+    d.set(O.son, o + 4);
+    const h = O.k.kalca.position, j = o + 4 + PU;
     d[j] = h.x; d[j + 1] = h.y; d[j + 2] = h.z;
   }
   function kayitEkle(dt) {
     if (!macta()) return;
-    if (!kayit.length) for (let i = 0; i < KN; i++) kayit.push({ t: 0, d: new Float32Array(117) });
+    if (!kayit.length) for (let i = 0; i < KN; i++) kayit.push({ t: 0, d: new Float32Array(KU) });
     if (kSay >= KN) return;
     kZaman += dt;
     const k = kayit[kSay++], d = k.d;
     k.t = kZaman;
-    oyuncuYaz(ao, d, 0); oyuncuYaz(ko, d, 49);
+    oyuncuYaz(ao, d, 0); oyuncuYaz(ko, d, OU);
     const mp = B.mesh.position, mq = B.mesh.quaternion;
-    d[98] = mp.x; d[99] = mp.y; d[100] = mp.z; d[101] = mq.x; d[102] = mq.y; d[103] = mq.z; d[104] = mq.w;
+    d[BO] = mp.x; d[BO + 1] = mp.y; d[BO + 2] = mp.z; d[BO + 3] = mq.x; d[BO + 4] = mq.y; d[BO + 5] = mq.z; d[BO + 6] = mq.w;
     const y = S.file.yuzeyler;
-    for (let i = 0; i < 4; i++) { d[105 + i * 3] = y[i].su || 0; d[106 + i * 3] = y[i].sv || 0; d[107 + i * 3] = y[i].amp || 0; }
+    for (let i = 0; i < 4; i++) { d[FO + i * 3] = y[i].su || 0; d[FO + 1 + i * 3] = y[i].sv || 0; d[FO + 2 + i * 3] = y[i].amp || 0; }
   }
   const _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), fileD = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
   function oyuncuOku(O, a, b, f, o) {
     O.kok.position.set(lerp(a[o], b[o], f), lerp(a[o + 1], b[o + 1], f), lerp(a[o + 2], b[o + 2], f));
     O.kok.rotation.y = PN.aciKaristir(a[o + 3], b[o + 3], f);
-    let j = o + 4;
-    for (let i = 0; i < 14; i++) { O.k[PN.KEMIK[i]].rotation.set(lerp(a[j], b[j], f), lerp(a[j + 1], b[j + 1], f), lerp(a[j + 2], b[j + 2], f)); j += 3; }
+    for (let i = 0; i < PU; i++) _rp[i] = lerp(a[o + 4 + i], b[o + 4 + i], f);
+    O.poz(_rp);
+    const j = o + 4 + PU;
     O.k.kalca.position.set(lerp(a[j], b[j], f), lerp(a[j + 1], b[j + 1], f), lerp(a[j + 2], b[j + 2], f));
   }
   function kareOku(a, b, f) {
-    oyuncuOku(ao, a, b, f, 0); oyuncuOku(ko, a, b, f, 49);
-    B.mesh.position.set(lerp(a[98], b[98], f), lerp(a[99], b[99], f), lerp(a[100], b[100], f));
-    _q1.set(a[101], a[102], a[103], a[104]); _q2.set(b[101], b[102], b[103], b[104]);
+    oyuncuOku(ao, a, b, f, 0); oyuncuOku(ko, a, b, f, OU);
+    B.mesh.position.set(lerp(a[BO], b[BO], f), lerp(a[BO + 1], b[BO + 1], f), lerp(a[BO + 2], b[BO + 2], f));
+    _q1.set(a[BO + 3], a[BO + 4], a[BO + 5], a[BO + 6]); _q2.set(b[BO + 3], b[BO + 4], b[BO + 5], b[BO + 6]);
     B.mesh.quaternion.copy(_q1).slerp(_q2, f);
-    for (let i = 0; i < 4; i++) { const r = fileD[i]; r[0] = lerp(a[105 + i * 3], b[105 + i * 3], f); r[1] = lerp(a[106 + i * 3], b[106 + i * 3], f); r[2] = lerp(a[107 + i * 3], b[107 + i * 3], f); }
+    for (let i = 0; i < 4; i++) { const r = fileD[i]; r[0] = lerp(a[FO + i * 3], b[FO + i * 3], f); r[1] = lerp(a[FO + 1 + i * 3], b[FO + 1 + i * 3], f); r[2] = lerp(a[FO + 2 + i * 3], b[FO + 2 + i * 3], f); }
     S.file.yukle(fileD);
   }
   function tekrarBasla() {
