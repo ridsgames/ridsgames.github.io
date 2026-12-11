@@ -498,12 +498,18 @@
     let sp = 0.3, tc = 0.09, vyE = 0, kay = 0, tDus = 0.4, hBas = 0.8, hR = 0.9, tk = 0.22, tIn = 9, vIn = 0, yIn = 0, dusY = 0;
     let plan = [null, null], kTr = null, yakala = false;
     const yay = Yay(O, YAY_KAL);
-    let uz = null, uzT = 0, uzK = 0, uzW = 0, uzL = -1, uzDur = false, ux = 0, uh = 0;
-    const UP = new T.Vector3(), US = new T.Vector3(), UD = new T.Vector3(), UQ = new T.Quaternion();
+    let uz = null, uzT = 0, uzK = 0, uzW = 0, uzL = -1, uzDur = false, ux = 0, uh = 0, uzLD = '', tkT = -1, tkS = 0;
+    const UP = new T.Vector3(), US = new T.Vector3(), UD = new T.Vector3(), UQ = new T.Quaternion(), UH = new T.Vector3(), TD = new T.Vector3();
+    const A1 = new T.Vector3(), A2 = new T.Vector3(), N1 = new T.Vector3(), D1 = new T.Vector3(), C1 = new T.Vector3(), AV = new T.Vector3();
     const KOLU = [['kolSol', 12, 18], ['kolSag', 15, 21]], UYGUN = { bekle: 1, orta: 1, ayakta: 1, zipla: 1, dalis: 1 }, AYAKTA = { bekle: 1, orta: 1, ayakta: 1 };
     K.x = function () { return x0; };
-    K.topGel = function (x, y, t) { uz = { x: x, y: y }; uzT = 0; uzK = t; uzL = -1; uzDur = false; UP.set(x, y, z0 + 0.12); };
-    K.uzanDur = function () { uzDur = true; };
+    K.topGel = function (x, y, t) { uz = { x: x, y: y }; uzT = 0; uzK = t; uzL = -1; uzDur = false; tkT = -1; tkS = 0; UP.set(x, y, z0 + 0.12); };
+    K.uzanDur = function () {
+      if (!uzDur && uz && uzL >= 0 && uzL < 2 && uzW > 0.05 && !K.tutuyor) { tkT = 0; tokatYonu(TD); TD.set(TD.x * 1.6, TD.y * 1.6 - 0.2, 0.15).normalize(); }
+      uzDur = true;
+    };
+    function yanYon() { return uz.x >= kok.position.x ? 1 : -1; }
+    function tokatYonu(out) { return out.set(yanYon() * 0.5, uz.y > 1.2 ? 0.45 : 0.12, 1).normalize(); }
     K.uzanK = 1; K.uzanG = 0.1;
 
     function uzanSec() {
@@ -511,6 +517,11 @@
       const kx = kok.position.x, dx = Math.abs(uz.x - kx);
       if (AYAKTA[K.durum] && uz.y < 0.5 && dx > 0.22 && dx < 1.45 * K.uzanK) return uz.x > kx ? 2 : 3;
       let en = -1, ed = (AYAKTA[K.durum] ? 1.25 : 1.0) * K.uzanK;
+      if (K.durum === 'dalis') {
+        const ok = PN.onKol(sd, yuk);
+        O.nokta(KOLU[ok][0], 0, 0, 0, US);
+        if (US.distanceTo(UP) < ed + 0.2) return ok;
+      }
       for (let i = 0; i < 2; i++) {
         O.nokta(KOLU[i][0], 0, 0, 0, US);
         const d = US.distanceTo(UP);
@@ -522,10 +533,12 @@
       if (!uz) { uzW = 0; return; }
       uzT += dt;
       const ok = !uzDur && !K.tutuyor && UYGUN[K.durum] && uzT > K.uzanG && uzT < uzK + 0.1;
-      if (!UYGUN[K.durum]) { uzW = 0; uz = null; return; }
-      if (ok && uzL < 0) uzL = uzanSec();
+      if (!UYGUN[K.durum] && K.durum !== 'dus') { uzW = 0; uz = null; tkT = -1; return; }
+      if (ok && uzL >= 0 && uzLD !== K.durum && K.durum === 'dalis' && uzW < 0.3) uzL = -1;
+      if (ok && uzL < 0) { uzL = uzanSec(); uzLD = K.durum; }
       if (ok && uzL >= 2 && !AYAKTA[K.durum]) uzL = -1;
-      const hd = ok && uzL >= 0 ? 1 : 0;
+      if (tkT >= 0) { tkT += dt; tkS = yumusak(tkT / 0.2); if (tkT >= 0.2 || K.tutuyor) tkT = -1; }
+      const hd = (ok || tkT >= 0) && uzL >= 0 ? 1 : 0;
       uzW = hd > uzW ? Math.min(1, uzW + dt / 0.14) : Math.max(0, uzW - dt / 0.4);
       if (!ok && uzW <= 0 && uzT > uzK) { uz = null; uzL = -1; }
     }
@@ -554,24 +567,44 @@
       UD.copy(UP).sub(US).applyQuaternion(UQ);
       const yan = sinir(UD.x * 1.5, -1, 1);
       p[47] -= yan * 0.32 * w; p[45] += sinir((0.9 - UD.y) * 0.25, -0.15, 0.3) * w * Math.abs(yan);
+      p[50 + i * 3] += (i === 0 ? 0.3 : -0.3) * w;
       O.poz(p); kok.updateMatrixWorld(true);
       O.nokta(KOLU[i][0], 0, 0, 0, US);
       O.k.gogus.getWorldQuaternion(UQ); UQ.invert();
-      UD.copy(UP).sub(US).normalize().applyQuaternion(UQ);
+      UD.copy(UH).sub(US).normalize().applyQuaternion(UQ);
       const zt = Math.asin(sinir(UD.x, -1, 1)), xt = Math.atan2(-UD.z, -UD.y);
       p[jk] = aciKaristir(p[jk], xt, w); p[jk + 1] *= 1 - w; p[jk + 2] = aciKaristir(p[jk + 2], zt, w);
-      p[jo] = lerp(p[jo], -0.06, w); p[jo + 1] *= 1 - w; p[jo + 2] *= 1 - w;
+      p[jo] = lerp(p[jo], -0.08, w); p[jo + 2] *= 1 - w;
+      O.poz(p); kok.updateMatrixWorld(true);
+      avucHizala(i, tokatYonu(AV), w);
+    }
+    function avucHizala(i, d, w) {
+      if (w <= 0) return;
+      const jo = KOLU[i][2], el = i === 0 ? 'elSol' : 'elSag', on = i === 0 ? 'onSol' : 'onSag', sx = i === 0 ? -0.1 : 0.1;
+      O.nokta(on, 0, 0, 0, A1); O.nokta(on, 0, -0.1, 0, A2); A2.sub(A1).normalize();
+      O.nokta(el, 0, 0, 0, A1); O.nokta(el, sx, 0, 0, N1); N1.sub(A1);
+      N1.addScaledVector(A2, -N1.dot(A2)); D1.copy(d).addScaledVector(A2, -d.dot(A2));
+      if (N1.lengthSq() < 1e-6 || D1.lengthSq() < 1e-4) return;
+      N1.normalize(); D1.normalize();
+      C1.crossVectors(N1, D1);
+      const fi = Math.atan2(-C1.dot(A2), N1.dot(D1)), on0 = p[jo + 1] + fi * w;
+      p[jo + 1] = i === 0 ? sinir(on0, -2.1, 1.7) : sinir(on0, -1.7, 2.1);
+      const kalan = on0 - p[jo + 1], jk = KOLU[i][1];
+      if (Math.abs(kalan) > 1e-3) p[jk + 1] = sinir(p[jk + 1] + kalan, -0.9, 0.9);
       O.poz(p); kok.updateMatrixWorld(true);
     }
     function uzanSon() {
       if (!uz || uzW <= 0 || uzL < 0) return;
-      const w = yumusak(uzW);
+      const w = yumusak(uzW) * (K.durum === 'dus' ? 1 - yumusak(K.t / (tDus * 1.05)) : 1);
+      if (w <= 0) return;
+      UH.copy(UP);
+      if (tkS > 0) UH.addScaledVector(TD, 0.3 * tkS);
       kok.updateMatrixWorld(true);
       if (uzL >= 2) { kolUzan(uzL - 2, w * 0.55); return; }
+      const o = 1 - uzL, ko = KOLU[o][1], oo = KOLU[o][2];
+      if (K.durum === 'zipla') { p[ko] += 0.55 * w; p[oo] -= 0.45 * w; }
+      else if (AYAKTA[K.durum] || K.durum === 'orta') { p[ko + 2] += (o === 0 ? 0.22 : -0.22) * w; p[oo] -= 0.25 * w; }
       kolUzan(uzL, w);
-      const o = 1 - uzL;
-      O.nokta(KOLU[o][0], 0, 0, 0, US);
-      if (US.distanceTo(UP) < 0.95) kolUzan(o, w * 0.55);
     }
 
     function yukseklik(poz) { kok.position.set(0, 0, 0); kok.rotation.y = 0; O.yereBas(poz); return O.k.kalca.position.y; }
@@ -588,7 +621,7 @@
       kok.position.set(0, 0, 0); kok.rotation.y = 0;
       PN.ucusPozu(s, th, yk, q);
       O.poz(q); kok.updateMatrixWorld(true);
-      O.elOrta(out);
+      O.nokta(PN.onKol(s, yk) === 0 ? 'elSol' : 'elSag', 0, -0.08, 0.03, out);
       O.nokta('kalca', 0, 0, 0, _b);
       return out.sub(_b);
     }
@@ -788,6 +821,10 @@
         q[au] = lerp(q[au], -1.35, al); q[au + 1] = lerp(q[au + 1], 0, al); q[au + 2] = lerp(q[au + 2], sd * 0.5, al); q[au + 6] = lerp(q[au + 6], -0.55, al);
         if (K.tutuyor) { PN.sarilmaPozu(sd, th, r); PN.karistir(q, r, yumusak((u - Te * 0.9) / 0.25), q); }
         zincirKaristir(bas0, q, s * 1.35, p);
+        {
+          const li = PN.onKol(sd, yuk), wl = yumusak((s * 1.35 - 0.06) / 0.45);
+          for (let c = 0; c < 3; c++) { const a = 12 + li * 3 + c, b = 18 + li * 3 + c; p[a] = bas0[a] + (q[a] - bas0[a]) * wl; p[b] = bas0[b] + (q[b] - bas0[b]) * wl; }
+        }
         const g = 1 - (1 - s) * (1 - s);
         let y = He.y >= H0.y ? H0.y + (He.y - H0.y) * g : H0.y + (He.y - H0.y) * Math.pow(s, lerp(1.7, 1.35, yuk));
         if (s < 0.25) y -= 0.05 * Math.sin(s / 0.25 * Math.PI);
@@ -797,6 +834,11 @@
         ayakOku(plan[0], u, fs[0]); ayakOku(plan[1], u, fs[1]);
         BK.coz(fs, p);
         for (let j = 0; j < 2; j++) if (fs[j].w < 1 || fs[j].y > 0.001) BK.kaldir(j, 0.005, p);
+        {
+          const ah = yumusak((s - 0.1) / 0.4), li = PN.onKol(sd, yuk);
+          avucHizala(li, AV.set(sd * 0.35, yuk > 0.5 ? 0.35 : 0.1, 1).normalize(), ah);
+          avucHizala(1 - li, AV.set(0, 0.25, 1).normalize(), ah * 0.8);
+        }
         if (u >= Te) { K.durum = 'dus'; K.t = 0; bas0.set(p); Hs.copy(Hd); dusY = 0; }
       } else if (K.durum === 'dus') {
         PN.yatisPozu(sd, q);
@@ -889,7 +931,7 @@
         uygula(Hs.x, Hs.z, lerp(hR, h, w));
       }
       yay.uygula(p, dt);
-      if (UYGUN[K.durum]) uzanSon();
+      if (UYGUN[K.durum] || K.durum === 'dus') uzanSon();
       return p;
     };
     K.elOrta = function (out) { kok.updateMatrixWorld(true); return O.elOrta(out); };
