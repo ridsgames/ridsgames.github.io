@@ -719,9 +719,9 @@
         q.set(alcak ? DIZ_KURTAR : POZ.kaleciCok);
         if (!alcak) {
           const kol = -1.25 - sinir((hed.y - 0.9) * 0.9, -0.4, 0.6);
-          q[12] = kol; q[15] = kol; q[14] = -0.1; q[17] = 0.1; q[18] = -0.5; q[21] = -0.5; q[3] = 0.15;
+          q[12] = kol; q[15] = kol; q[14] = -0.1; q[17] = 0.1; q[18] = -0.5; q[21] = -0.5; q[3] = 0.15; q[19] = 0.5; q[22] = -0.5;
         } else {
-          q[3] = 0.85; q[12] = -1.2; q[15] = -1.2; q[14] = -0.14; q[17] = 0.14; q[18] = -0.15; q[21] = -0.15;
+          q[3] = 0.85; q[12] = -1.2; q[15] = -1.2; q[14] = -0.14; q[17] = 0.14; q[18] = -0.15; q[21] = -0.15; q[19] = 0.5; q[22] = -0.5;
         }
         if (K.tutuyor) { const hg = PN.sarilmaPozu(sd, 0, r); hg[42] = 0; hg[43] = 0; PN.karistir(q, hg, yumusak((u - Te) / 0.3), q); }
         PN.karistir(bas0, q, w, p);
@@ -770,7 +770,7 @@
         PN.ucusPozu(sd, th, yuk, q);
         const yk = Math.sin(Math.PI * sinir(s / 0.35, 0, 1)), dz = Math.sin(Math.PI * sinir((s - 0.05) / 0.8, 0, 1));
         const jn = sd > 0 ? 0 : 3, jf = sd > 0 ? 3 : 0;
-        q[0] += 0.1 * yk; q[3] += 0.18 * yk; q[5] -= sd * 0.12 * yk;
+        q[0] += 0.18 * yk; q[3] += 0.38 * yk; q[9] -= 0.15 * yk; q[5] -= sd * 0.12 * yk;
         q[24 + jf] -= 0.55 * dz; q[30 + jf] += 0.6 * dz; q[36 + jf] += 0.2 * dz;
         q[24 + jn] += 0.1 * dz; q[30 + jn] -= 0.15 * dz;
         const acik = 1 - yumusak((s - 0.12) / 0.55);
@@ -817,6 +817,11 @@
           p[12 + jb] += 0.15 * w; p[14 + jb] += 0.15 * sd * w; p[18 + jb] -= 0.2 * w;
           p[24 + jt] -= 0.5 * w; p[26 + jt] += 0.13 * sd * w; p[30 + jt] += 0.55 * w;
           p[3] += 0.18 * w; p[9] -= 0.25 * w;
+        }
+        {
+          const c = yumusak((u - 0.05) / 0.4) * (K.tutuyor ? 0.7 : 1), jt = sd > 0 ? 3 : 0, jb = 3 - jt;
+          p[24 + jt] -= 1.25 * c; p[30 + jt] += 1.55 * c; p[24 + jb] -= 0.9 * c; p[30 + jb] += 1.3 * c;
+          p[3] += 0.3 * c; p[9] += 0.15 * c; p[0] -= 0.3 * c;
         }
         if (K.tutuyor) p[3] += 0.04 * Math.sin(u * 3);
         p[4] += 0.01 * Math.sin(u * 2.4);
