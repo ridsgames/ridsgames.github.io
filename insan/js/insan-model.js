@@ -9,6 +9,189 @@
   var ORTAK = { sac: {} };
   var GR = G.gozR || 0.0125, GK = GR / 0.0125;
 
+  var MUSH_IT = 12, MUSH_R0 = 0.1, MUSH_R1 = 0.19;
+  function mushYama(sh) {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\nattribute vec3 duzelt;\nattribute vec3 duzN;\nattribute float dzM;\n#endif')
+      .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nobjectNormal = normalize(mix(objectNormal, duzN, dzM));\n#endif')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n#ifdef USE_SKINNING\ntransformed += duzelt;\n#endif');
+  }
+  function mushDerinlik(sh) {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\nattribute vec3 duzelt;\n#endif')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n#ifdef USE_SKINNING\ntransformed += duzelt;\n#endif');
+  }
+  function govdeKopya() {
+    var o = govdeGeo(), g = new T.BufferGeometry(), n = o.attributes.position.count;
+    g.setIndex(o.index);
+    ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].forEach(function (a) { if (o.attributes[a]) g.setAttribute(a, o.attributes[a]); });
+    g.setAttribute('duzelt', new T.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('duzN', new T.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('dzM', new T.BufferAttribute(new Float32Array(n), 1));
+    return g;
+  }
+  function mushVeri(govde, merkez) {
+    if (ORTAK.mush) return ORTAK.mush;
+    var g = govde.geometry, p = g.attributes.position.array, ix = g.index.array, n = p.length / 3, i, j, k;
+    var anah = {}, grup = new Int32Array(n), tem = [], ng = 0;
+    for (i = 0; i < n; i++) {
+      var ak = p[i * 3] + ',' + p[i * 3 + 1] + ',' + p[i * 3 + 2];
+      if (anah[ak] === undefined) { anah[ak] = ng++; tem.push(i); }
+      grup[i] = anah[ak];
+    }
+    var m = new Float32Array(ng);
+    for (j = 0; j < ng; j++) {
+      var t = tem[j], en = 1e9;
+      merkez.forEach(function (c) {
+        var dx = p[t * 3] - c.x, dy = p[t * 3 + 1] - c.y, dz = p[t * 3 + 2] - c.z;
+        en = Math.min(en, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      });
+      m[j] = 1 - yumusak((en - MUSH_R0) / (MUSH_R1 - MUSH_R0));
+    }
+    var komsu = {}, ucg = [], aktif = {}, liste = [];
+    function ekleK(a, b) { if (m[a] > 0) { (komsu[a] = komsu[a] || {})[b] = 1; } }
+    for (i = 0; i < ix.length; i += 3) {
+      var a = grup[ix[i]], b = grup[ix[i + 1]], c = grup[ix[i + 2]];
+      if (m[a] <= 0 && m[b] <= 0 && m[c] <= 0) continue;
+      ekleK(a, b); ekleK(a, c); ekleK(b, a); ekleK(b, c); ekleK(c, a); ekleK(c, b);
+      ucg.push(a, b, c);
+      [a, b, c].forEach(function (x) { if (aktif[x] === undefined) { aktif[x] = liste.length; liste.push(x); } });
+    }
+    var na = liste.length, bolge = [], kb = [0], kl = [];
+    for (k = 0; k < na; k++) {
+      if (m[liste[k]] <= 0) continue;
+      bolge.push(k);
+      Object.keys(komsu[liste[k]]).forEach(function (x) { kl.push(aktif[x]); });
+      kb.push(kl.length);
+    }
+    var U = new Int32Array(ucg.length);
+    for (i = 0; i < ucg.length; i++) U[i] = aktif[ucg[i]];
+    var rep = new Int32Array(na), mA = new Float32Array(na);
+    for (k = 0; k < na; k++) { rep[k] = tem[liste[k]]; mA[k] = m[liste[k]]; }
+    var D = {
+      grup: grup, aktif: aktif, na: na, bolge: new Int32Array(bolge), kb: new Int32Array(kb), kl: new Int32Array(kl), U: U, rep: rep, m: mA,
+      A: new Float32Array(na * 3), B: new Float32Array(na * 3), N: new Float32Array(na * 3), delta: new Float32Array(bolge.length * 3)
+    };
+    var P0 = new Float32Array(na * 3);
+    for (k = 0; k < na; k++) for (j = 0; j < 3; j++) P0[k * 3 + j] = p[rep[k] * 3 + j];
+    var S = mushDuzle(D, P0);
+    mushNormal(D, S);
+    mushCerceve(D, S, function (q, r, t, nn, bb) {
+      var dx = P0[r * 3] - S[r * 3], dy = P0[r * 3 + 1] - S[r * 3 + 1], dz = P0[r * 3 + 2] - S[r * 3 + 2];
+      D.delta[q * 3] = dx * t[0] + dy * t[1] + dz * t[2];
+      D.delta[q * 3 + 1] = dx * nn[0] + dy * nn[1] + dz * nn[2];
+      D.delta[q * 3 + 2] = dx * bb[0] + dy * bb[1] + dz * bb[2];
+    });
+    var ag = [];
+    for (i = 0; i < n; i++) { var a2 = aktif[grup[i]]; if (a2 !== undefined && mA[a2] > 0) ag.push(i, a2); }
+    D.ag = new Int32Array(ag);
+    ORTAK.mush = D;
+    return D;
+  }
+  function mushDuzle(D, X) {
+    var A = D.A, B = D.B, bl = D.bolge, kb = D.kb, kl = D.kl, it, q, j;
+    A.set(X); B.set(X);
+    for (it = 0; it < MUSH_IT; it++) {
+      for (q = 0; q < bl.length; q++) {
+        var r = bl[q], sx = 0, sy = 0, sz = 0, c = kb[q + 1] - kb[q];
+        for (j = kb[q]; j < kb[q + 1]; j++) { var u = kl[j] * 3; sx += A[u]; sy += A[u + 1]; sz += A[u + 2]; }
+        B[r * 3] = sx / c; B[r * 3 + 1] = sy / c; B[r * 3 + 2] = sz / c;
+      }
+      var t = A; A = B; B = t;
+      B.set(A);
+    }
+    return A;
+  }
+  function mushNormal(D, S) {
+    var N = D.N, U = D.U, i;
+    N.fill(0);
+    for (i = 0; i < U.length; i += 3) {
+      var a = U[i] * 3, b = U[i + 1] * 3, c = U[i + 2] * 3;
+      var ux = S[b] - S[a], uy = S[b + 1] - S[a + 1], uz = S[b + 2] - S[a + 2];
+      var vx = S[c] - S[a], vy = S[c + 1] - S[a + 1], vz = S[c + 2] - S[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      N[a] += nx; N[a + 1] += ny; N[a + 2] += nz; N[b] += nx; N[b + 1] += ny; N[b + 2] += nz; N[c] += nx; N[c + 1] += ny; N[c + 2] += nz;
+    }
+    for (i = 0; i < N.length; i += 3) {
+      var l = Math.sqrt(N[i] * N[i] + N[i + 1] * N[i + 1] + N[i + 2] * N[i + 2]) || 1;
+      N[i] /= l; N[i + 1] /= l; N[i + 2] /= l;
+    }
+  }
+  function mushCerceve(D, S, f) {
+    var N = D.N, bl = D.bolge, kb = D.kb, kl = D.kl, t = [0, 0, 0], nn = [0, 0, 0], bb = [0, 0, 0];
+    for (var q = 0; q < bl.length; q++) {
+      var r = bl[q], o = kl[kb[q]];
+      nn[0] = N[r * 3]; nn[1] = N[r * 3 + 1]; nn[2] = N[r * 3 + 2];
+      var ex = S[o * 3] - S[r * 3], ey = S[o * 3 + 1] - S[r * 3 + 1], ez = S[o * 3 + 2] - S[r * 3 + 2];
+      var dn = ex * nn[0] + ey * nn[1] + ez * nn[2];
+      ex -= dn * nn[0]; ey -= dn * nn[1]; ez -= dn * nn[2];
+      var l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
+      t[0] = ex / l; t[1] = ey / l; t[2] = ez / l;
+      bb[0] = nn[1] * t[2] - nn[2] * t[1]; bb[1] = nn[2] * t[0] - nn[0] * t[2]; bb[2] = nn[0] * t[1] - nn[1] * t[0];
+      f(q, r, t, nn, bb);
+    }
+  }
+  function mushKur(M) {
+    var govde = M.govde, K = M.iskelet.kemik;
+    M.kok.updateMatrixWorld(true);
+    var ters = new T.Matrix4().copy(govde.matrixWorld).invert(), merkez = [];
+    ['kolSol', 'kolSag'].forEach(function (b) { var v = new T.Vector3(); K[b].getWorldPosition(v); merkez.push(v.applyMatrix4(ters)); });
+    var D = mushVeri(govde, merkez);
+    var g = govde.geometry, mm = g.attributes.dzM.array, ag = D.ag;
+    for (var i = 0; i < ag.length; i += 2) mm[ag[i]] = D.m[ag[i + 1]];
+    g.attributes.dzM.needsUpdate = true;
+    var nb = govde.skeleton.bones.length;
+    M.mush = { D: D, nb: nb, son: new Float32Array(govde.skeleton.boneMatrices.length), C: new Float32Array(nb * 16), L: new Float32Array(D.na * 3), F: new Float32Array(D.na * 3), m4: new T.Matrix4(), m5: new T.Matrix4() };
+    govde.onBeforeRender = function () { mushGuncelle(M); };
+  }
+  function mushGuncelle(M) {
+    var govde = M.govde, sk = govde.skeleton, bm = sk.boneMatrices, Z = M.mush, D = Z.D, i, j, k;
+    if (Z.son.length !== bm.length) Z.son = new Float32Array(bm.length);
+    var ayni = true;
+    for (i = 0; i < bm.length; i++) if (bm[i] !== Z.son[i]) { ayni = false; break; }
+    if (ayni) return;
+    Z.son.set(bm);
+    var C = Z.C, nb = Z.nb;
+    for (k = 0; k < nb; k++) {
+      Z.m4.fromArray(bm, k * 16);
+      Z.m5.copy(govde.bindMatrixInverse).multiply(Z.m4).multiply(govde.bindMatrix);
+      Z.m5.toArray(C, k * 16);
+    }
+    var g = govde.geometry, p = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
+    var L = Z.L, F = Z.F, rep = D.rep;
+    for (k = 0; k < D.na; k++) {
+      var v = rep[k], x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2], ox = 0, oy = 0, oz = 0;
+      for (j = 0; j < 4; j++) {
+        var w = sw[v * 4 + j];
+        if (w <= 0) continue;
+        var e = si[v * 4 + j] * 16;
+        ox += w * (C[e] * x + C[e + 4] * y + C[e + 8] * z + C[e + 12]);
+        oy += w * (C[e + 1] * x + C[e + 5] * y + C[e + 9] * z + C[e + 13]);
+        oz += w * (C[e + 2] * x + C[e + 6] * y + C[e + 10] * z + C[e + 14]);
+      }
+      L[k * 3] = ox; L[k * 3 + 1] = oy; L[k * 3 + 2] = oz;
+    }
+    var S = mushDuzle(D, L);
+    mushNormal(D, S);
+    F.set(L);
+    mushCerceve(D, S, function (q, r, t, nn, bb) {
+      var d0 = D.delta[q * 3], d1 = D.delta[q * 3 + 1], d2 = D.delta[q * 3 + 2], mm = D.m[r];
+      for (var a = 0; a < 3; a++) {
+        var hedef = S[r * 3 + a] + t[a] * d0 + nn[a] * d1 + bb[a] * d2;
+        F[r * 3 + a] = L[r * 3 + a] + mm * (hedef - L[r * 3 + a]);
+      }
+    });
+    mushNormal(D, F);
+    var dz = g.attributes.duzelt.array, dn = g.attributes.duzN.array, ag = D.ag, N = D.N;
+    for (i = 0; i < ag.length; i += 2) {
+      var vi = ag[i] * 3, a3 = ag[i + 1] * 3;
+      dz[vi] = F[a3] - L[a3]; dz[vi + 1] = F[a3 + 1] - L[a3 + 1]; dz[vi + 2] = F[a3 + 2] - L[a3 + 2];
+      dn[vi] = N[a3]; dn[vi + 1] = N[a3 + 1]; dn[vi + 2] = N[a3 + 2];
+    }
+    g.attributes.duzelt.needsUpdate = true;
+    g.attributes.duzN.needsUpdate = true;
+  }
+
   function coz(s, Tur) {
     var b = atob(s), n = b.length, u = new Uint8Array(n);
     for (var i = 0; i < n; i++) u[i] = b.charCodeAt(i);
@@ -268,11 +451,16 @@
     M.doku = doku; M.tuval = tuval;
     var mat = M.mat = new T.MeshStandardMaterial({ map: doku, roughness: 0.74, metalness: 0 });
     I.bagPozu();
-    var govde = M.govde = new T.SkinnedMesh(govdeGeo(), mat);
+    mat.onBeforeCompile = mushYama;
+    var govde = M.govde = new T.SkinnedMesh(govdeKopya(), mat);
+    var dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
+    dm.onBeforeCompile = mushDerinlik;
+    govde.customDepthMaterial = dm;
     govde.castShadow = true; govde.receiveShadow = true; govde.frustumCulled = false;
     I.kok.add(govde);
     I.kok.updateMatrixWorld(true);
     govde.bind(new T.Skeleton(I.liste), govde.matrixWorld);
+    mushKur(M);
     var K = I.kemik;
     if (G.ofs[1]) { var agiz = new T.Mesh(agizIcGeo(), mat); K.bas.add(agiz); }
     M.gozler = [];

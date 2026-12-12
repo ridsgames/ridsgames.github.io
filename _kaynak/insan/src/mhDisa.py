@@ -298,6 +298,31 @@ def kapsuller(V, W, P, Rw, S, M):
                 KP.append(['parmak%d%s%s' % (i, ad, y), '%s%d%s' % (ad, i, y), None, i, round(float(np.mean(PR[ad][i])), 4), 2])
     return KP
 
+def omuzYumusat(V, Y, W, P, R=0.12, IT=100, YUK=0.04):
+    from scipy.sparse import coo_matrix
+    _, gid = np.unique(np.round(V * 1e4).astype(np.int64), axis=0, return_inverse=True)
+    gid = gid.ravel()
+    ng = gid.max() + 1
+    T = Y.reshape(-1, 3)
+    e = gid[np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])]
+    e = np.concatenate([e, e[:, ::-1]])
+    A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(ng, ng)).tocsr()
+    A.data[:] = 1
+    deg = np.asarray(A.sum(1)).ravel()
+    cnt = np.bincount(gid)
+    Wg = np.zeros((ng, W.shape[1])); np.add.at(Wg, gid, W); Wg /= cnt[:, None]
+    Vg = np.zeros((ng, 3)); np.add.at(Vg, gid, V); Vg /= cnt[:, None]
+    for y, s in K.YANLAR:
+        g = P['kol' + y]
+        agr = np.exp(-(np.linalg.norm(Vg - g, axis=1) / R) ** 2)
+        agr *= np.clip((g[1] + YUK - Vg[:, 1]) / 0.03, 0, 1)
+        agr *= Vg[:, 0] * s > 0
+        zon = agr > 0.02
+        for _ in range(IT):
+            Ws = (A @ Wg) / deg[:, None]
+            Wg = np.where(zon[:, None], Wg + agr[:, None] * (Ws - Wg), Wg)
+    return Wg[gid]
+
 def main():
     t0 = time.time()
     M = mhYukle.yukle(sys.argv[1])
@@ -313,6 +338,7 @@ def main():
     V, Wb, L, UV, Y = uvlar(V, Wb, L, Y, kafa, P['bas'])
     print('etiket', {a: int((L == i).sum()) for i, a in enumerate(ETIKET)}, flush=True)
     N = normaller(V, Y)
+    Wb = omuzYumusat(V, Y, Wb, P)
     o = np.argsort(-Wb, axis=1)[:, :4]
     ww = np.take_along_axis(Wb, o, 1)
     ww = ww / np.maximum(ww.sum(1, keepdims=True), 1e-9)

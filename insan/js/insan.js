@@ -607,7 +607,7 @@
   P.ritimHesap = function (y) {
     var s = y === 'Sol' ? 1 : -1, o = this.d['kol' + y];
     var th = Math.sqrt(o.one * o.one + o.yana * o.yana), ph = Math.atan2(o.one, o.yana);
-    var kaldir = 22 * yumusak((th - 50) / 120);
+    var kaldir = 38 * yumusak((th - 50) / 120);
     var one = 12 * yumusak((th - 30) / 90) * Math.max(0, Math.sin(ph)) + 10 * yumusak(th / 90) * Math.max(0, Math.cos(ph - 135 * D)) - 10 * yumusak(th / 60) * Math.max(0, -Math.sin(ph));
     return { kaldir: kaldir, one: one };
   };
@@ -793,6 +793,8 @@
     I.sira.forEach(function (ad) { if (!I.E[ad].gecerli(I.d[ad], I)) I.E[ad].projeksiyon(I.d[ad], I); });
   };
 
+  var OMUZ_ORAN = 0.75;
+
   P.yerelQuat = function (ad, out) {
     var e = this.E[ad];
     return e.yap(this.d[ad], out || new T.Quaternion(), this);
@@ -822,7 +824,7 @@
         _ka.set(0, 1, 0).applyQuaternion(_qb);
         _kb.set(0, 1, 0).applyQuaternion(k['kol' + y].quaternion);
         _q1.setFromUnitVectors(_ka, _kb);
-        _q3.identity().slerp(_q1, 0.5);
+        _q3.identity().slerp(_q1, OMUZ_ORAN);
         ob.quaternion.copy(_q3).multiply(_qb);
       }
       var th = burguAci(k['uy' + y].quaternion, EY);
