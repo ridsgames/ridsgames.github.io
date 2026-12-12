@@ -706,9 +706,9 @@
         kay = sinir(He.x + kay, -3.4, 3.4) - He.x;
         const a = f0[jn], b = f0[jf];
         const bu = st(b, 0.7, 0.25); bu.x += sd * 0.1; bu.z += 0.04;
-        const tA = Math.min(0.06, tpo * 0.7), tB = Math.max(0.4 * Te, tA + 0.05), an = st(a, 0, 0); an.x += sd * 0.3; an.z += 0.03; an.yuk = 1; const ak = st(an, 1.1, 0.2); ak.x += sd * 0.25;
-        plan[jn] = [hava(0, tA, st(a, 0.1), an, 0.05), yer(tA, tB, an, null, [tA, tB, 0.9]), hava(tB, tB + 0.2, st(an, 0.9), ak, 0.06, [1, 0, 0.1, 1]), fk(tB + 0.2, 99)];
-        const tF0 = 0.5 * Te, tF1 = 0.72 * Te;
+        const tA = Math.min(0.08, tpo * 0.8), tB = Math.max(0.66 * Te, tA + 0.05), an = st(a, 0, 0); an.x += sd * 0.55; an.z += 0.03; an.yuk = 1; const ak = st(an, 1.1, 0.2); ak.x += sd * 0.25;
+        plan[jn] = [hava(0, tA, st(a, 0.1), an, 0.05), yer(tA, tB, an, null, [0.4 * Te, tB, 0.9]), hava(tB, tB + 0.2, st(an, 0.9), ak, 0.06, [1, 0, 0.1, 1]), fk(tB + 0.2, 99)];
+        const tF0 = 0.42 * Te, tF1 = 0.64 * Te;
         plan[jf] = [yer(0, tF0, b, null, [0, tF0, 0.5]), hava(tF0, tF1, st(b, 0.5), bu, 0.06, [1, 0, 0.6, 1]), fk(tF1, 99)];
       }
       kok.position.set(kx, 0, kz); kok.rotation.y = 0;
@@ -831,7 +831,7 @@
         }
         const v = sinir((s - 0.2) / 0.8, 0, 1), Hp = He.y + 0.08;
         let y = He.y >= H0.y ? (v < 0.65 ? H0.y + (Hp - H0.y) * (1 - (1 - v / 0.65) * (1 - v / 0.65)) : Hp - 0.08 * Math.pow((v - 0.65) / 0.35, 2)) : H0.y + (He.y - H0.y) * Math.pow(v, 1.3);
-        if (s < 0.45) y -= 0.06 * Math.sin(s / 0.45 * Math.PI);
+        y -= 0.13 * Math.sin(Math.PI * Math.min(1, s / 0.85));
         const sk = Math.min(1, s / 0.85), dI = sk - 0.45, itisG = (dI < 0 ? 1.603 * sk * sk / 0.9 : 0.3607 + 1.603 * (dI - dI * dI / 2)) + 0.4 * Math.max(0, s - 0.85);
         Hd.set(H0.x + (He.x - H0.x) * itisG, y, H0.z + (He.z - H0.z) * itisG);
         kalcaKoy(Hd, p);
