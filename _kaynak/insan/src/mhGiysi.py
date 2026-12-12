@@ -311,6 +311,211 @@ def giysi(j, V0, F0, J0, A0, stil):
             'j': b64(o.astype(np.uint8)), 'a': b64(q8.astype(np.uint8)), 'k': b64(kenar),
             't': b64(np.round(U * 32767).astype(np.uint16)), 'g': b64(maske)}
 
+def sort(j, V0, F0, J0, A0, gomlek):
+    ad, BP, BR = kemikler(j)
+    nk = len(ad); ix = {n: i for i, n in enumerate(ad)}
+    ilk, grup = kaynak(V0)
+    V = V0[ilk]; F = grup[F0]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    n = len(V)
+    W = np.zeros((n, nk))
+    for k in range(4):
+        np.add.at(W, (grup, J0[:, k]), A0[:, k])
+    W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+    N = normal(V, F)
+    def bw(*adlar):
+        return W[:, [ix[a] for a in adlar if a in ix]].sum(1)
+    kolW = bw(*[a for a in ad if a.startswith(('kol', 'on', 'el', 'basparmak', 'isaret', 'orta', 'yuzuk', 'serce'))])
+    BEL = 1.0
+    bacak = {}
+    for y, sg in (('Sol', 1), ('Sag', -1)):
+        A = BP[ix['uy' + y]]; B = BP[ix['ba' + y]]
+        u = (B - A) / np.linalg.norm(B - A)
+        bacak[y] = (A, u, sg)
+    TH = 0.33
+    def bacakT(P, y):
+        A, u, sg = bacak[y]
+        return (P - A) @ u
+    secim = (V[:, 1] < BEL) & (kolW < 0.05) & (np.abs(V[:, 0]) < 0.3)
+    for y in ('Sol', 'Sag'):
+        A, u, sg = bacak[y]
+        taraf = V[:, 0] * sg > 0
+        secim &= ~(taraf & (bacakT(V, y) > TH))
+    secim &= V[:, 1] > 0.45
+    SF = F[secim[F].all(1)]
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e = np.concatenate([SF[:, [0, 1]], SF[:, [1, 2]]])
+    cc, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+    say = np.bincount(lab[SF[:, 0]])
+    SF = SF[lab[SF[:, 0]] == np.argmax(say)]
+    kul = np.unique(SF)
+    yeni = -np.ones(n, np.int64); yeni[kul] = np.arange(len(kul))
+    TF = yeni[SF]
+    TF, (P, PN, TW) = bol(TF, [V[kul], N[kul], W[kul]])
+    PN /= np.maximum(np.linalg.norm(PN, axis=1, keepdims=True), 1e-9)
+    tn = len(P)
+    E = komsuluk(TF, tn)
+    BE = sinirKenar(TF)
+    sinir = np.zeros(tn, bool); sinir[BE.ravel()] = True
+    LE = np.concatenate([BE, BE[:, ::-1]])
+    H = [np.array(h) for h in halkalar(BE)]
+    Q = P + PN * (0.009 + 0.01 * ss((0.95 - P[:, 1]) / 0.2))[:, None]
+    def ustZarf(x, z):
+        o = np.argsort(x); x = x[o]; z = z[o]
+        h = []
+        for k in range(len(x)):
+            while len(h) >= 2:
+                i0, i1 = h[-2], h[-1]
+                if (x[i1] - x[i0]) * (z[k] - z[i0]) - (z[i1] - z[i0]) * (x[k] - x[i0]) >= 0:
+                    h.pop()
+                else:
+                    break
+            h.append(k)
+        return x[h], z[h]
+    for y0 in np.arange(0.84, 1.0, 0.008):
+        bant = (Q[:, 1] >= y0) & (Q[:, 1] < y0 + 0.008)
+        agir = ss((y0 - 0.845) / 0.04)
+        if agir <= 0:
+            continue
+        for yon in (1, -1):
+            m = bant & (Q[:, 2] * yon > 0.0)
+            if m.sum() < 4:
+                continue
+            hx, hz = ustZarf(Q[m, 0], Q[m, 2] * yon)
+            zz = np.interp(Q[m, 0], hx, hz)
+            Q[m, 2] = yon * np.maximum(Q[m, 2] * yon, Q[m, 2] * yon + agir * (zz - Q[m, 2] * yon))
+    for y in ('Sol', 'Sag'):
+        A, u, sg = bacak[y]
+        on = np.array([0.0, 0.0, 1.0]); on -= u * (on @ u); on /= np.linalg.norm(on)
+        yan = np.cross(u, on)
+        taraf = Q[:, 0] * sg > 0
+        d = Q - A
+        t = d @ u
+        r3 = d - np.outer(t, u)
+        r = np.linalg.norm(r3, axis=1)
+        th = np.arctan2(r3 @ yan, r3 @ on)
+        NT = 96
+        bi = ((th + np.pi) / (2 * np.pi) * NT).astype(int) % NT
+        ts = np.arange(-0.12, TH + 0.03, 0.005)
+        ti = np.clip(((t - ts[0]) / 0.005).astype(int), 0, len(ts) - 1)
+        gv = taraf & (t > -0.12)
+        Rb = np.zeros((NT, len(ts)))
+        np.maximum.at(Rb, (bi[gv], ti[gv]), r[gv])
+        for _ in range(4):
+            Rb = np.maximum(Rb, 0.5 * (np.roll(Rb, 1, 0) + np.roll(Rb, -1, 0)))
+        for _ in range(3):
+            Rb = 0.25 * np.roll(Rb, 1, 0) + 0.5 * Rb + 0.25 * np.roll(Rb, -1, 0)
+        EG = 0.3
+        Cu = np.zeros_like(Rb)
+        for k in range(len(ts)):
+            dt = ts[k] - ts[:k + 1]
+            Cu[:, k] = (Rb[:, :k + 1] - EG * dt[None, :]).max(1)
+        hedef = Cu[bi, ti] + 0.006
+        w = taraf * ss((t + 0.02) / 0.1)
+        rn = np.maximum(r, r + w * (hedef - r))
+        Q[gv] = (A + np.outer(t, u) + r3 * (rn / np.maximum(r, 1e-9))[:, None])[gv]
+    tur = []
+    for h in H:
+        c = Q[h].mean(0)
+        tur.append('bel' if c[1] > BEL - 0.05 else ('Sol' if c[0] > 0 else 'Sag'))
+    GT, GY, GY0 = 96, 0.005, 0.6
+    GR = np.full((GT, int(0.6 / GY)), np.inf)
+    GZ = np.zeros(GR.shape[1]); GC = np.zeros(GR.shape[1])
+    for S in gomlek:
+        m = (S[:, 1] > GY0) & (S[:, 1] < GY0 + 0.6)
+        yi = ((S[m, 1] - GY0) / GY).astype(int)
+        np.add.at(GZ, yi, S[m, 2]); np.add.at(GC, yi, 1)
+    GZ = np.where(GC > 0, GZ / np.maximum(GC, 1), 0)
+    for S in gomlek:
+        m = (S[:, 1] > GY0) & (S[:, 1] < GY0 + 0.6)
+        yi = ((S[m, 1] - GY0) / GY).astype(int)
+        d = S[m] - np.stack([np.zeros(len(yi)), S[m, 1], GZ[yi]], 1)
+        th = ((np.arctan2(d[:, 0], d[:, 2]) + np.pi) / (2 * np.pi) * GT).astype(int) % GT
+        r = np.hypot(d[:, 0], d[:, 2])
+        R1 = np.zeros(GR.shape)
+        np.maximum.at(R1, (th, yi), r)
+        R1[R1 == 0] = np.inf
+        GR = np.minimum(GR, R1)
+    G2 = GR.copy()
+    for o in (-2, -1, 1, 2):
+        G2 = np.minimum(G2, np.roll(GR, o, 1))
+    for o in (-1, 1):
+        G2 = np.minimum(G2, np.roll(GR, o, 0))
+    GR = np.where(np.isfinite(GR), G2, GR)
+    def gomlekIci(Q):
+        yi = ((Q[:, 1] - GY0) / GY).astype(int)
+        ok = (yi >= 0) & (yi < GR.shape[1])
+        yi = np.clip(yi, 0, GR.shape[1] - 1)
+        d = Q - np.stack([np.zeros(len(Q)), Q[:, 1], GZ[yi]], 1)
+        th = ((np.arctan2(d[:, 0], d[:, 2]) + np.pi) / (2 * np.pi) * GT).astype(int) % GT
+        r = np.hypot(d[:, 0], d[:, 2])
+        sin = GR[th, yi] - 0.012
+        m = ok & np.isfinite(sin) & (r > sin)
+        f = np.where(m, sin / np.maximum(r, 1e-9), 1)
+        Q[:, 0] *= f
+        Q[:, 2] = GZ[yi] + (Q[:, 2] - GZ[yi]) * np.where(m, f, 1)
+        return Q
+    alan = cKDTree(V)
+    def proj(Q, k):
+        for h, tt in zip(H, tur):
+            if tt == 'bel':
+                Q[h, 1] = BEL - 0.002
+            else:
+                A, u, sg = bacak[tt]
+                Q[h] -= np.outer((Q[h] - A) @ u - TH, u)
+        if k % 3 == 2:
+            dd, ii = alan.query(Q, k=8)
+            for kk in range(8):
+                b = ii[:, kk]
+                dlt = ((Q - V[b]) * N[b]).sum(1)
+                az = np.minimum(dlt - 0.004, 0)
+                Q -= (az * (dd[:, kk] < 0.04))[:, None] * N[b]
+            Q = gomlekIci(Q)
+        return Q
+    Q = proj(Q, 0)
+    Q = yumusat(Q, E, sinir, LE, 30, proj)
+    Q = proj(Q, 2)
+    QN = normal(Q, TF)
+    for it in range(60):
+        TW = laplas(TW, E, tn, None, 0.6)
+    TW /= np.maximum(TW.sum(1, keepdims=True), 1e-9)
+    ekV, ekF, ekR, ekN = [], [], [], []
+    toplam = tn
+    for h in H:
+        ic = Q[h] - QN[h] * 0.004
+        k0 = toplam + np.arange(len(h))
+        ekV.append(ic); ekR.append(TW[h]); ekN.append(QN[h])
+        toplam += len(h)
+        a = h; b = np.roll(h, -1); c = k0; d = np.roll(k0, -1)
+        ekF.append(np.stack([b, a, c], 1)); ekF.append(np.stack([b, c, d], 1))
+    QQ = np.concatenate([Q] + ekV)
+    WW = np.concatenate([TW] + ekR)
+    FF = np.concatenate([TF] + ekF)
+    PN2 = np.concatenate([QN] + ekN)
+    kenar = np.zeros(len(QQ), np.uint8); kenar[tn:] = 1
+    for h, tt in zip(H, tur):
+        dsk, _ = cKDTree(Q[h]).query(Q, k=1)
+        kenar[:tn] |= (dsk < (0.03 if tt == 'bel' else 0.012)).astype(np.uint8)
+    U = np.zeros((len(QQ), 2))
+    arka = PN2[:, 2] < 0
+    U[:, 0] = np.where(arka, 0.5 + 0.5 * np.clip(0.5 - QQ[:, 0] / 0.9, 0.01, 0.99), 0.5 * np.clip(0.5 + QQ[:, 0] / 0.9, 0.01, 0.99))
+    U[:, 1] = np.clip((QQ[:, 1] - 0.8) / 0.8 + 0.5, 0, 1)
+    o = np.argsort(-WW, 1)[:, :4]
+    q = np.take_along_axis(WW, o, 1)
+    q /= np.maximum(q.sum(1, keepdims=True), 1e-9)
+    q8 = np.round(q * 255).astype(np.int32)
+    q8[:, 0] += 255 - q8.sum(1)
+    dsin, _ = cKDTree(Q[sinir]).query(V, k=1)
+    icte = np.zeros(n, bool); icte[kul] = True
+    gizV = icte & (dsin > 0.03)
+    gizF = gizV[grup[F0]].all(1)
+    maske = np.packbits(gizF.astype(np.uint8), bitorder='little')
+    print('sort kose', len(QQ), 'ucgen', len(FF), 'halka', list(zip(tur, [len(h) for h in H])), 'gizli', int(gizF.sum()))
+    return {'v': b64(np.round(QQ * 1e4).astype(np.int16)), 'i': b64(FF.astype(np.uint16)),
+            'j': b64(o.astype(np.uint8)), 'a': b64(q8.astype(np.uint8)), 'k': b64(kenar),
+            't': b64(np.round(U * 32767).astype(np.uint16)), 'g': b64(maske), 'alt': 1}
+
 def main():
     cikis = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KOK, 'insan-giysi.js')
     j = oku()
@@ -320,6 +525,7 @@ def main():
     J0 = coz(g['j'], np.uint8).reshape(-1, 4).astype(np.int64)
     A0 = coz(g['a'], np.uint8).reshape(-1, 4) / 255.0
     veri = {st: giysi(j, V0, F0, J0, A0, st) for st in STIL}
+    veri['sort'] = sort(j, V0, F0, J0, A0, [coz(veri[st]['v'], np.int16).reshape(-1, 3) / 1e4 for st in STIL])
     with open(cikis, 'w', encoding='utf8') as f:
         f.write('window.INSAN = window.INSAN || {};\nINSAN.GIYSI = ' + json.dumps(veri, separators=(',', ':')) + ';\n')
     print('boyut', os.path.getsize(cikis))

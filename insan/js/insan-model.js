@@ -24,7 +24,7 @@
   function mushKopya(o) {
     var g = new T.BufferGeometry(), n = o.attributes.position.count;
     g.setIndex(o.index);
-    ['position', 'normal', 'uv', 'color', 'skinIndex', 'skinWeight'].forEach(function (a) { if (o.attributes[a]) g.setAttribute(a, o.attributes[a]); });
+    ['position', 'normal', 'uv', 'color', 'bant', 'skinIndex', 'skinWeight'].forEach(function (a) { if (o.attributes[a]) g.setAttribute(a, o.attributes[a]); });
     g.setAttribute('duzelt', new T.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute('duzN', new T.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute('dzM', new T.BufferAttribute(new Float32Array(n), 1));
@@ -410,8 +410,26 @@
   function ustYama(sh) {
     mushYama(sh);
     sh.vertexShader = sh.vertexShader
-      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute vec3 sallan;')
-      .replace('transformed += duzelt;', 'transformed += duzelt + sallan;');
+      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute vec3 sallan;\nattribute float bant;\nvarying float vBant;\nvarying vec3 vBagU;')
+      .replace('transformed += duzelt;', 'transformed += duzelt + sallan;\nvBant = bant;\nvBagU = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'varying float vBant;\nvarying vec3 vBagU;\nvoid main() {')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif (vBant > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(0.992, 0.992)).rgb, clamp(vBant, 0.0, 1.0));');
+  }
+  function bolgeYama(sh, U) {
+    sh.uniforms.bolgeA = U.bolgeA; sh.uniforms.bilekP = U.bilekP; sh.uniforms.bilekY = U.bilekY;
+    sh.vertexShader = sh.vertexShader
+      .replace('void main() {', 'varying vec3 vBag;\nvarying float vBolge;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBag = position;\nvBolge = 0.0;\n#ifdef USE_SKINNING\nvBolge = 1.0;\n#endif');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'uniform vec4 bolgeA;\nuniform vec3 bilekP;\nuniform vec3 bilekY;\nvarying vec3 vBag;\nvarying float vBolge;\nvec2 hucreB(float c) { return vec2((mod(c, 16.0) + 0.5) / 16.0, (floor(c / 16.0) + 0.5) / 16.0); }\nvoid main() {')
+      .replace('#include <map_fragment>', [
+        'vec2 uvB = vUv;',
+        'if (vBolge > 0.5) {',
+        '  if (bolgeA.x > 0.5 && vBag.y < bolgeA.y && abs(vBag.x) < 0.3) uvB = hucreB(vBag.y > bolgeA.y - 0.028 ? 10.0 : 9.0);',
+        '  if (bolgeA.z > 0.5) { vec3 q = vec3(abs(vBag.x), vBag.y, vBag.z) - bilekP; float t = dot(q, bilekY); if (t > -0.028 && dot(q, q) < 0.06) uvB = hucreB(t < 0.0 ? 12.0 : 11.0); }',
+        '}',
+        'diffuseColor *= texture2D(map, uvB);'].join('\n'));
   }
   function ustDerinlik(sh) {
     mushDerinlik(sh);
@@ -420,7 +438,7 @@
       .replace('transformed += duzelt;', 'transformed += duzelt + sallan;');
   }
   var KUMAS_H = 1 / 120;
-  function kumasKur(ts) {
+  function kumasKur(ts, alt) {
     var g = ts.geometry, n = g.attributes.position.count, p = g.attributes.position.array, nr = g.attributes.normal.array;
     var si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, kol = {}, i, j;
     ts.skeleton.bones.forEach(function (b, k) { if (/^(kol|on|el|basparmak|isaret|orta|yuzuk|serce)/.test(b.name)) kol[k] = 1; });
@@ -428,7 +446,7 @@
     for (i = 0; i < n; i++) {
       var aw = 0;
       for (j = 0; j < 4; j++) if (kol[si[i * 4 + j]]) aw += sw[i * 4 + j];
-      var st = yumusak((1.31 - p[i * 3 + 1]) / 0.36);
+      var st = alt ? 0.8 * yumusak((0.93 - p[i * 3 + 1]) / 0.22) : yumusak((1.31 - p[i * 3 + 1]) / 0.36);
       var sv = st + (0.32 - st) * yumusak((aw - 0.3) / 0.4);
       S[i] = sv;
       K[i] = 230;
@@ -614,7 +632,7 @@
     ORTAK.govde = g;
     return g;
   }
-  var UST_KENAR = { tisort: 0.86, kaleci: 0.42 };
+  var UST_KENAR = { tisort: 0.86, kaleci: 0.42, sort: 1 };
   function ustGeo(st) {
     var ak = 'ust' + st;
     if (ORTAK[ak]) return ORTAK[ak];
@@ -625,30 +643,204 @@
     for (i = 0; i < n; i++) { var t = kn[i] ? kf : 1; c[i * 3] = t; c[i * 3 + 1] = t; c[i * 3 + 2] = t; }
     var g = geoYap(v, coz(d.i, Uint16Array), uv);
     g.setAttribute('color', new T.BufferAttribute(c, 3));
+    var bt = new Float32Array(n);
+    for (i = 0; i < n; i++) bt[i] = kn[i] && (d.alt || v[i * 3 + 1] > 13400) ? 1 : 0;
+    g.setAttribute('bant', new T.BufferAttribute(bt, 1));
     g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(coz(d.j, Uint8Array)), 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
     ORTAK[ak] = g;
     return g;
   }
-  function gizliIndeks(st) {
-    var ak = 'gizli' + st;
+  function gizliIndeks(st, alt, ayk) {
+    var ak = 'gizli' + st + '_' + alt + (ayk ? 'A' : '');
     if (ORTAK[ak]) return ORTAK[ak];
-    var ix = govdeGeo().index.array, b = coz(INSAN.GIYSI[st].g, Uint8Array), o = [], f;
-    for (f = 0; f < ix.length / 3; f++) if (!(b[f >> 3] & (1 << (f & 7)))) o.push(ix[f * 3], ix[f * 3 + 1], ix[f * 3 + 2]);
+    var ix = govdeGeo().index.array, b = st ? coz(INSAN.GIYSI[st].g, Uint8Array) : null, b2 = alt ? coz(INSAN.GIYSI[alt].g, Uint8Array) : null, ag = ayk ? ayakkabiVeri().gizli : null, o = [], f;
+    for (f = 0; f < ix.length / 3; f++) {
+      if (b && (b[f >> 3] & (1 << (f & 7)))) continue;
+      if (b2 && (b2[f >> 3] & (1 << (f & 7)))) continue;
+      if (ag && ag[f]) continue;
+      o.push(ix[f * 3], ix[f * 3 + 1], ix[f * 3 + 2]);
+    }
     ORTAK[ak] = new T.BufferAttribute(new Uint16Array(o), 1);
     return ORTAK[ak];
   }
-  function ustCiz(c, st, renkH, no) {
-    var g = c.getContext('2d'), W = c.width, H = c.height, r = new T.Color(renkH);
-    g.fillStyle = css(r); g.fillRect(0, 0, W, H);
-    if (st !== 'kaleci') return;
-    var hsl = {}; r.getHSL(hsl);
-    g.fillStyle = hsl.l > 0.45 ? '#16181c' : '#f4f4f2'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    [[0.75, 0.55, 0.3], [0.33, 0.64, 0.1]].forEach(function (p) {
-      g.save(); g.translate(W * p[0], H * (1 - p[1])); g.scale(0.444, 1);
-      g.font = 'bold ' + Math.round(H * p[2]) + 'px Arial, sans-serif';
-      g.fillText(String(no), 0, 0); g.restore();
+  function altIndeks(alt, ust, g) {
+    var ak = 'altIx' + alt + '_' + ust;
+    if (ORTAK[ak]) return ORTAK[ak];
+    var tam = ustGeo(alt).index;
+    if (!ust) { ORTAK[ak] = tam; return tam; }
+    var sp = ustGeo(ust).attributes.position.array, etek = 9, i, f;
+    for (i = 1; i < sp.length; i += 3) if (sp[i] < etek) etek = sp[i];
+    etek += 0.012;
+    var p = ustGeo(alt).attributes.position.array, ix = tam.array, o = [];
+    for (f = 0; f < ix.length; f += 3) {
+      if (p[ix[f] * 3 + 1] > etek && p[ix[f + 1] * 3 + 1] > etek && p[ix[f + 2] * 3 + 1] > etek) continue;
+      o.push(ix[f], ix[f + 1], ix[f + 2]);
+    }
+    ORTAK[ak] = new T.BufferAttribute(new Uint16Array(o), 1);
+    return ORTAK[ak];
+  }
+  var AYAK_UST = 0.095;
+  function zarf2(P) {
+    P.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < P.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
+    for (i = P.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop(); up.push(P[i]); }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+  function isinZarf(H, cx, cy, dx, dy) {
+    var en = 0;
+    for (var e = 0; e < H.length; e++) {
+      var a = H[e], b = H[(e + 1) % H.length], ex = b[0] - a[0], ey = b[1] - a[1], ax = a[0] - cx, ay = a[1] - cy;
+      var de = ex * dy - dx * ey;
+      if (Math.abs(de) < 1e-12) continue;
+      var t = (ex * ay - ax * ey) / de, u = (dx * ay - dy * ax) / de;
+      if (t > en && u >= -1e-6 && u <= 1 + 1e-6) en = t;
+    }
+    return en;
+  }
+  function ayakkabiVeri() {
+    if (ORTAK.ayakkabi) return ORTAK.ayakkabi;
+    var g = govdeGeo(), p = g.attributes.position.array, ix = g.index.array, n = p.length / 3, nf = ix.length / 3, i, f, k, j;
+    var ic = new Uint8Array(n), gizli = new Uint8Array(nf);
+    for (i = 0; i < n; i++) ic[i] = p[i * 3 + 1] < AYAK_UST ? 1 : 0;
+    for (f = 0; f < nf; f++) if (ic[ix[f * 3]] && ic[ix[f * 3 + 1]] && ic[ix[f * 3 + 2]]) gizli[f] = 1;
+    var NA = 96, DZ = 0.005, PAY = 0.006, pos = [], q = [], ust = [], alt = [], kaynakV = [];
+    [1, -1].forEach(function (yon) {
+      var V = [], z0 = 1e9, z1 = -1e9;
+      for (i = 0; i < n; i++) if (ic[i] && p[i * 3] * yon > 0) { V.push(i); z0 = Math.min(z0, p[i * 3 + 2]); z1 = Math.max(z1, p[i * 3 + 2]); }
+      var dil = [];
+      for (var za = z0 + DZ * 0.5; za < z1; za += DZ) {
+        var P = [];
+        V.forEach(function (v) { var z = p[v * 3 + 2]; if (z > za - DZ && z < za + DZ) P.push([p[v * 3], p[v * 3 + 1]]); });
+        if (P.length < 6) continue;
+        var H = zarf2(P);
+        if (H.length < 3) continue;
+        var x0 = 1e9, x1 = -1e9, y1 = -1e9;
+        H.forEach(function (h) { x0 = Math.min(x0, h[0]); x1 = Math.max(x1, h[0]); y1 = Math.max(y1, h[1]); });
+        dil.push({ z: za, x0: x0, x1: x1, y1: y1 });
+      }
+      for (var it = 0; it < 14; it++) {
+        dil = dil.map(function (d, k) {
+          var a = dil[Math.max(0, k - 1)], b = dil[Math.min(dil.length - 1, k + 1)];
+          return { z: d.z, x0: (a.x0 + 2 * d.x0 + b.x0) / 4, x1: (a.x1 + 2 * d.x1 + b.x1) / 4, y1: Math.max(d.y1, (a.y1 + 2 * d.y1 + b.y1) / 4) };
+        });
+      }
+      dil = dil.map(function (d) {
+        var cx = (d.x0 + d.x1) / 2, hw = (d.x1 - d.x0) / 2 + PAY, hh = (d.y1 + PAY) / 2;
+        return { z: d.z, cx: cx, cy: hh, hw: hw, hh: hh };
+      });
+      var son = dil.length - 1, uc = [[0.006, 0.72], [0.0095, 0.4]];
+      var halka = [];
+      uc.slice().reverse().forEach(function (u) { halka.push(Object.assign({}, dil[0], { z: dil[0].z - u[0], s: u[1] })); });
+      dil.forEach(function (d) { halka.push(Object.assign({}, d, { s: 1 })); });
+      uc.forEach(function (u) { halka.push(Object.assign({}, dil[son], { z: dil[son].z + u[0], s: u[1] })); });
+      var b0 = pos.length / 3;
+      function us(c, e) { return (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), 2 / e); }
+      halka.forEach(function (h) {
+        for (j = 0; j < NA; j++) {
+          var a = j / NA * Math.PI * 2, sn = Math.sin(a), e = sn < 0 ? 5 : 2.6;
+          var hw = h.hw * (sn > 0 ? 1 - 0.18 * sn : 1) * h.s, x = h.cx + us(Math.cos(a), e) * hw;
+          var y = h.cy + us(sn, e) * h.hh * (h.s < 1 ? 0.5 + 0.5 * h.s : 1);
+          pos.push(x, Math.max(0, Math.min(AYAK_UST + 0.004, y)), h.z);
+        }
+      });
+      var nh = halka.length;
+      for (k = 0; k < nh - 1; k++) for (j = 0; j < NA; j++) {
+        var a1 = b0 + k * NA + j, b1 = b0 + k * NA + (j + 1) % NA, c1 = b0 + (k + 1) * NA + (j + 1) % NA, d1 = b0 + (k + 1) * NA + j;
+        var tr = [[a1, b1, c1], [a1, c1, d1]];
+        tr.forEach(function (t) {
+          var ta = pos[t[0] * 3 + 1] < 0.013 && pos[t[1] * 3 + 1] < 0.013 && pos[t[2] * 3 + 1] < 0.013;
+          (ta ? alt : ust).push(t[0], t[1], t[2]);
+        });
+      }
+      [[b0], [b0 + (nh - 1) * NA]].forEach(function (c, ci) {
+        var h = halka[ci ? nh - 1 : 0], m = pos.length / 3;
+        pos.push(h.cx, Math.max(0, h.cy), h.z + (ci ? 0.0025 : -0.0025));
+        for (j = 0; j < NA; j++) {
+          var a2 = c[0] + j, b2 = c[0] + (j + 1) % NA, t2 = ci ? [m, a2, b2] : [m, b2, a2];
+          ust.push(t2[0], t2[1], t2[2]);
+        }
+      });
+      kaynakV.push(V);
     });
+    var m = pos.length / 3, si = new Uint16Array(m * 4), sw = new Float32Array(m * 4), gsi = g.attributes.skinIndex.array, gsw = g.attributes.skinWeight.array;
+    var hepsi = kaynakV[0].concat(kaynakV[1]);
+    for (i = 0; i < m; i++) {
+      var top = {}, ts = 0;
+      for (k = 0; k < hepsi.length; k++) {
+        var v = hepsi[k], dx = p[v * 3] - pos[i * 3], dy = p[v * 3 + 1] - pos[i * 3 + 1], dz = p[v * 3 + 2] - pos[i * 3 + 2], d = dx * dx + dy * dy + dz * dz;
+        if (d > 0.0009) continue;
+        var ag = Math.exp(-d / 0.00015);
+        for (j = 0; j < 4; j++) { var bi = gsi[v * 4 + j]; top[bi] = (top[bi] || 0) + ag * gsw[v * 4 + j]; }
+        ts += ag;
+      }
+      if (!ts) {
+        var en = -1, ed = 1e9;
+        for (k = 0; k < hepsi.length; k++) { var v2 = hepsi[k], ex = p[v2 * 3] - pos[i * 3], ey = p[v2 * 3 + 1] - pos[i * 3 + 1], ez = p[v2 * 3 + 2] - pos[i * 3 + 2], e2 = ex * ex + ey * ey + ez * ez; if (e2 < ed) { ed = e2; en = v2; } }
+        for (j = 0; j < 4; j++) top[gsi[en * 4 + j]] = (top[gsi[en * 4 + j]] || 0) + gsw[en * 4 + j];
+      }
+      var sira = Object.keys(top).sort(function (a, b) { return top[b] - top[a]; }).slice(0, 4), tt = 0;
+      sira.forEach(function (b) { tt += top[b]; });
+      for (j = 0; j < 4; j++) { si[i * 4 + j] = j < sira.length ? +sira[j] : 0; sw[i * 4 + j] = j < sira.length ? top[sira[j]] / tt : 0; }
+      q.push(Math.round(pos[i * 3] * 1e4), Math.round(pos[i * 3 + 1] * 1e4), Math.round(pos[i * 3 + 2] * 1e4));
+    }
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+    geo.setIndex(new T.BufferAttribute(new Uint16Array(ust.concat(alt)), 1));
+    geo.addGroup(0, ust.length, 0); geo.addGroup(ust.length, alt.length, 1);
+    normalHesapla(geo, q);
+    geo.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
+    geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
+    geo.computeBoundingSphere();
+    ORTAK.ayakkabi = { gizli: gizli, geo: geo };
+    return ORTAK.ayakkabi;
+  }
+  function ustCiz(c, st, k) {
+    var g = c.getContext('2d'), W = c.width, H = c.height, ana = k.ustRenk || '#b9db2f', r = new T.Color(ana), ik = k.ikinci || '#ffffff', i, j, a;
+    function xU(x, arka) { return (arka ? 0.5 + 0.5 * (0.5 - x / 0.9) : 0.5 * (0.5 + x / 0.9)) * W; }
+    function yV(y) { return (1 - (y - 0.8) / 0.8) * H; }
+    function kutu(x0, x1, y0, y1) {
+      for (var a = 0; a < 2; a++) { var u0 = xU(x0, a), u1 = xU(x1, a); g.fillRect(Math.min(u0, u1), yV(y1), Math.abs(u1 - u0) + 0.5, yV(y0) - yV(y1) + 0.5); }
+    }
+    g.fillStyle = css(r); g.fillRect(0, 0, W, H);
+    if (k.desen === 'serit') {
+      g.fillStyle = ik;
+      for (i = -7; i <= 7; i++) if (i & 1) kutu(i * 0.07 - 0.035, i * 0.07 + 0.035, 0.8, 1.6);
+    } else if (k.desen === 'kare') {
+      g.fillStyle = ik;
+      for (j = -6; j < 12; j++) for (i = -7; i < 7; i++) if ((i + j) & 1) kutu(i * 0.072, (i + 1) * 0.072, 1.31 + j * 0.072, 1.31 + (j + 1) * 0.072);
+    } else if (k.desen === 'kaleci') {
+      g.save(); g.globalAlpha = 0.16; g.fillStyle = ik;
+      for (i = -12; i < 24; i++) { g.beginPath(); g.moveTo(i * 44, H); g.lineTo(i * 44 + 22, H); g.lineTo(i * 44 + 22 + H * 0.6, 0); g.lineTo(i * 44 + H * 0.6, 0); g.closePath(); g.fill(); }
+      g.restore();
+    }
+    g.fillStyle = k.yaka || ana; g.fillRect(W - 12, 0, 12, 12);
+    if (st !== 'kaleci' && !k.numara) return;
+    var hsl = {}; r.getHSL(hsl);
+    var renkN = k.numara || (hsl.l > 0.45 ? '#16181c' : '#f4f4f2'), no = String(k.no || 1);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    [[0, 1, 1.24, 0.22], [0.144, 0, 1.31, 0.075]].forEach(function (p) {
+      var h = p[3] / 0.8 * H;
+      g.save(); g.translate(xU(p[0], p[1]), yV(p[2])); g.scale(0.444, 1);
+      g.font = '800 ' + Math.round(h) + 'px "Baloo 2", "Arial Black", Arial, sans-serif';
+      if (k.numaraKenar) { g.lineWidth = h * 0.13; g.strokeStyle = k.numaraKenar; g.strokeText(no, 0, h * 0.07); }
+      g.fillStyle = renkN; g.fillText(no, 0, h * 0.07); g.restore();
+    });
+  }
+  function altCiz(c, k) {
+    var g = c.getContext('2d'), W = c.width, H = c.height, ana = k.sort || '#5b616b';
+    g.fillStyle = ana; g.fillRect(0, 0, W, H);
+    g.fillStyle = k.sortBant || ana; g.fillRect(W - 8, 0, 8, 8);
+    if (!k.numara) return;
+    var h = 0.07 / 0.8 * H, no = String(k.no || 1);
+    g.save(); g.translate(0.5 * (0.5 + 0.12 / 0.9) * W, (1 - ((0.7 - 0.8) / 0.8 + 0.5)) * H); g.scale(0.444, 1);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.font = '800 ' + Math.round(h) + 'px "Baloo 2", "Arial Black", Arial, sans-serif';
+    if (k.numaraKenar) { g.lineWidth = h * 0.13; g.strokeStyle = k.numaraKenar; g.strokeText(no, 0, h * 0.07); }
+    g.fillStyle = k.sortNumara || k.numara; g.fillText(no, 0, h * 0.07); g.restore();
   }
   function sacGeo(st) {
     if (!ORTAK.sac[st]) {
@@ -819,6 +1011,8 @@
     P[HUC.sort] = C.sort; P[HUC.sortBant] = C.sortBant;
     P[HUC.tirnak] = C.ten.clone().lerp(renk('#f2d6d0'), 0.55);
     P[HUC.sac] = C.sac; P[HUC.gozBeyaz] = renk('#e2ddd4'); P[HUC.gozIris] = renk(k.goz); P[HUC.kirpik] = C.sac.clone().lerp(renk('#140c08'), 0.6);
+    if (k.corap) { P[9] = renk(k.corap); P[10] = renk(k.corapBant || k.corap); }
+    if (k.eldiven) { P[11] = renk(k.eldiven); P[12] = renk(k.eldivenBant || k.eldiven); }
     P[HUC.bebek] = renk('#090706'); P[HUC.kapakAlt] = C.ten.clone().lerp(renk('#b4685a'), 0.3); P[HUC.dudak] = C.dudak;
     Object.keys(P).forEach(function (cc) {
       var i = +cc;
@@ -833,7 +1027,7 @@
     }
   }
 
-  INSAN.VARSAYILAN = { ten: '#d9a57f', sac: '#3a2618', sacStil: 'kisa', sort: '#5b616b', sortBant: '#3f444c', goz: '#4a2e1c', tohum: 1, ust: 'kaleci', ustRenk: '#b9db2f', no: 1 };
+  INSAN.VARSAYILAN = { ten: '#d9a57f', sac: '#3a2618', sacStil: 'kisa', sort: '#5b616b', sortBant: '#3f444c', goz: '#4a2e1c', tohum: 1, ust: 'kaleci', alt: 'sort', ustRenk: '#b9db2f', no: 1 };
 
   INSAN.Model = function (ayar) {
     var M = this;
@@ -849,7 +1043,10 @@
     M.doku = doku; M.tuval = tuval;
     var mat = M.mat = new T.MeshStandardMaterial({ map: doku, roughness: 0.74, metalness: 0 });
     I.bagPozu();
-    mat.onBeforeCompile = mushYama;
+    var bp = new T.Vector3(), bq = new T.Vector3();
+    I.kemik.elSol.getWorldPosition(bp); I.kemik.onBurguSol.getWorldPosition(bq);
+    var BU = M.bolgeU = { bolgeA: { value: new T.Vector4(0, 0.45, 0, 0) }, bilekP: { value: bp.clone() }, bilekY: { value: bp.clone().sub(bq).normalize() } };
+    mat.onBeforeCompile = function (sh) { mushYama(sh); bolgeYama(sh, BU); };
     var govde = M.govde = new T.SkinnedMesh(mushKopya(govdeGeo()), mat);
     var dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
     dm.onBeforeCompile = mushDerinlik;
@@ -860,17 +1057,24 @@
     govde.bind(new T.Skeleton(I.liste), govde.matrixWorld);
     mushKur(M, govde, govdeGeo(), 'govde');
     M.tamIx = govde.geometry.index;
-    M.ust = {};
+    M.ust = {}; M.alt = {};
     if (INSAN.GIYSI) {
-      var ut = M.ustTuval = document.createElement('canvas');
-      ut.width = 512; ut.height = 512;
-      var ud = M.ustDoku = new T.CanvasTexture(ut);
-      if (T.sRGBEncoding !== undefined) ud.encoding = T.sRGBEncoding;
-      ud.anisotropy = ayar.anizotropi || 1;
-      var tm = M.ustMat = new T.MeshStandardMaterial({ map: ud, vertexColors: true, roughness: 0.9, metalness: 0, side: T.DoubleSide });
-      tm.onBeforeCompile = ustYama;
+      var kumasMat = function (en, boy) {
+        var ut = document.createElement('canvas');
+        ut.width = en; ut.height = boy;
+        var ud = new T.CanvasTexture(ut);
+        if (T.sRGBEncoding !== undefined) ud.encoding = T.sRGBEncoding;
+        ud.anisotropy = ayar.anizotropi || 1;
+        var m = new T.MeshStandardMaterial({ map: ud, vertexColors: true, roughness: 0.9, metalness: 0, side: T.DoubleSide });
+        m.onBeforeCompile = ustYama;
+        return [ut, ud, m];
+      };
+      var km = kumasMat(512, 512), ka = kumasMat(256, 256);
+      M.ustTuval = km[0]; M.ustDoku = km[1]; M.ustMat = km[2];
+      M.altTuval = ka[0]; M.altDoku = ka[1]; M.altMat = ka[2];
       Object.keys(INSAN.GIYSI).forEach(function (st) {
-        var ts = new T.SkinnedMesh(mushKopya(ustGeo(st)), tm);
+        var alt = !!INSAN.GIYSI[st].alt;
+        var ts = new T.SkinnedMesh(mushKopya(ustGeo(st)), alt ? M.altMat : M.ustMat);
         var tdm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
         tdm.onBeforeCompile = ustDerinlik;
         ts.customDepthMaterial = tdm;
@@ -878,11 +1082,17 @@
         I.kok.add(ts);
         ts.bind(govde.skeleton, govde.bindMatrix);
         mushKur(M, ts, ustGeo(st), st);
-        kumasKur(ts);
+        kumasKur(ts, alt);
         ts.onBeforeRender = function (r) { var d = sarGuncelle(ts, govde, st); kumasAdim(ts, d, r.info.render.frame); };
-        M.ust[st] = ts;
+        (alt ? M.alt : M.ust)[st] = ts;
       });
     }
+    var AV = ayakkabiVeri();
+    M.ayakkabiMat = [new T.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.72, metalness: 0 }), new T.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.7, metalness: 0 })];
+    var ay = M.ayakkabi = new T.SkinnedMesh(AV.geo, M.ayakkabiMat);
+    ay.castShadow = true; ay.receiveShadow = true; ay.frustumCulled = false; ay.visible = false;
+    I.kok.add(ay);
+    ay.bind(govde.skeleton, govde.bindMatrix);
     var K = I.kemik;
     if (G.ofs[1]) { var agiz = new T.Mesh(agizIcGeo(), mat); K.bas.add(agiz); }
     M.gozler = [];
@@ -905,8 +1115,15 @@
     if (M.sacM) { M.sacM.parent.remove(M.sacM); M.sacM = null; }
     var ust = M.ust[kit.ust] ? kit.ust : '';
     Object.keys(M.ust).forEach(function (st) { M.ust[st].visible = st === ust; if (st === ust) M.ust[st].userData.kumas.ilk = true; });
-    if (ust) { ustCiz(M.ustTuval, ust, kit.ustRenk || '#b9db2f', kit.no || 1); M.ustDoku.needsUpdate = true; }
-    M.govde.geometry.setIndex(ust ? gizliIndeks(ust) : M.tamIx);
+    if (ust) { ustCiz(M.ustTuval, ust, kit); M.ustDoku.needsUpdate = true; }
+    var alt = M.alt[kit.alt] ? kit.alt : '';
+    Object.keys(M.alt).forEach(function (st) { M.alt[st].visible = st === alt; if (st === alt) M.alt[st].userData.kumas.ilk = true; });
+    if (alt) { altCiz(M.altTuval, kit); M.altDoku.needsUpdate = true; M.alt[alt].geometry.setIndex(altIndeks(alt, ust, M.alt[alt].geometry)); }
+    var ayk = !!kit.ayakkabi;
+    M.ayakkabi.visible = ayk;
+    if (ayk) { M.ayakkabiMat[0].color.set(kit.ayakkabi); M.ayakkabiMat[1].color.set(kit.taban || '#e8e8e8'); }
+    M.bolgeU.bolgeA.value.set(kit.corap ? 1 : 0, kit.corapUst || 0.45, kit.eldiven ? 1 : 0, 0);
+    M.govde.geometry.setIndex(ust || alt || ayk ? gizliIndeks(ust, alt, ayk) : M.tamIx);
     if (G.sac[kit.sacStil]) { M.sacM = new T.Mesh(sacGeo(kit.sacStil), M.mat); M.sacM.castShadow = true; M.iskelet.kemik.bas.add(M.sacM); }
   };
   MP.kirp = function (v) {

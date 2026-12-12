@@ -347,6 +347,7 @@
   renkler('sortlar', ['#5b616b', '#1f3f7a', '#8a1f24', '#2d6a3a', '#e3e3e3', '#1a1a1a'], 'sort');
   renkler('ustRenkler', ['#b9db2f', '#f08a24', '#e8e5de', '#26282c', '#e0457b', '#3d8fd1'], 'ustRenk');
   document.getElementById('ustSec').addEventListener('change', function (e) { kit.ust = e.target.value; M.giydir(Object.assign({}, kit)); });
+  document.getElementById('altSec').addEventListener('change', function (e) { kit.alt = e.target.value; M.giydir(Object.assign({}, kit)); });
   document.getElementById('sacStil').addEventListener('change', function (e) { kit.sacStil = e.target.value; M.giydir(Object.assign({}, kit)); });
   document.getElementById('kirp').addEventListener('input', function (e) { M.kirp(+e.target.value); });
   document.getElementById('carpisma').addEventListener('change', function (e) { I.carpisma = e.target.checked; });
