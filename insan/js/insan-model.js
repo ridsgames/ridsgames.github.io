@@ -149,7 +149,7 @@
     if (Z.son.length !== bm.length) Z.son = new Float32Array(bm.length);
     var ayni = true;
     for (i = 0; i < bm.length; i++) if (bm[i] !== Z.son[i]) { ayni = false; break; }
-    if (ayni) return;
+    if (ayni) return false;
     Z.son.set(bm);
     var C = Z.C, nb = Z.nb;
     for (k = 0; k < nb; k++) {
@@ -190,6 +190,153 @@
     }
     g.attributes.duzelt.needsUpdate = true;
     g.attributes.duzN.needsUpdate = true;
+    return true;
+  }
+  function ustYama(sh) {
+    mushYama(sh);
+    sh.vertexShader = sh.vertexShader
+      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute vec3 sallan;')
+      .replace('transformed += duzelt;', 'transformed += duzelt + sallan;');
+  }
+  function ustDerinlik(sh) {
+    mushDerinlik(sh);
+    sh.vertexShader = sh.vertexShader
+      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute vec3 sallan;')
+      .replace('transformed += duzelt;', 'transformed += duzelt + sallan;');
+  }
+  var KUMAS_H = 1 / 120;
+  function kumasKur(ts) {
+    var g = ts.geometry, n = g.attributes.position.count, p = g.attributes.position.array, nr = g.attributes.normal.array;
+    var si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, kol = {}, i, j;
+    ts.skeleton.bones.forEach(function (b, k) { if (/^(kol|on|el|basparmak|isaret|orta|yuzuk|serce)/.test(b.name)) kol[k] = 1; });
+    var S = new Float32Array(n), K = new Float32Array(n), Cd = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      var aw = 0;
+      for (j = 0; j < 4; j++) if (kol[si[i * 4 + j]]) aw += sw[i * 4 + j];
+      var st = yumusak((1.31 - p[i * 3 + 1]) / 0.36);
+      var sv = st + (0.32 - st) * yumusak((aw - 0.3) / 0.4);
+      S[i] = sv;
+      K[i] = 230;
+      Cd[i] = 2 * 0.24 * Math.sqrt(230);
+    }
+    var AW = new Float32Array(n);
+    for (i = 0; i < n; i++) for (j = 0; j < 4; j++) if (kol[si[i * 4 + j]]) AW[i] += sw[i * 4 + j];
+    var HC = 0.04, izgara = {}, ns = new Float32Array(n * 3), ix = g.index.array, f;
+    function hk(a, b, c) { return a + ',' + b + ',' + c; }
+    for (i = 0; i < n; i++) {
+      var hx = Math.floor(p[i * 3] / HC), hy = Math.floor(p[i * 3 + 1] / HC), hz = Math.floor(p[i * 3 + 2] / HC), kk = hk(hx, hy, hz);
+      (izgara[kk] = izgara[kk] || []).push(i);
+    }
+    for (i = 0; i < n; i++) {
+      var cx = Math.floor(p[i * 3] / HC), cy = Math.floor(p[i * 3 + 1] / HC), cz = Math.floor(p[i * 3 + 2] / HC), sx = 0, sy = 0, sz = 0;
+      for (var ox = -1; ox <= 1; ox++) for (var oy = -1; oy <= 1; oy++) for (var oz = -1; oz <= 1; oz++) {
+        var hl = izgara[hk(cx + ox, cy + oy, cz + oz)];
+        if (!hl) continue;
+        for (var h = 0; h < hl.length; h++) {
+          var o = hl[h];
+          if (Math.abs(AW[o] - AW[i]) > 0.4) continue;
+          var ex = p[o * 3] - p[i * 3], ey = p[o * 3 + 1] - p[i * 3 + 1], ez = p[o * 3 + 2] - p[i * 3 + 2], r2 = ex * ex + ey * ey + ez * ez;
+          if (r2 > HC * HC) continue;
+          var w = Math.exp(-r2 / (0.02 * 0.02 * 2));
+          sx += w * nr[o * 3]; sy += w * nr[o * 3 + 1]; sz += w * nr[o * 3 + 2];
+        }
+      }
+      var l = Math.sqrt(sx * sx + sy * sy + sz * sz);
+      if (l < 1e-6) { sx = nr[i * 3]; sy = nr[i * 3 + 1]; sz = nr[i * 3 + 2]; l = 1; }
+      ns[i * 3] = sx / l; ns[i * 3 + 1] = sy / l; ns[i * 3 + 2] = sz / l;
+    }
+    var kume = [];
+    for (i = 0; i < n; i++) kume.push({});
+    for (f = 0; f < ix.length; f += 3) for (j = 0; j < 3; j++) { var va = ix[f + j], vb = ix[f + (j + 1) % 3]; kume[va][vb] = 1; kume[vb][va] = 1; }
+    var KB = new Int32Array(n + 1), KL = [];
+    for (i = 0; i < n; i++) { KB[i] = KL.length; Object.keys(kume[i]).forEach(function (x) { KL.push(+x); }); }
+    KB[n] = KL.length;
+    g.setAttribute('sallan', new T.BufferAttribute(new Float32Array(n * 3), 3));
+    ts.userData.kumas = { n: n, S: S, K: K, Cd: Cd, Tl: new Float32Array(n * 3), Nl: new Float32Array(n * 3), X: new Float32Array(n * 3), Vh: new Float32Array(n * 3),
+      ilk: true, kare: -1, zaman: 0, uyku: false, Mw: new T.Matrix4(), Mi: new T.Matrix4(), son: new Float32Array(16), p0: p, n0: ns, KB: KB, KL: new Int32Array(KL), D: new Float32Array(n * 3), D2: new Float32Array(n * 3) };
+  }
+  function kumasHedef(ts) {
+    var Q = ts.userData.kumas, C = ts.userData.mush.C, g = ts.geometry, p = Q.p0, nr = Q.n0, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
+    var Tl = Q.Tl, Nl = Q.Nl, i, j;
+    for (i = 0; i < Q.n; i++) {
+      var x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], a = nr[i * 3], b = nr[i * 3 + 1], c = nr[i * 3 + 2], ox = 0, oy = 0, oz = 0, nx = 0, ny = 0, nz = 0;
+      for (j = 0; j < 4; j++) {
+        var w = sw[i * 4 + j];
+        if (w <= 0) continue;
+        var e = si[i * 4 + j] * 16;
+        ox += w * (C[e] * x + C[e + 4] * y + C[e + 8] * z + C[e + 12]);
+        oy += w * (C[e + 1] * x + C[e + 5] * y + C[e + 9] * z + C[e + 13]);
+        oz += w * (C[e + 2] * x + C[e + 6] * y + C[e + 10] * z + C[e + 14]);
+        nx += w * (C[e] * a + C[e + 4] * b + C[e + 8] * c);
+        ny += w * (C[e + 1] * a + C[e + 5] * b + C[e + 9] * c);
+        nz += w * (C[e + 2] * a + C[e + 6] * b + C[e + 10] * c);
+      }
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      Tl[i * 3] = ox; Tl[i * 3 + 1] = oy; Tl[i * 3 + 2] = oz;
+      Nl[i * 3] = nx / l; Nl[i * 3 + 1] = ny / l; Nl[i * 3 + 2] = nz / l;
+    }
+  }
+  function kumasAdim(ts, kemikDegisti, kare) {
+    var Q = ts.userData.kumas;
+    if (Q.kare === kare) return;
+    Q.kare = kare;
+    var simdi = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var dt = Q.zaman ? Math.min(0.05, Math.max(0, simdi - Q.zaman)) : 0;
+    Q.zaman = simdi;
+    if (kemikDegisti || Q.ilk) kumasHedef(ts);
+    var Mw = ts.matrixWorld, me = Mw.elements, dM = 0, i;
+    for (i = 0; i < 16; i++) dM = Math.max(dM, Math.abs(me[i] - Q.son[i]));
+    var sicra = Math.abs(me[12] - Q.son[12]) + Math.abs(me[13] - Q.son[13]) + Math.abs(me[14] - Q.son[14]);
+    Q.son.set(me);
+    if (Q.uyku && !kemikDegisti && dM < 1e-7) return;
+    var Dd = Q.D, dz = ts.geometry.attributes.duzelt.array, sl = ts.geometry.attributes.sallan.array, Tl = Q.Tl, Nl = Q.Nl, X = Q.X, Vh = Q.Vh, S = Q.S, K = Q.K, Cd = Q.Cd;
+    var sifirla = Q.ilk || sicra > 0.6;
+    Q.ilk = false;
+    var adim = Math.min(6, Math.ceil(dt / KUMAS_H)), h = adim ? dt / adim : 0, enV = 0, enD = 0;
+    Q.Mi.copy(Mw).invert();
+    var mi = Q.Mi.elements;
+    for (i = 0; i < Q.n; i++) {
+      var i3 = i * 3, lx = Tl[i3] + dz[i3], ly = Tl[i3 + 1] + dz[i3 + 1], lz = Tl[i3 + 2] + dz[i3 + 2];
+      var tx = me[0] * lx + me[4] * ly + me[8] * lz + me[12], ty = me[1] * lx + me[5] * ly + me[9] * lz + me[13], tz = me[2] * lx + me[6] * ly + me[10] * lz + me[14];
+      var s = S[i];
+      if (sifirla || s < 0.02) { X[i3] = tx; X[i3 + 1] = ty; X[i3 + 2] = tz; Vh[i3] = 0; Vh[i3 + 1] = 0; Vh[i3 + 2] = 0; Dd[i3] = 0; Dd[i3 + 1] = 0; Dd[i3 + 2] = 0; continue; }
+      var x = X[i3], y = X[i3 + 1], z = X[i3 + 2], vx = Vh[i3], vy = Vh[i3 + 1], vz = Vh[i3 + 2], k = K[i], c = Cd[i];
+      for (var a = 0; a < adim; a++) {
+        vx += (k * (tx - x) - c * vx) * h; vy += (k * (ty - y) - c * vy) * h; vz += (k * (tz - z) - c * vz) * h;
+        x += vx * h; y += vy * h; z += vz * h;
+      }
+      var dx = x - tx, dy = y - ty, dzz = z - tz;
+      var nlx = Nl[i3], nly = Nl[i3 + 1], nlz = Nl[i3 + 2];
+      var nx = me[0] * nlx + me[4] * nly + me[8] * nlz, ny = me[1] * nlx + me[5] * nly + me[9] * nlz, nz = me[2] * nlx + me[6] * nly + me[10] * nlz;
+      var dn = dx * nx + dy * ny + dzz * nz, ic = -0.009 / s;
+      if (dn < ic) { var f = dn - ic; dx -= f * nx; dy -= f * ny; dzz -= f * nz; var vn = vx * nx + vy * ny + vz * nz; if (vn < 0) { vx -= vn * nx; vy -= vn * ny; vz -= vn * nz; } }
+      var dl = Math.sqrt(dx * dx + dy * dy + dzz * dzz), lim = 0.07;
+      if (dl > lim) { var o = lim / dl; dx *= o; dy *= o; dzz *= o; vx *= 0.6; vy *= 0.6; vz *= 0.6; }
+      X[i3] = tx + dx; X[i3 + 1] = ty + dy; X[i3 + 2] = tz + dzz;
+      Vh[i3] = vx; Vh[i3 + 1] = vy; Vh[i3 + 2] = vz;
+      dx *= s; dy *= s; dzz *= s;
+      Dd[i3] = dx; Dd[i3 + 1] = dy; Dd[i3 + 2] = dzz;
+      enV = Math.max(enV, Math.abs(vx) + Math.abs(vy) + Math.abs(vz));
+      enD = Math.max(enD, dl * s);
+    }
+    var KB = Q.KB, KL = Q.KL, A1 = Q.D, A2 = Q.D2;
+    for (var it = 0; it < 4; it++) {
+      for (i = 0; i < Q.n; i++) {
+        var b0 = KB[i], b1 = KB[i + 1], ax = 0, ay = 0, az = 0, i3b = i * 3;
+        for (var q = b0; q < b1; q++) { var o3 = KL[q] * 3; ax += A1[o3]; ay += A1[o3 + 1]; az += A1[o3 + 2]; }
+        var m = b1 > b0 ? 0.5 / (b1 - b0) : 0;
+        A2[i3b] = A1[i3b] * (m ? 0.5 : 1) + ax * m; A2[i3b + 1] = A1[i3b + 1] * (m ? 0.5 : 1) + ay * m; A2[i3b + 2] = A1[i3b + 2] * (m ? 0.5 : 1) + az * m;
+      }
+      var tt = A1; A1 = A2; A2 = tt;
+    }
+    for (i = 0; i < Q.n; i++) {
+      var j3 = i * 3, ex = A1[j3], ey = A1[j3 + 1], ez = A1[j3 + 2];
+      sl[j3] = mi[0] * ex + mi[4] * ey + mi[8] * ez;
+      sl[j3 + 1] = mi[1] * ex + mi[5] * ey + mi[9] * ez;
+      sl[j3 + 2] = mi[2] * ex + mi[6] * ey + mi[10] * ez;
+    }
+    ts.geometry.attributes.sallan.needsUpdate = true;
+    Q.uyku = enV < 2e-4 && enD < 2e-4;
   }
 
   function coz(s, Tur) {
@@ -506,16 +653,18 @@
       if (T.sRGBEncoding !== undefined) ud.encoding = T.sRGBEncoding;
       ud.anisotropy = ayar.anizotropi || 1;
       var tm = M.ustMat = new T.MeshStandardMaterial({ map: ud, vertexColors: true, roughness: 0.9, metalness: 0, side: T.DoubleSide });
-      tm.onBeforeCompile = mushYama;
+      tm.onBeforeCompile = ustYama;
       Object.keys(INSAN.GIYSI).forEach(function (st) {
         var ts = new T.SkinnedMesh(mushKopya(ustGeo(st)), tm);
         var tdm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
-        tdm.onBeforeCompile = mushDerinlik;
+        tdm.onBeforeCompile = ustDerinlik;
         ts.customDepthMaterial = tdm;
         ts.castShadow = true; ts.receiveShadow = true; ts.frustumCulled = false; ts.visible = false;
         I.kok.add(ts);
         ts.bind(govde.skeleton, govde.bindMatrix);
         mushKur(M, ts, ustGeo(st), st);
+        kumasKur(ts);
+        ts.onBeforeRender = function (r) { var d = mushGuncelle(ts); kumasAdim(ts, d, r.info.render.frame); };
         M.ust[st] = ts;
       });
     }
@@ -540,7 +689,7 @@
     M.doku.needsUpdate = true;
     if (M.sacM) { M.sacM.parent.remove(M.sacM); M.sacM = null; }
     var ust = M.ust[kit.ust] ? kit.ust : '';
-    Object.keys(M.ust).forEach(function (st) { M.ust[st].visible = st === ust; });
+    Object.keys(M.ust).forEach(function (st) { M.ust[st].visible = st === ust; if (st === ust) M.ust[st].userData.kumas.ilk = true; });
     if (ust) { ustCiz(M.ustTuval, ust, kit.ustRenk || '#b9db2f', kit.no || 1); M.ustDoku.needsUpdate = true; }
     M.govde.geometry.setIndex(ust ? gizliIndeks(ust) : M.tamIx);
     if (G.sac[kit.sacStil]) { M.sacM = new T.Mesh(sacGeo(kit.sacStil), M.mat); M.sacM.castShadow = true; M.iskelet.kemik.bas.add(M.sacM); }

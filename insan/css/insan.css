@@ -15,6 +15,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9fb0c0;ma
 .dugmeler{display:flex;flex-wrap:wrap;gap:6px}
 .dugmeler button{background:#2c3641;color:#e6eaee;border:1px solid #3c4955;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
 .dugmeler button:hover{background:#354250}
+.dugmeler button.secili{background:#3d6f9a;border-color:#7fb3e0}
 .satir{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
 .satir>span{color:#c3ced8}
 .satir select{background:#2c3641;color:#e6eaee;border:1px solid #3c4955;border-radius:6px;padding:4px 6px;font:inherit}
