@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b2128;color:#e6eaee;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:row;overflow:hidden}
+#sahne{position:relative;flex:1;min-width:0;height:100%;touch-action:none}
+#c{display:block;width:100%;height:100%}
+#ust{position:absolute;left:12px;top:12px;display:flex;gap:8px}
+#ust select,#ust button{background:rgba(20,26,32,.82);color:#e6eaee;border:1px solid #3a4652;border-radius:8px;padding:7px 10px;font:inherit}
+#ust button.acik{background:#2f6fb0;border-color:#2f6fb0}
+#uyari{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(20,26,32,.88);border:1px solid #3a4652;border-radius:8px;padding:6px 12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#uyari.on{opacity:1}
+#panel{width:380px;height:100%;overflow-y:auto;background:#222a33;border-left:1px solid #313b46;padding:14px 16px 40px}
+h1{font-size:19px;margin:2px 0 6px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9fb0c0;margin:18px 0 8px}
+.not{color:#a9b6c3;font-size:13px;margin:0 0 4px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:6px}
+.dugmeler button{background:#2c3641;color:#e6eaee;border:1px solid #3c4955;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+.dugmeler button:hover{background:#354250}
+.satir{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
+.satir>span{color:#c3ced8}
+.satir select{background:#2c3641;color:#e6eaee;border:1px solid #3c4955;border-radius:6px;padding:4px 6px;font:inherit}
+.renkler{display:flex;gap:6px}
+.renkler button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.renkler button.secili{border-color:#fff}
+details{border:1px solid #313b46;border-radius:8px;margin:6px 0;background:#252e38}
+summary{cursor:pointer;padding:8px 10px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:#9fb0c0}
+details[open]>summary:after{content:"−"}
+.eklem{padding:6px 10px 8px;border-top:1px solid #313b46}
+.eklemBas{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.eklemBas b{font-size:13px;color:#dfe6ec;font-weight:600}
+.eklemBas button{background:none;border:1px solid #3c4955;color:#9fb0c0;border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer}
+.dof{margin:5px 0 2px}
+.dofUst{display:flex;justify-content:space-between;font-size:12px;color:#b4c1cd}
+.dofUst output{color:#fff;font-variant-numeric:tabular-nums}
+.dof input{width:100%;margin:3px 0 0;accent-color:#4f95d9}
+.dofAlt{display:flex;justify-content:space-between;font-size:11px;color:#7f8e9c}
+@media (max-width:760px){
+  body{flex-direction:column}
+  #sahne{flex:none;height:56vh}
+  #panel{width:100%;height:44vh;border-left:0;border-top:1px solid #313b46;padding:12px 16px 40px}
+}

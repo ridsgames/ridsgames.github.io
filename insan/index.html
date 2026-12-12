@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>İnsan modeli | RIDS Games</title>
+<meta name="theme-color" content="#1b2128">
+<link rel="stylesheet" href="css/insan.css?v=1">
+</head>
+<body>
+<div id="sahne"><canvas id="c"></canvas>
+  <div id="ust">
+    <select id="odak" aria-label="Kamera">
+      <option value="beden">Tüm beden</option>
+      <option value="bas">Baş</option>
+      <option value="elSol">Sol el</option>
+      <option value="elSag">Sağ el</option>
+      <option value="ayak">Ayaklar</option>
+    </select>
+    <button id="donBtn" type="button">Döndür</button>
+  </div>
+  <div id="uyari"></div>
+</div>
+<aside id="panel">
+  <h1>İnsan modeli</h1>
+  <p class="not">Her eklem gerçek insan sınırları içinde hareket eder. Kaydırıcıyı sınırın ötesine çekseniz de eklem orada durur.</p>
+  <h2>Hazır pozlar</h2>
+  <div id="pozlar" class="dugmeler"></div>
+  <h2>Görünüm</h2>
+  <div class="satir"><span>Ten</span><div id="tenler" class="renkler"></div></div>
+  <div class="satir"><span>Saç</span><div id="saclar" class="renkler"></div></div>
+  <div class="satir"><span>Saç şekli</span><select id="sacStil"><option value="kisa">Kısa</option><option value="yukari">Yukarı</option><option value="kivircik">Kıvırcık</option><option value="">Yok</option></select></div>
+  <div class="satir"><span>Şort</span><div id="sortlar" class="renkler"></div></div>
+  <div class="satir"><span>Göz kapağı</span><input id="kirp" type="range" min="0" max="1" step="0.25" value="0"></div>
+  <div class="satir"><label><input id="carpisma" type="checkbox" checked> Uzuvlar birbirine girmesin</label></div>
+  <div class="satir"><label><input id="ritim" type="checkbox" checked> Kol kalkınca omuz da kalksın</label></div>
+  <h2>Beden duruşu</h2>
+  <div id="legen"></div>
+  <h2>Eklemler</h2>
+  <div id="eklemler"></div>
+</aside>
+<script src="js/three.min.js?v=1"></script>
+<script src="js/insan.js?v=1"></script>
+<script src="js/insan-veri.js?v=1"></script>
+<script src="js/insan-model.js?v=1"></script>
+<script src="js/sayfa.js?v=1"></script>
+</body>
+</html>
