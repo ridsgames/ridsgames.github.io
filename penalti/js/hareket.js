@@ -814,6 +814,7 @@
         const kl = yumusak((s - 0.18) / 0.3) * (1 - yumusak((s - 0.75) / 0.25)); q[26 + jn] -= sd * 0.45 * kl; q[24 + jn] -= 0.25 * kl;
         if (alc > 0) { q[26 + jf] += sd * 0.42 * acik * alc; q[26 + jn] += sd * 0.32 * kl * alc; }
         { const sr = sd * 0.4 * sinir(1 - yuk / 0.6, 0, 1) * yumusak((s - 0.2) / 0.45); q[26] += sr; q[29] += sr; }
+        { const kb = yumusak((s - 0.5) / 0.5); q[24 + jf] -= 0.6 * kb; q[30 + jf] += 0.85 * kb; q[24 + jn] -= 0.3 * kb; q[30 + jn] += 0.55 * kb; }
         const yuklenme = 1 - yumusak(s / 0.2);
         q[24 + jn] += 0.2 * yuklenme; q[30 + jn] += 0.16 * yuklenme; q[24 + jf] -= 0.07 * yuklenme;
         q[3] += 0.07 * yuklenme; q[0] += 0.035 * yuklenme;
@@ -848,6 +849,7 @@
       } else if (K.durum === 'dus') {
         PN.yatisPozu(sd, q);
         if (K.tutuyor) { PN.sarilmaPozu(sd, 1.5, r); PN.karistir(q, r, 0.85, q); }
+        { const jt = sd > 0 ? 3 : 0, jb = 3 - jt; q[24 + jt] -= 1.0; q[30 + jt] += 1.3; q[24 + jb] -= 0.5; q[30 + jb] += 0.8; }
         const eo = 1 - yumusak((u - tDus * 0.5) / (tDus * 0.6)), eb = 1 - yumusak((u - tDus * 0.7) / (tDus * 0.45));
         q[2] -= sd * 0.05 * eo; q[5] += sd * 0.15 * eo; q[12 + (sd > 0 ? 0 : 3)] += 0.5 * eo;
         q[30] += 0.35 * eb; q[33] += 0.35 * eb;
@@ -872,7 +874,7 @@
         }
         {
           const c = yumusak(u / 0.45) * (K.tutuyor ? 0.7 : 1), jt = sd > 0 ? 3 : 0, jb = 3 - jt;
-          p[24 + jt] -= 1.25 * c; p[30 + jt] += 1.55 * c; p[24 + jb] -= 0.9 * c; p[30 + jb] += 1.3 * c;
+          p[24 + jt] -= 0.25 * c; p[30 + jt] += 0.25 * c; p[24 + jb] -= 0.4 * c; p[30 + jb] += 0.5 * c;
           p[3] += 0.3 * c; p[9] += 0.15 * c; p[0] += 0.15 * c;
           PN.sarilmaPozu(sd, 1.5, r);
           for (let jj = 0; jj < 6; jj += 3) { const kw = (jj === jt ? 0.75 : 0.15) * c; for (let i = 0; i < 3; i++) { p[12 + jj + i] = lerp(p[12 + jj + i], r[12 + jj + i], kw); p[18 + jj + i] = lerp(p[18 + jj + i], r[18 + jj + i], kw); } }
