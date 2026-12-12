@@ -17,9 +17,13 @@
   PN.sinir = sinir; PN.aciKaristir = aciKaristir;
 
   const DIZ_KURTAR = PN.pz({ govde: [0.7, 0, 0], boyun: [-0.2, 0, 0], bas: [-0.3, 0, 0], kolSol: [-1.05, 0, 0.22], kolSag: [-1.05, 0, -0.22], onSol: [-0.2, 0, 0], onSag: [-0.2, 0, 0], uySol: [-0.25, 0, 0.12], uySag: [-0.25, 0, -0.12], baSol: [1.75, 0, 0], baSag: [1.75, 0, 0], aySol: [0.6, 0, -0.12], aySag: [0.6, 0, 0.12] });
-  const KALK0 = PN.pz({ kalca: [0.1, 0, -1.3], govde: [0.35, 0, 0.1], boyun: [0, 0, 0.1], bas: [-0.1, 0.2, 0.2], kolSol: [-1.5, 0, 0.2], kolSag: [-1.0, 0, -0.6], onSol: [-1.3, 0, 0], onSag: [-0.9, 0, 0], uySol: [-1.0, 0, 0.1], uySag: [-1.1, 0, -0.05], baSol: [1.7, 0, 0], baSag: [1.6, 0, 0], aySol: [0.4, 0, 0], aySag: [0.4, 0, 0] });
-  const KALK1 = PN.pz({ kalca: [0.15, 0, -0.5], govde: [0.55, 0, 0.3], boyun: [0, 0, 0.1], bas: [-0.3, 0.15, 0.1], kolSol: [-0.6, 0, 0.42], kolSag: [-0.8, 0, -0.18], onSol: [-0.1, 0, 0], onSag: [-0.45, 0, 0], uySol: [-0.55, 0, 0.3], uySag: [-0.85, 0, -0.1], baSol: [2.0, 0, 0], baSag: [1.9, 0, 0], aySol: [0.6, 0, 0], aySag: [0.5, 0, 0] });
-  const KALK2 = PN.pz({ kalca: [0.05, 0, -0.08], govde: [0.4, 0, 0.05], bas: [-0.2, 0, 0], kolSol: [-0.3, 0, 0.18], kolSag: [-0.55, 0, -0.12], onSol: [-0.3, 0, 0], onSag: [-0.9, 0, 0], uySol: [0.1, 0, 0.12], uySag: [-1.5, 0, -0.08], baSol: [1.95, 0, 0], baSag: [1.55, 0, 0], aySol: [0.65, 0, 0], aySag: [-0.05, 0, 0] });
+  const KALK0 = PN.pz({ kalca: [0.2, 0, -0.9], govde: [0.3, 0, -0.35], bas: [-0.2, 0, 0.4], kolSol: [-0.3, 0, 0.25], kolSag: [-0.9, 0, 0.5], onSol: [-0.15, 0, 0], onSag: [-0.3, 0, 0], uySol: [-1.0, 0, 0.1], uySag: [-0.9, 0, -0.1], baSol: [2.0, 0, 0], baSag: [1.9, 0, 0], aySol: [0.5, 0, 0], aySag: [0.5, 0, 0] });
+  const KALK1 = PN.pz({ kalca: [0.35, 0, -0.2], govde: [0.85, 0, -0.1], bas: [-0.6, 0, 0.1], kolSol: [-0.9, 0, 0.15], kolSag: [-0.9, 0, -0.15], onSol: [-0.1, 0, 0], onSag: [-0.1, 0, 0], uySol: [-0.35, 0, 0.12], uySag: [-0.35, 0, -0.12], baSol: [1.85, 0, 0], baSag: [1.85, 0, 0], aySol: [0.55, 0, 0], aySag: [0.55, 0, 0] });
+  const KALK2 = PN.pz({ govde: [0.12, 0, 0], bas: [-0.05, 0, 0], kolSol: [0, 0, 0.18], kolSag: [0, 0, -0.18], onSol: [-0.35, 0, 0], onSag: [-0.35, 0, 0], uySol: [0.05, 0, 0.12], uySag: [0.05, 0, -0.12], baSol: [1.65, 0, 0], baSag: [1.65, 0, 0], aySol: [0.5, 0, 0], aySag: [0.5, 0, 0] });
+  const KALK3 = PN.pz({ govde: [0.2, 0, 0], bas: [-0.1, 0, 0], kolSol: [-0.1, 0, 0.15], kolSag: [-0.1, 0, -0.15], onSol: [-0.4, 0, 0], onSag: [-0.4, 0, 0], uySol: [0.15, 0, 0.1], uySag: [-1.5, 0, -0.08], baSol: [1.75, 0, 0], baSag: [1.55, 0, 0], aySol: [-0.6, 0, 0], aySag: [0, 0, 0] });
+  const KALK4 = PN.pz({ govde: [0.15, 0, 0], bas: [-0.08, 0, 0], kolSol: [-0.05, 0, 0.16], kolSag: [-0.05, 0, -0.16], onSol: [-0.4, 0, 0], onSag: [-0.4, 0, 0], uySol: [0.1, 0, 0.11], uySag: [-0.85, 0, -0.1], baSol: [1.7, 0, 0], baSag: [2.45, 0, 0], aySol: [0, 0, 0], aySag: [0.45, 0, 0] });
+  const KALK5 = PN.pz({ govde: [0.25, 0, 0], bas: [-0.1, 0, 0], kolSol: [-0.1, 0, 0.15], kolSag: [0.05, 0, -0.15], onSol: [-0.4, 0, 0], onSag: [-0.4, 0, 0], uySol: [0.3, 0, 0.08], uySag: [-1.1, 0, -0.06], baSol: [0.8, 0, 0], baSag: [1.2, 0, 0], aySol: [-0.3, 0, 0], aySag: [-0.1, 0, 0] });
+  const KALKL = [KALK0, KALK1, KALK2, KALK4, KALK3, KALK5];
 
   const CIFT = [['kolSol', 'kolSag'], ['onSol', 'onSag'], ['uySol', 'uySag'], ['baSol', 'baSag'], ['aySol', 'aySag'], ['omuzSol', 'omuzSag'], ['elSol', 'elSag'], ['parmakSol', 'parmakSag']];
   const TEK = ['kalca', 'govde', 'boyun', 'bas', 'gogus'];
@@ -189,7 +193,7 @@
       B.coz(fk2, p);
       return c - m;
     };
-    B.zemin = function () {
+    B.zemin = function (ayaksiz) {
       const c = O.kapsuller();
       let m = 9;
       for (let i = 0; i < c.length; i++) {
@@ -197,6 +201,7 @@
         const y = Math.min(c[i].a.y, c[i].b.y) - c[i].r;
         if (y < m) m = y;
       }
+      if (ayaksiz) return m;
       const a = O.ayakAlt();
       return a < m ? a : m;
     };
@@ -491,11 +496,11 @@
   PN.Kaleci = function (O) {
     const K = { durum: 'bekle', t: 0, tutuyor: false, hiz: 1, hizli: 0.7, erisim: 1.7 };
     const kok = O.kok, BK = Bacak(O);
-    const p = PN.yeniPoz(), q = PN.yeniPoz(), r = PN.yeniPoz(), bas0 = PN.yeniPoz(), K0m = PN.yeniPoz(), K1m = PN.yeniPoz(), K2m = PN.yeniPoz();
+    const p = PN.yeniPoz(), q = PN.yeniPoz(), r = PN.yeniPoz(), bas0 = PN.yeniPoz(), K0m = PN.yeniPoz(), K1m = PN.yeniPoz(), K2m = PN.yeniPoz(), K3m = PN.yeniPoz(), Km = [K0m, K1m, K2m, PN.yeniPoz(), K3m, PN.yeniPoz()];
     const H0 = new T.Vector3(), He = new T.Vector3(), Hd = new T.Vector3(), Hs = new T.Vector3(), hed = new T.Vector3(), Ks = new T.Vector3();
     const fs = [ayak(0, 0, 0), ayak(0, 0, 0)], dur = [ayak(0, 0, 0), ayak(0, 0, 0)], f0 = [ayak(0, 0, 0), ayak(0, 0, 0)];
     let x0 = 0, z0 = 0.25, sd = 1, the = 1.2, Te = 0.4, tur = 'dalis', yuk = 0.5, ziplaH = 0.3, hz = 0, hzT = -1, tepki = '';
-    let alc = 0, sp = 0.3, tc = 0.09, vyE = 0, kay = 0, tDus = 0.4, hBas = 0.8, hR = 0.9, tk = 0.22, tIn = 9, vIn = 0, yIn = 0, dusY = 0;
+    let alc = 0, sp = 0.3, tc = 0.09, vyE = 0, kay = 0, tDus = 0.4, hBas = 0.8, hR = 0.9, tk = 0.22, tIn = 9, vIn = 0, yIn = 0, dusY = 0, dY0 = 0, kcS = 0;
     let plan = [null, null], kTr = null, yakala = false;
     const yay = Yay(O, YAY_KAL);
     let uz = null, uzT = 0, uzK = 0, uzW = 0, uzL = -1, uzDur = false, ux = 0, uh = 0, uzLD = '', tkT = -1, tkS = 0;
@@ -629,10 +634,10 @@
       kok.position.set(H.x - poz[42], H.y - KY - poz[43], H.z - poz[44]); kok.rotation.y = 0;
       O.poz(poz); kok.updateMatrixWorld(true);
     }
-    function yereKoy(x, z) {
+    function yereKoy(x, z, ayaksiz) {
       kok.position.set(x, 0, z); kok.rotation.y = 0;
       O.poz(p); kok.updateMatrixWorld(true);
-      kok.position.y = -BK.zemin(); kok.updateMatrixWorld(true);
+      kok.position.y = -BK.zemin(ayaksiz); kok.updateMatrixWorld(true);
     }
     function ayaktaGec(x, z) {
       K.durum = 'ayakta'; K.t = 0; bas0.set(p);
@@ -844,7 +849,7 @@
           avucHizala(li, AV.set(sd * 0.35, yuk > 0.5 ? 0.35 : 0.1, 1).normalize(), ah);
           avucHizala(1 - li, AV.set(0, 0.25, 1).normalize(), ah * 0.8);
         }
-        if (u >= Te) { K.durum = 'dus'; K.t = 0; bas0.set(p); Hs.copy(Hd); dusY = 0; }
+        if (u >= Te) { K.durum = 'dus'; K.t = 0; bas0.set(p); Hs.copy(Hd); dusY = 0; dY0 = 0; kcS = 0; }
       } else if (K.durum === 'dus') {
         PN.yatisPozu(sd, q);
         if (K.tutuyor) { PN.sarilmaPozu(sd, 1.5, r); PN.karistir(q, r, 0.85, q); }
@@ -859,7 +864,15 @@
         Hd.set(Hs.x + kay * (1 - (1 - s) * (1 - s)), Hs.y + vyE * u - 4.9 * u * u, Hs.z + 0.08 * s);
         kalcaKoy(Hd, p);
         const m = BK.zemin();
-        if (m < 0) { kok.position.y -= m; kok.updateMatrixWorld(true); dusY = 1; }
+        if (m < 0) { kok.position.y -= m; kok.updateMatrixWorld(true); if (!dusY) dY0 = u; dusY = 1; }
+        if (dusY || u > tDus * 0.7) {
+          const jt = sd > 0 ? 3 : 0, jb = 3 - jt;
+          kcS = yumusak((u - Math.min(dusY ? dY0 : u, tDus * 0.7)) / 0.25) * (K.tutuyor ? 0.7 : 1);
+          p[24 + jt] -= 1.25 * kcS; p[30 + jt] += 1.55 * kcS; p[24 + jb] -= 0.9 * kcS; p[30 + jb] += 1.3 * kcS;
+          O.poz(p); kok.updateMatrixWorld(true);
+          const m2 = BK.zemin();
+          if (m2 < 0) { kok.position.y -= m2; kok.updateMatrixWorld(true); }
+        }
         if (u >= tDus * 1.15 && (dusY || u > tDus * 2)) { K.durum = 'yat'; K.t = 0; bas0.set(p); Ks.copy(kok.position); }
       } else if (K.durum === 'yat') {
         p.set(bas0);
@@ -871,8 +884,8 @@
           p[3] += 0.18 * w; p[9] -= 0.25 * w;
         }
         {
-          const c = yumusak(u / 0.45) * (K.tutuyor ? 0.7 : 1), jt = sd > 0 ? 3 : 0, jb = 3 - jt;
-          p[24 + jt] -= 1.25 * c; p[30 + jt] += 1.55 * c; p[24 + jb] -= 0.9 * c; p[30 + jb] += 1.3 * c;
+          const cm = K.tutuyor ? 0.7 : 1, c = kcS + (cm - kcS) * yumusak(u / 0.3), e = c - kcS, jt = sd > 0 ? 3 : 0, jb = 3 - jt;
+          p[24 + jt] -= 1.25 * e; p[30 + jt] += 1.55 * e; p[24 + jb] -= 0.9 * e; p[30 + jb] += 1.3 * e;
           p[3] += 0.3 * c; p[9] += 0.15 * c; p[0] += 0.15 * c;
           PN.sarilmaPozu(sd, 1.5, r);
           for (let jj = 0; jj < 6; jj += 3) { const kw = (jj === jt ? 0.75 : 0.15) * c; for (let i = 0; i < 3; i++) { p[12 + jj + i] = lerp(p[12 + jj + i], r[12 + jj + i], kw); p[18 + jj + i] = lerp(p[18 + jj + i], r[18 + jj + i], kw); } }
@@ -880,37 +893,37 @@
         if (K.tutuyor) p[3] += 0.04 * Math.sin(u * 3);
         p[4] += 0.01 * Math.sin(u * 2.4);
         yereKoy(Ks.x, Ks.z);
-        if (u > (K.tutuyor ? 9 : 0.7)) {
+        if (u > (K.tutuyor ? 9 : 0.5)) {
           K.durum = 'kalk'; K.t = 0; yakala = false;
-          if (sd > 0) { K0m.set(KALK0); K1m.set(KALK1); K2m.set(KALK2); } else { aynala(KALK0, K0m); aynala(KALK1, K1m); aynala(KALK2, K2m); }
+          for (let i = 0; i < 6; i++) { if (sd > 0) Km[i].set(KALKL[i]); else aynala(KALKL[i], Km[i]); }
           r.set(p);
-          kTr = PN.Iz([[0, r], [0.3, K0m], [0.6, K1m], [0.92, K2m], [1.25, POZ.dik]]);
+          kTr = PN.Iz([[0, r], [0.4, Km[0]], [0.75, Km[1]], [1.05, Km[2]], [1.22, Km[3]], [1.4, Km[4]], [1.75, Km[5]], [2.1, POZ.dik]]);
         }
       } else if (K.durum === 'kalk') {
         kTr(u, p);
         let hx = Ks.x, hzz = Ks.z;
-        if (yakala) { const w = yumusak((u - 0.62) / 0.5); hx = lerp(Ks.x, Hs.x, w); hzz = lerp(Ks.z, Hs.z, w); }
-        yereKoy(hx, hzz);
-        if (u >= 0.62 && !yakala) {
+        if (yakala) { const w = yumusak((u - 1.7) / 0.4); hx = lerp(Ks.x, Hs.x, w); hzz = lerp(Ks.z, Hs.z, w); }
+        yereKoy(hx, hzz, u > 1.05 && u < 1.4);
+        if (u >= 1.4 && !yakala) {
           yakala = true;
           const jo = sd > 0 ? 1 : 0, ja = 1 - jo;
           const on = BK.olc(jo, ayak(0, 0, 0)), ar = BK.olc(ja, ayak(0, 0, 0));
           const th0 = Math.max(0, on.th); on.y = 0; on.th = 0; on.tb = 0; on.yuk = 1; on.psi = jo ? -0.1 : 0.1;
           const ds = ayak(on.x + sd * 0.27, on.z, ja ? -0.1 : 0.1);
-          const ars = st(ar, Math.max(0, ar.th), Math.max(0, ar.y));
+          const arT = st(ar, sinir(ar.th, 0, 1.2), 0); arT.yuk = 1;
           plan[jo] = [yer(u, 99, on, [0.3, th0])];
-          plan[ja] = [hava(0.7, 1.05, ars, st(ds, 0), 0.08, [0, 1, 0, 0.45]), yer(1.05, 99, ds)];
+          plan[ja] = [yer(u, 1.75, arT, null, [1.45, 1.75, 0.9]), hava(1.75, 2.05, st(arT, 0.9, 0), st(ds, 0), 0.05), yer(2.05, 99, ds)];
           Hs.set((on.x + ds.x) * 0.5, 0, (on.z + ds.z) * 0.5 + 0.03);
         }
         if (yakala) {
           ayakOku(plan[0], u, fs[0]); ayakOku(plan[1], u, fs[1]);
-          const w = yumusak((u - 0.62) / 0.12);
+          const w = yumusak((u - 1.4) / 0.15);
           fs[0].w *= w; fs[1].w *= w;
           BK.dusur(fs, p);
           BK.coz(fs, p);
         }
-        if (u >= 1.25) {
-          ayakOku(plan[0], 2, fs[0]); ayakOku(plan[1], 2, fs[1]);
+        if (u >= 2.12) {
+          ayakOku(plan[0], 3, fs[0]); ayakOku(plan[1], 3, fs[1]);
           ayaktaGec(hx, hzz);
         }
       } else if (K.durum === 'ayakta') {
