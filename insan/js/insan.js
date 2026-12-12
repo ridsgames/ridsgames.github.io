@@ -18,7 +18,7 @@
 
   var V = function (x, y, z) { return new T.Vector3(x, y, z); };
   var EX = V(1, 0, 0), EY = V(0, 1, 0), EZ = V(0, 0, 1);
-  var _v1 = V(), _v2 = V(), _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion();
+  var _v1 = V(), _v2 = V(), _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion(), _qb = new T.Quaternion(), _ka = V(), _kb = V();
 
   function qEksen(ax, derece, out) { return (out || new T.Quaternion()).setFromAxisAngle(ax, derece * D); }
   function qUs(x, y, z, out) {
@@ -575,7 +575,7 @@
     I.itme = true;
     I.kaps = [];
     I.kok.updateMatrixWorld(true);
-    KAPSUL.forEach(function (k) {
+    (veri.kapsul || KAPSUL).forEach(function (k) {
       var b = I.kemik[k[1]], ters = new T.Matrix4().copy(b.matrixWorld).invert(), pa, pb;
       if (k[5] === 2) {
         var cocuk = k[1].replace(/\d/, String(k[3] + 1));
@@ -816,6 +816,15 @@
       while (tw < ref - 180) tw += 360;
       while (tw > ref + 180) tw -= 360;
       qEksen(EY, -tw / 2, k['kolUst' + y].quaternion);
+      var ob = k['omuzBasi' + y], bq = I.veri.bag['kol' + y];
+      if (ob && bq) {
+        _qb.fromArray(bq);
+        _ka.set(0, 1, 0).applyQuaternion(_qb);
+        _kb.set(0, 1, 0).applyQuaternion(k['kol' + y].quaternion);
+        _q1.setFromUnitVectors(_ka, _kb);
+        _q3.identity().slerp(_q1, 0.5);
+        ob.quaternion.copy(_q3).multiply(_qb);
+      }
       var th = burguAci(k['uy' + y].quaternion, EY);
       qEksen(EY, -th / 2, k['uyUst' + y].quaternion);
     });

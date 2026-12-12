@@ -7,6 +7,7 @@
   var HV0 = G.hv[0], HV1 = G.hv[1], BV0 = G.bv[0], BV1 = G.bv[1];
   var HUC = Object.assign({ kirpik: 19, bebek: 20, kapakAlt: 21, dudak: 22 }, G.hucre);
   var ORTAK = { sac: {} };
+  var GR = G.gozR || 0.0125, GK = GR / 0.0125;
 
   function coz(s, Tur) {
     var b = atob(s), n = b.length, u = new Uint8Array(n);
@@ -129,19 +130,19 @@
   }
   function gozKureGeo() {
     if (ORTAK.gozKure) return ORTAK.gozKure;
-    var p = parca(), y = -0.0005, z = -0.001;
-    kure(p, 0, y, z, 0.0125, 1, HUC.gozBeyaz);
-    kure(p, 0, y, z + 0.0106, 0.0062, 0.45, HUC.gozIris);
-    kure(p, 0, y, z + 0.0128, 0.0024, 0.35, HUC.bebek);
+    var p = parca(), y = -0.0005 * GK, z = -0.001 * GK;
+    kure(p, 0, y, z, GR, 1, HUC.gozBeyaz);
+    kure(p, 0, y, z + 0.0106 * GK, 0.0062 * GK, 0.45, HUC.gozIris);
+    kure(p, 0, y, z + 0.0128 * GK, 0.0024 * GK, 0.35, HUC.bebek);
     ORTAK.gozKure = parcaGeo(p);
     return ORTAK.gozKure;
   }
   function kapakGeo(acik) {
-    var p = parca(), b = 1.6 - 0.75 * (1 - acik), a = 1.6 + 0.35 * (1 - acik);
+    var p = parca(), b = 1.6 + 0.45 * (1 - acik), a = 1.6 - 0.23 * (1 - acik);
     [1, -1].forEach(function (s) {
-      var o = G.goz[s > 0 ? 'Sol' : 'Sag'], x = o[0], y = o[1] - 0.0005, z = o[2] - 0.001;
-      kapak(p, x, y, z, 0.0147, 0.0127, 0, b, HUC.ten, HUC.kirpik, true, -0.3);
-      kapak(p, x, y, z, 0.0142, 0.0127, a, Math.PI, HUC.ten, HUC.kapakAlt, false, 0.38);
+      var o = G.goz[s > 0 ? 'Sol' : 'Sag'], x = o[0], y = o[1] - 0.0005 * GK, z = o[2] - 0.001 * GK;
+      kapak(p, x, y, z, 0.0147 * GK, 0.0127 * GK, 0, b, HUC.ten, HUC.kirpik, true, -0.3);
+      kapak(p, x, y, z, 0.0142 * GK, 0.0127 * GK, a, Math.PI, HUC.ten, HUC.kapakAlt, false, 0.38);
     });
     return parcaGeo(p);
   }
@@ -220,7 +221,7 @@
     g.fillStyle = css(C.dudak);
     g.beginPath(); g.moveTo(mx - dx, my); g.quadraticCurveTo(mx - dx * 0.5, my - 3.8, mx, my - 2.7); g.quadraticCurveTo(mx + dx * 0.5, my - 3.8, mx + dx, my);
     g.quadraticCurveTo(mx + dx * 0.4, my + 4.4, mx, my + 4.4); g.quadraticCurveTo(mx - dx * 0.4, my + 4.4, mx - dx, my); g.fill();
-    g.strokeStyle = 'rgba(52,16,14,0.92)'; g.lineWidth = 1.5;
+    g.strokeStyle = G.gozR ? 'rgba(70,24,20,0.6)' : 'rgba(52,16,14,0.92)'; g.lineWidth = G.gozR ? 0.6 : 1.5;
     g.beginPath(); g.moveTo(mx - dx * 0.95, my); g.quadraticCurveTo(mx, my + 0.8, mx + dx * 0.95, my); g.stroke();
   }
 
@@ -273,13 +274,14 @@
     I.kok.updateMatrixWorld(true);
     govde.bind(new T.Skeleton(I.liste), govde.matrixWorld);
     var K = I.kemik;
-    var agiz = new T.Mesh(agizIcGeo(), mat); K.bas.add(agiz);
+    if (G.ofs[1]) { var agiz = new T.Mesh(agizIcGeo(), mat); K.bas.add(agiz); }
     M.gozler = [];
     ['Sol', 'Sag'].forEach(function (y) { var m = new T.Mesh(gozKureGeo(), mat); K['goz' + y].add(m); M.gozler.push(m); });
     M.kapakGeo = [];
     for (var i = 0; i <= 4; i++) M.kapakGeo.push(kapakGeo(1 - i / 4));
     M.kapak = new T.Mesh(M.kapakGeo[0], mat); K.bas.add(M.kapak);
-    var ku = new T.Mesh(kulakGeo(), mat); ku.castShadow = true; K.bas.add(ku);
+    M.kapak.visible = !G.gozR;
+    if (G.kulak) { var ku = new T.Mesh(kulakGeo(), mat); ku.castShadow = true; K.bas.add(ku); }
     M.sacM = null;
     I.guncelle();
     M.giydir(Object.assign({}, INSAN.VARSAYILAN, ayar.kit || {}));
@@ -296,5 +298,6 @@
   MP.kirp = function (v) {
     var i = Math.max(0, Math.min(4, Math.round(v * 4)));
     this.kapak.geometry = this.kapakGeo[i];
+    this.kapak.visible = !G.gozR || i > 0;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

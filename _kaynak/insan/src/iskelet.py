@@ -43,6 +43,7 @@ def kemikler():
     for y, s in YANLAR:
         K += [('koprucuk' + y, 'gogus', (s * 0.025, 0.13, 0.09)),
               ('kol' + y, 'koprucuk' + y, (s * 0.155, -0.005, -0.055)),
+              ('omuzBasi' + y, 'koprucuk' + y, (s * 0.155, -0.005, -0.055)),
               ('kolUst' + y, 'kol' + y, (0, 0, 0)),
               ('on' + y, 'kol' + y, (0, -0.30, 0)),
               ('onBurgu' + y, 'on' + y, (0, -0.13, 0)),
@@ -77,6 +78,7 @@ def bagPoz():
     P = {}
     for y, s in YANLAR:
         P['kol' + y] = Rz(s * D(45))
+        P['omuzBasi' + y] = Rz(s * D(45))
         P['uy' + y] = Rz(s * D(4))
         P['ay' + y] = Rz(-s * D(4))
         P['isaret1' + y] = Rx(-D(8))

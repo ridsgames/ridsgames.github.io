@@ -41,6 +41,8 @@
   var ODAK = {
     beden: { uzak: 4.3, kemik: null, nokta: [0, 0.9, 0] },
     bas: { uzak: 0.75, kemik: 'bas', ek: [0, 0.07, 0.02] },
+    omuzSol: { uzak: 0.85, kemik: 'kolSol', ek: [0, -0.04, 0] },
+    omuzSag: { uzak: 0.85, kemik: 'kolSag', ek: [0, -0.04, 0] },
     elSol: { uzak: 0.5, kemik: 'elSol', ek: [0, -0.05, 0] },
     elSag: { uzak: 0.5, kemik: 'elSag', ek: [0, -0.05, 0] },
     ayak: { uzak: 1.1, kemik: null, nokta: [0, 0.1, 0.06] }
@@ -339,5 +341,5 @@
     requestAnimationFrame(kare);
   }
   requestAnimationFrame(kare);
-  window.INSAN_SAYFA = { M: M, I: I, kam: kam, legenAyarla: legenAyarla, zemineOturt: zemineOturt, degisti: degisti };
+  window.INSAN_SAYFA = { ODAK: ODAK, M: M, I: I, kam: kam, legenAyarla: legenAyarla, zemineOturt: zemineOturt, degisti: degisti };
 })();
