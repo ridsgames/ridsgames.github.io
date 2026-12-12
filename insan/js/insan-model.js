@@ -175,7 +175,11 @@
     g.attributes.dzM.needsUpdate = true;
     var nb = govde.skeleton.bones.length;
     govde.userData.mush = { D: D, nb: nb, son: new Float32Array(govde.skeleton.boneMatrices.length), C: new Float32Array(nb * 16), L: new Float32Array(D.na * 3), Ld: new Float32Array(D.na * 3), dq: new Float32Array(nb * 8), dqs: true, F: new Float32Array(D.na * 3), m4: new T.Matrix4(), m5: new T.Matrix4() };
-    govde.onBeforeRender = function () { mushGuncelle(govde); };
+    govde.onBeforeRender = function (r) { if (!atla(M, r)) mushGuncelle(govde); };
+  }
+  function atla(M, r) {
+    var n = M.kareAtla;
+    return n > 1 && r && r.info && (r.info.render.frame + (M.kareFaz || 0)) % n !== 0;
   }
   function mushGuncelle(govde) {
     var sk = govde.skeleton, bm = sk.boneMatrices, Z = govde.userData.mush, D = Z.D, i, j, k;
@@ -309,7 +313,7 @@
     return ORTAK[ak];
   }
   var SAR_IT = 16;
-  function sarGuncelle(ts, govde, st) {
+  function sarGuncelle(ts, govde, st, sarIt) {
     var bdegisti = mushGuncelle(govde);
     var Z = ts.userData.mush, GZ = govde.userData.mush;
     if (!Z.sar) {
@@ -387,7 +391,7 @@
     var Q = ts.userData.kumas, A1 = Z.dzA, A2 = Z.dzB;
     if (Q) {
       var KB = Q.KB, KL = Q.KL;
-      for (var it = 0; it < SAR_IT; it++) {
+      for (var it = 0, itN = sarIt === undefined ? SAR_IT : sarIt; it < itN; it++) {
         for (i = 0; i < n; i++) {
           var b0 = KB[i], b1 = KB[i + 1], ax = 0, ay = 0, az = 0, i3 = i * 3;
           if (b1 === b0) { A2[i3] = A1[i3]; A2[i3 + 1] = A1[i3 + 1]; A2[i3 + 2] = A1[i3 + 2]; continue; }
@@ -398,6 +402,7 @@
         var tt = A1; A1 = A2; A2 = tt;
       }
     }
+    if (Q) { ikizOrtala(A1, Q); ikizOrtala(dn, Q); }
     dz.set(A1);
     g.attributes.duzelt.needsUpdate = true;
     g.attributes.duzN.needsUpdate = true;
@@ -481,12 +486,33 @@
     var kume = [];
     for (i = 0; i < n; i++) kume.push({});
     for (f = 0; f < ix.length; f += 3) for (j = 0; j < 3; j++) { var va = ix[f + j], vb = ix[f + (j + 1) % 3]; kume[va][vb] = 1; kume[vb][va] = 1; }
+    var esk = {}, IG = [];
+    for (i = 0; i < n; i++) { var ak = Math.round(p[i * 3] * 1e5) + ',' + Math.round(p[i * 3 + 1] * 1e5) + ',' + Math.round(p[i * 3 + 2] * 1e5); (esk[ak] = esk[ak] || []).push(i); }
+    Object.keys(esk).forEach(function (x) { if (esk[x].length > 1) IG.push(esk[x]); });
+    var IB = new Int32Array(IG.length + 1), IL = [];
+    IG.forEach(function (gr, q) {
+      IB[q] = IL.length;
+      var bir = {};
+      gr.forEach(function (v) { IL.push(v); Object.keys(kume[v]).forEach(function (x) { bir[x] = 1; }); });
+      gr.forEach(function (v) { kume[v] = Object.assign({}, bir); delete kume[v][v]; });
+    });
+    IB[IG.length] = IL.length;
     var KB = new Int32Array(n + 1), KL = [];
     for (i = 0; i < n; i++) { KB[i] = KL.length; Object.keys(kume[i]).forEach(function (x) { KL.push(+x); }); }
     KB[n] = KL.length;
     g.setAttribute('sallan', new T.BufferAttribute(new Float32Array(n * 3), 3));
     ts.userData.kumas = { n: n, S: S, K: K, Cd: Cd, Tl: new Float32Array(n * 3), Nl: new Float32Array(n * 3), X: new Float32Array(n * 3), Vh: new Float32Array(n * 3),
-      ilk: true, kare: -1, zaman: 0, uyku: false, Mw: new T.Matrix4(), Mi: new T.Matrix4(), son: new Float32Array(16), p0: p, n0: ns, KB: KB, KL: new Int32Array(KL), D: new Float32Array(n * 3), D2: new Float32Array(n * 3) };
+      ilk: true, kare: -1, zaman: 0, uyku: false, Mw: new T.Matrix4(), Mi: new T.Matrix4(), son: new Float32Array(16), p0: p, n0: ns, KB: KB, KL: new Int32Array(KL), IB: IB, IL: new Int32Array(IL), D: new Float32Array(n * 3), D2: new Float32Array(n * 3) };
+  }
+  function ikizOrtala(A, Q) {
+    var IB = Q.IB, IL = Q.IL, ng = IB.length - 1;
+    for (var q = 0; q < ng; q++) {
+      var b0 = IB[q], b1 = IB[q + 1], x = 0, y = 0, z = 0, k, o;
+      for (k = b0; k < b1; k++) { o = IL[k] * 3; x += A[o]; y += A[o + 1]; z += A[o + 2]; }
+      var m = 1 / (b1 - b0);
+      x *= m; y *= m; z *= m;
+      for (k = b0; k < b1; k++) { o = IL[k] * 3; A[o] = x; A[o + 1] = y; A[o + 2] = z; }
+    }
   }
   function kumasHedef(ts) {
     var Q = ts.userData.kumas, C = ts.userData.mush.C, g = ts.geometry, p = Q.p0, nr = Q.n0, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
@@ -562,6 +588,7 @@
       }
       var tt = A1; A1 = A2; A2 = tt;
     }
+    ikizOrtala(A1, Q);
     for (i = 0; i < Q.n; i++) {
       var j3 = i * 3, ex = A1[j3], ey = A1[j3 + 1], ez = A1[j3 + 2];
       sl[j3] = mi[0] * ex + mi[4] * ey + mi[8] * ez;
@@ -1032,6 +1059,9 @@
   INSAN.Model = function (ayar) {
     var M = this;
     ayar = ayar || {};
+    M.sarIt = ayar.sarIt;
+    M.kareAtla = ayar.kareAtla || 1;
+    M.kareFaz = ayar.kareFaz || 0;
     var I = M.iskelet = new INSAN.Iskelet(G.iskelet);
     M.kok = I.kok;
     var tuval = document.createElement('canvas');
@@ -1083,7 +1113,7 @@
         ts.bind(govde.skeleton, govde.bindMatrix);
         mushKur(M, ts, ustGeo(st), st);
         kumasKur(ts, alt);
-        ts.onBeforeRender = function (r) { var d = sarGuncelle(ts, govde, st); kumasAdim(ts, d, r.info.render.frame); };
+        ts.onBeforeRender = function (r) { if (atla(M, r)) return; var d = sarGuncelle(ts, govde, st, M.sarIt); kumasAdim(ts, d, r.info.render.frame); };
         (alt ? M.alt : M.ust)[st] = ts;
       });
     }
