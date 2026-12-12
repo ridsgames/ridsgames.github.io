@@ -419,7 +419,7 @@
       .replace('transformed += duzelt;', 'transformed += duzelt + sallan;\nvBant = bant;\nvBagU = position;');
     sh.fragmentShader = sh.fragmentShader
       .replace('void main() {', 'varying float vBant;\nvarying vec3 vBagU;\nvoid main() {')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nif (vBant > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(0.992, 0.992)).rgb, clamp(vBant, 0.0, 1.0));');
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat bnt = 1.0 - smoothstep(0.009, 0.0115, vBant);\nif (bnt > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(0.992, 0.992)).rgb, bnt);');
   }
   function bolgeYama(sh, U) {
     sh.uniforms.bolgeA = U.bolgeA; sh.uniforms.bilekP = U.bilekP; sh.uniforms.bilekY = U.bilekY;
@@ -668,12 +668,53 @@
     for (i = 0; i < n * 4; i++) w[i] = a[i] / 255;
     for (i = 0; i < n * 2; i++) uv[i] = tt[i] / 32767;
     for (i = 0; i < n; i++) { var t = kn[i] ? kf : 1; c[i * 3] = t; c[i * 3 + 1] = t; c[i * 3 + 2] = t; }
-    var g = geoYap(v, coz(d.i, Uint16Array), uv);
+    var ix = coz(d.i, Uint16Array), sj = coz(d.j, Uint8Array), ek = [], es = {}, f, q;
+    for (f = 0; f < ix.length; f += 3) {
+      var u0 = uv[ix[f] * 2], u1 = uv[ix[f + 1] * 2], u2 = uv[ix[f + 2] * 2];
+      if (Math.max(u0, u1, u2) - Math.min(u0, u1, u2) < 0.25) continue;
+      var on = v[ix[f] * 3 + 2] + v[ix[f + 1] * 3 + 2] + v[ix[f + 2] * 3 + 2] > 0;
+      for (q = 0; q < 3; q++) {
+        var o = ix[f + q], uo = uv[o * 2];
+        if (on ? uo <= 0.5 : uo >= 0.5) continue;
+        var ak2 = o + (on ? 'o' : 'a');
+        if (es[ak2] === undefined) { es[ak2] = n + ek.length; ek.push([o, on]); }
+        ix[f + q] = es[ak2];
+      }
+    }
+    if (ek.length) {
+      var n2 = n + ek.length, v2 = new Int16Array(n2 * 3), w2 = new Float32Array(n2 * 4), c2 = new Float32Array(n2 * 3), uv2 = new Float32Array(n2 * 2), kn2 = new Uint8Array(n2), sj2 = new Uint8Array(n2 * 4);
+      v2.set(v); w2.set(w); c2.set(c); uv2.set(uv); kn2.set(kn); sj2.set(sj);
+      ek.forEach(function (e, k) {
+        var o = e[0], y = n + k, x = v[o * 3] / 1e4, j;
+        for (j = 0; j < 3; j++) { v2[y * 3 + j] = v[o * 3 + j]; c2[y * 3 + j] = c[o * 3 + j]; }
+        for (j = 0; j < 4; j++) { w2[y * 4 + j] = w[o * 4 + j]; sj2[y * 4 + j] = sj[o * 4 + j]; }
+        uv2[y * 2] = e[1] ? 0.5 * (0.5 + x / 0.9) : 0.5 + 0.5 * (0.5 - x / 0.9);
+        uv2[y * 2 + 1] = uv[o * 2 + 1];
+        kn2[y] = kn[o];
+      });
+      v = v2; w = w2; c = c2; uv = uv2; kn = kn2; sj = sj2; n = n2;
+    }
+    var g = geoYap(v, ix, uv);
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     var bt = new Float32Array(n);
-    for (i = 0; i < n; i++) bt[i] = kn[i] && (d.alt || v[i * 3 + 1] > 13400) ? 1 : 0;
+    var kv = [];
+    for (i = 0; i < n; i++) if (kn[i] && (d.alt || v[i * 3 + 1] > 13400)) kv.push(i);
+    for (i = 0; i < n; i++) {
+      var en = 1e9;
+      for (q = 0; q < kv.length; q++) {
+        var e3 = kv[q] * 3, dx = v[i * 3] - v[e3], dy = v[i * 3 + 1] - v[e3 + 1], dz = v[i * 3 + 2] - v[e3 + 2], dd = dx * dx + dy * dy + dz * dz;
+        if (dd < en) en = dd;
+      }
+      bt[i] = Math.sqrt(en) / 1e4;
+    }
+    var top2 = new Float32Array(n), say = new Float32Array(n);
+    for (var it2 = 0; it2 < 6; it2++) {
+      top2.fill(0); say.fill(0);
+      for (f = 0; f < ix.length; f += 3) for (q = 0; q < 3; q++) { var va = ix[f + q], vb = ix[f + (q + 1) % 3]; top2[va] += bt[vb]; say[va]++; top2[vb] += bt[va]; say[vb]++; }
+      for (i = 0; i < n; i++) if (say[i] && bt[i] < 0.03) bt[i] = 0.5 * bt[i] + 0.5 * top2[i] / say[i];
+    }
     g.setAttribute('bant', new T.BufferAttribute(bt, 1));
-    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(coz(d.j, Uint8Array)), 4));
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(sj), 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
     ORTAK[ak] = g;
     return g;
@@ -849,7 +890,7 @@
     var hsl = {}; r.getHSL(hsl);
     var renkN = k.numara || (hsl.l > 0.45 ? '#16181c' : '#f4f4f2'), no = String(k.no || 1);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    [[0, 1, 1.24, 0.22], [0.144, 0, 1.31, 0.075]].forEach(function (p) {
+    [[0, 1, 1.24, 0.22], [0.09, 0, 1.33, 0.07]].forEach(function (p) {
       var h = p[3] / 0.8 * H;
       g.save(); g.translate(xU(p[0], p[1]), yV(p[2])); g.scale(0.444, 1);
       g.font = '800 ' + Math.round(h) + 'px "Baloo 2", "Arial Black", Arial, sans-serif';
