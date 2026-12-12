@@ -170,7 +170,7 @@
         var hi = tablo(OMUZ_BURGU.map(function (r) { return [r[0], r[2]]; }), Math.min(th, 110));
         if (th > 110) {
           var u = yumusak((th - 110) / 70);
-          lo = lerp(lo, -40, u); hi = lerp(hi, 40, u);
+          lo = lerp(lo, 0, u); hi = lerp(hi, 60, u);
         }
         return [lo, hi];
       }
@@ -607,7 +607,7 @@
   P.ritimHesap = function (y) {
     var s = y === 'Sol' ? 1 : -1, o = this.d['kol' + y];
     var th = Math.sqrt(o.one * o.one + o.yana * o.yana), ph = Math.atan2(o.one, o.yana);
-    var kaldir = 38 * yumusak((th - 50) / 120);
+    var kaldir = 15 * yumusak((th - 50) / 120);
     var one = 12 * yumusak((th - 30) / 90) * Math.max(0, Math.sin(ph)) + 10 * yumusak(th / 90) * Math.max(0, Math.cos(ph - 135 * D)) - 10 * yumusak(th / 60) * Math.max(0, -Math.sin(ph));
     return { kaldir: kaldir, one: one };
   };
