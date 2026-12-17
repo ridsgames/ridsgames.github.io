@@ -185,58 +185,78 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acts .big { height: 46px; }
 
-.duel { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; padding: calc(max(6px, env(safe-area-inset-top)) + 48px) 10px max(10px, env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse at 50% 30%, rgba(56, 162, 255, .2), transparent 65%), linear-gradient(180deg, #0d1426, #070b14); }
+.duel { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; overflow: hidden; padding: calc(max(6px, env(safe-area-inset-top)) + 48px) 10px max(10px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse 60% 30% at 50% 100%, rgba(99, 102, 241, .28), transparent 70%), radial-gradient(ellipse 70% 45% at 50% 38%, rgba(34, 211, 238, .14), transparent 70%), linear-gradient(180deg, #05060f, #0a0d22 55%, #04050c); }
+.duel::before, .duel::after { content: ''; position: absolute; top: -10%; width: 46%; height: 120%; pointer-events: none; opacity: .5;
+  background: linear-gradient(180deg, rgba(165, 180, 252, .22), rgba(165, 180, 252, 0) 75%); filter: blur(6px); }
+.duel::before { left: 2%; transform: rotate(-16deg); transform-origin: top center; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+.duel::after { right: 2%; transform: rotate(16deg); transform-origin: top center; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
 html.inDuel .fab.score { display: none; }
-.din { width: 100%; max-width: 620px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 8px; min-height: 0; }
-.dtop { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pc { position: relative; padding: 8px 10px 10px; border-radius: 14px; background: rgba(2, 6, 23, .72); border: 2px solid rgba(148, 163, 184, .2); opacity: .6; transition: opacity .2s, border-color .2s, box-shadow .2s; }
-.pc.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
-.pn { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.pn i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
-.pn b { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.clk { font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: #fff; margin-top: 2px; }
-.pc.low .clk { color: #fca5a5; }
+html.inDuel main { visibility: hidden; }
+.din { position: relative; z-index: 1; width: 100%; max-width: 620px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; gap: 10px; min-height: 0; }
+.scr { position: relative; min-height: 0; display: flex; padding: 4px; border-radius: 16px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1 45%, #a855f7 70%, #22d3ee);
+  box-shadow: 0 0 18px rgba(34, 211, 238, .55), 0 0 46px rgba(99, 102, 241, .45), inset 0 0 12px rgba(255, 255, 255, .35); }
+.qbox { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 12px; border-radius: 12px; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(56, 189, 248, .22), transparent 70%), repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px), linear-gradient(180deg, #0b1240, #070a26); }
+.qbox::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 12px; box-shadow: inset 0 0 30px rgba(34, 211, 238, .25); }
+.qbox.theirs .qt, .qbox.theirs .qimg { opacity: .88; }
+.qp { font-size: 15px; font-weight: 700; color: #a5f3fc; letter-spacing: .02em; }
+.qt { font-weight: 800; color: #fff; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 0 14px rgba(125, 211, 252, .8), 0 0 34px rgba(99, 102, 241, .6); }
+.qt.xl { font-size: 76px; letter-spacing: .04em; } .qt.l { font-size: 40px; } .qt.m { font-size: 26px; } .qt.s { font-size: 19px; }
+.qimg { height: min(170px, 22dvh); display: grid; place-items: center; }
+.qimg svg { height: 100%; width: auto; max-width: 70vw; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .4), 0 0 24px rgba(125, 211, 252, .45); }
+.fb { position: absolute; top: 8px; right: 8px; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.fb.good { background: rgba(22, 163, 74, .35); color: #bbf7d0; }
+.fb.bad { background: rgba(220, 38, 38, .35); color: #fecaca; }
+.qbox.intro .cd { font-size: 88px; font-weight: 800; color: #fde68a; line-height: 1; text-shadow: 0 0 24px rgba(251, 191, 36, .8); animation: cdp .9s ease-out infinite; }
+@keyframes cdp { from { transform: scale(1.25); opacity: .4; } 30% { transform: scale(1); opacity: 1; } }
+.qbox.res .ri { font-size: 60px; line-height: 1; }
+.qbox.res .rt { font-size: 28px; font-weight: 800; text-shadow: 0 0 18px currentColor; }
+.qbox.res.won .rt { color: #86efac; } .qbox.res.lost .rt { color: #fca5a5; }
+.lt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
+.pc { position: relative; z-index: 1; height: 62px; display: flex; flex-direction: column; justify-content: center; padding: 4px 18px 7px 10px; color: #fff; transition: filter .2s, opacity .2s;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #1e1b4b), color-mix(in srgb, var(--c) 30%, #0b0a24)); clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); opacity: .72; }
+#pcB { padding: 4px 10px 7px 18px; text-align: right; clip-path: polygon(0 0, 100% 0, 100% 100%, 16% 100%); }
+.pc::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.pc.on { opacity: 1; filter: brightness(1.18) drop-shadow(0 0 10px var(--c)); }
+.pn { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#pcB .pn { flex-direction: row-reverse; }
+.pn i { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px var(--c); flex: none; opacity: 0; }
+.pc.on .pn i { opacity: 1; animation: blink .8s steps(2) infinite; }
+.pn b { font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clk { font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 10px rgba(255, 255, 255, .45); }
+.pc.low .clk { color: #fecaca; }
 .pc.on.low .clk { animation: blink .5s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .55; } }
-.bar { height: 6px; border-radius: 3px; background: rgba(148, 163, 184, .2); overflow: hidden; margin-top: 4px; }
-.bar i { display: block; height: 100%; background: var(--c); }
-#pcB { text-align: right; } #pcB .pn { flex-direction: row-reverse; }
-.dcat { justify-self: center; padding: 5px 14px; border-radius: 999px; background: rgba(15, 23, 42, .9); border: 1px solid rgba(251, 191, 36, .45); color: #fde68a; font-size: 14.5px; font-weight: 800; }
-.qbox { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; border-radius: 18px; background: rgba(2, 6, 23, .6); border: 1px solid rgba(148, 163, 184, .2); text-align: center; overflow: hidden; }
-.qbox .who { font-size: 13px; font-weight: 700; color: var(--dim); }
-.qbox .who .you { color: #fde68a; }
-.qbox.theirs { opacity: .85; }
-.qp { font-size: 14px; font-weight: 600; color: #94a3b8; }
-.qt { font-weight: 800; color: #fff; line-height: 1.2; overflow-wrap: anywhere; }
-.qt.xl { font-size: 54px; letter-spacing: .02em; } .qt.l { font-size: 32px; } .qt.m { font-size: 23px; } .qt.s { font-size: 18px; }
-.qimg { height: min(120px, 18dvh); display: grid; place-items: center; }
-.qimg svg { height: 100%; width: auto; max-width: 70vw; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 6px 18px rgba(0, 0, 0, .45); }
-.fb { font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 999px; }
-.fb.good { background: rgba(22, 163, 74, .25); color: #86efac; }
-.fb.bad { background: rgba(220, 38, 38, .22); color: #fca5a5; }
-.qbox.intro .cd { font-size: 72px; font-weight: 800; color: #fde68a; line-height: 1; animation: cdp .9s ease-out infinite; }
-@keyframes cdp { from { transform: scale(1.25); opacity: .4; } 30% { transform: scale(1); opacity: 1; } }
-.qbox.res .ri { font-size: 56px; line-height: 1; }
-.qbox.res .rt { font-size: 26px; font-weight: 800; }
-.qbox.res.won .rt { color: #86efac; } .qbox.res.lost .rt { color: #fca5a5; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0, 0, 0, .35); }
+.bar i { display: block; height: 100%; background: #fff; opacity: .85; }
+#pcB .bar i { margin-left: auto; }
+.lmid { position: relative; min-width: 0; margin: 0 -10px; display: flex; flex-direction: column; align-items: center; }
+.dcat { max-width: 92%; padding: 4px 20px 3px; font-size: 13px; font-weight: 800; color: #1e1b4b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(180deg, #fde68a, #f59e0b); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%); }
+.lbar { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-size: 15px; font-weight: 800; color: #e0e7ff; text-align: center; line-height: 1.1;
+  background: linear-gradient(180deg, #312e81, #1e1b4b); border-top: 2px solid #fbbf24; overflow: hidden; }
+.lbar span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lbar .you { color: #fde68a; }
+.lbar.good { background: linear-gradient(180deg, #166534, #14532d); color: #dcfce7; }
+.lbar.bad { background: linear-gradient(180deg, #7f1d1d, #450a0a); color: #fee2e2; }
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .opts.one { grid-template-columns: 1fr; }
-.op { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 56px; padding: 6px 12px 6px 8px; border-radius: 14px; text-align: left;
-  border: 1px solid rgba(56, 162, 255, .4); background: linear-gradient(180deg, #13203a, #0c1528); color: #f1f5f9; font-size: 17px; font-weight: 700; line-height: 1.2; box-shadow: 0 3px 0 #060b16; touch-action: manipulation; transition: transform .06s, background .15s, border-color .15s; }
-.opts.one .op { min-height: 48px; font-size: 16px; }
-.op b { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(56, 162, 255, .18); color: #93c5fd; font-size: 13px; }
-.op:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #060b16; }
-.op:hover:not(:disabled) { border-color: #60a5fa; }
+.op { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 54px; padding: 6px 12px 6px 8px; border-radius: 12px; text-align: left;
+  border: 1px solid rgba(129, 140, 248, .45); background: linear-gradient(180deg, #1b1f4d, #10133a); color: #f1f5f9; font-size: 17px; font-weight: 700; line-height: 1.2; box-shadow: 0 3px 0 #05061a, inset 0 1px 0 rgba(255, 255, 255, .08); touch-action: manipulation; transition: transform .06s, background .15s, border-color .15s; }
+.opts.one .op { min-height: 46px; font-size: 16px; }
+.op b { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: rgba(251, 191, 36, .2); color: #fde68a; font-size: 13px; }
+.op:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #05061a; }
+.op:hover:not(:disabled) { border-color: #22d3ee; }
 .op:disabled { cursor: default; }
 .op.ok { background: linear-gradient(180deg, #15803d, #166534); border-color: #4ade80; }
 .op.ok b { background: rgba(255, 255, 255, .2); color: #fff; }
 .op.no { background: linear-gradient(180deg, #b91c1c, #7f1d1d); border-color: #f87171; }
 .op.no b { background: rgba(255, 255, 255, .2); color: #fff; }
 .op.dim { opacity: .45; }
-.qbox.theirs + .opts .op:not(.ok):not(.no) { opacity: .7; }
-.pas { height: 44px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, .45); background: rgba(127, 29, 29, .35); color: #fecaca; font-size: 15px; font-weight: 800; }
-.pas { margin-right: 46px; }
+.din.theirs .op:not(.ok):not(.no) { opacity: .7; }
+.pas { height: 42px; margin-right: 46px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, .45); background: rgba(127, 29, 29, .35); color: #fecaca; font-size: 15px; font-weight: 800; }
 .pas:disabled { opacity: .35; cursor: default; }
 
 @media (orientation: landscape) {
@@ -246,23 +266,23 @@ html.inDuel .fab.score { display: none; }
   .ctrl { grid-column: 2; grid-row: 2; align-self: start; }
   .tgs { grid-template-columns: 1fr; }
   .duel { padding-top: max(8px, env(safe-area-inset-top)); }
-  .din { max-width: 980px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 12px; }
-  .dtop { grid-column: 1 / -1; margin: 0 50px; }
+  .din { max-width: 1000px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: 14px; padding-left: 48px; }
   #hLeft span { display: none; }
-  .dcat { grid-column: 1 / -1; }
-  .qbox { grid-column: 1; grid-row: 3 / 5; }
-  .opts { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; align-content: center; }
-  .pas { grid-column: 2; grid-row: 4; }
+  .scr { grid-column: 1; grid-row: 1 / 3; }
+  .lt { grid-column: 1; grid-row: 3; }
+  .opts { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; align-content: center; }
+  .pas { grid-column: 2; grid-row: 2 / 4; align-self: end; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .clk { font-size: 28px; } .pc { padding: 5px 8px 7px; }
-  .qt.xl { font-size: 40px; } .qt.l { font-size: 26px; } .qt.m { font-size: 19px; } .qt.s { font-size: 16px; }
+  .clk { font-size: 24px; } .pc { height: 50px; } .lbar { height: 32px; font-size: 13.5px; } .dcat { font-size: 12px; padding: 2px 16px; }
+  .qt.xl { font-size: 54px; } .qt.l { font-size: 30px; } .qt.m { font-size: 21px; } .qt.s { font-size: 17px; }
   .op { min-height: 40px; font-size: 15px; } .opts { gap: 5px; } .pas { height: 36px; }
-  .din { gap: 6px; } .dcat { padding: 3px 12px; font-size: 13px; }
-  .qimg { height: 22dvh; }
+  .din { gap: 6px; }
+  .qimg { height: 24dvh; }
+}
 }
 @media (max-height: 640px) and (orientation: portrait) {
-  .clk { font-size: 32px; } .op { min-height: 48px; font-size: 16px; } .qt.xl { font-size: 44px; }
+  .clk { font-size: 26px; } .pc { height: 54px; } .op { min-height: 46px; font-size: 16px; } .qt.xl { font-size: 58px; } .lbar { height: 36px; font-size: 14px; }
 }
 @media (orientation: portrait) { main { padding-bottom: calc(50px + env(safe-area-inset-bottom)); } }
 </style>
@@ -284,13 +304,13 @@ html.inDuel .fab.score { display: none; }
 </main>
 
 <div class="duel" id="duel" hidden>
-  <div class="din">
-    <div class="dtop">
+  <div class="din" id="dIn">
+    <div class="scr"><div class="qbox" id="dQ" aria-live="polite"></div></div>
+    <div class="lt">
       <div class="pc" id="pcA"><div class="pn"><i></i><b class="nm"></b></div><div class="clk"></div><div class="bar"><i></i></div></div>
+      <div class="lmid"><div class="dcat" id="dCat"></div><div class="lbar" id="dMsg"></div></div>
       <div class="pc" id="pcB"><div class="pn"><i></i><b class="nm"></b></div><div class="clk"></div><div class="bar"><i></i></div></div>
     </div>
-    <div class="dcat" id="dCat"></div>
-    <div class="qbox" id="dQ" aria-live="polite"></div>
     <div class="opts" id="dOpts"></div>
     <button class="pas" id="dPas" type="button" hidden>Pas (−2 sn)</button>
   </div>
@@ -541,13 +561,12 @@ const D_BAYRAK = [
 
 const pickN = (arr, n) => shuffle(arr.slice()).slice(0, n);
 const uniq = (arr) => arr.filter((v, i) => arr.indexOf(v) === i);
-function pairGen(L, p0, p1, two) {
-  return () => {
-    const i = rnd(L.length), dir = two && Math.random() < 0.5 ? 1 : 0;
-    const t = L[i][dir], a = L[i][1 - dir];
-    const ok = L.filter((r) => r[dir] === t).map((r) => r[1 - dir]);
-    const pool = uniq(L.map((r) => r[1 - dir])).filter((v) => ok.indexOf(v) < 0);
-    return { k: i + '.' + dir, p: dir ? p1 : p0, t: t, a: a, d: pickN(pool, 3) };
+function pairGen(L, p0) {
+  return (i) => {
+    const t = L[i][0], a = L[i][1];
+    const ok = L.filter((r) => r[0] === t).map((r) => r[1]);
+    const pool = uniq(L.map((r) => r[1])).filter((v) => ok.indexOf(v) < 0);
+    return { k: i, p: p0, t: t, a: a, d: pickN(pool, 3) };
   };
 }
 function genMat() {
@@ -560,42 +579,42 @@ function genMat() {
   for (const o of shuffle([1, -1, 2, -2, 10, -10, 3, -3, 11, -11, 9, -9])) { const v = r + o; if (v > 0 && d.indexOf(v) < 0 && d.length < 3) d.push(v); }
   return { k: s, p: 'Sonuç kaç?', t: s, a: String(r), d: d.map(String) };
 }
-function genYil() {
-  const i = rnd(D_TARIH.length), y = +D_TARIH[i][1];
+function genYil(i) {
+  const y = +D_TARIH[i][1];
   const d = shuffle([-50, -30, -20, -10, -5, -4, -3, -2, 2, 3, 4, 5, 10, 20, 30, 50]).slice(0, 3).map((o) => String(y + o));
   return { k: i, p: 'Hangi yılda oldu?', t: D_TARIH[i][0], a: String(y), d: d };
 }
-function genKita() {
-  const i = rnd(D_KITA.length), a = D_KITA[i][1];
+function genKita(i) {
+  const a = D_KITA[i][1];
   return { k: i, p: 'Hangi kıtada?', t: D_KITA[i][0], a: a, d: pickN(KITALAR.filter((x) => x !== a), 3) };
 }
-function genBayrak() {
-  const i = rnd(D_BAYRAK.length), a = D_BAYRAK[i][0];
+function genBayrak(i) {
+  const a = D_BAYRAK[i][0];
   return { k: i, p: 'Bu bayrak hangi ülkenin?', t: '', img: D_BAYRAK[i][1], a: a, d: pickN(D_BAYRAK.map((r) => r[0]).filter((x) => x !== a), 3) };
 }
-function genMucit() {
-  const i = rnd(D_MUCIT.length), a = D_MUCIT[i][1];
+function genMucit(i) {
+  const a = D_MUCIT[i][1];
   return { k: i, p: '', t: D_MUCIT[i][0], a: a, d: pickN(uniq(D_MUCIT.map((r) => r[1])).filter((x) => x !== a), 3) };
 }
-function genAta() {
-  const i = rnd(D_ATA.length), a = D_ATA[i][1];
+function genAta(i) {
+  const a = D_ATA[i][1];
   return { k: i, p: 'Atasözünü tamamla', t: D_ATA[i][0] + ' …', a: a, d: pickN(D_ATA.map((r) => r[1]).filter((x) => x !== a), 3) };
 }
 const CATS = [
-  { id: 'baskent', name: 'Başkentler', ico: '🏛️', gen: pairGen(D_BASKENT, 'Başkenti hangisi?', 'Hangi ülkenin başkenti?', true), n: D_BASKENT.length * 2 },
-  { id: 'plaka', name: 'Plakalar', ico: '🚗', gen: pairGen(D_PLAKA, 'Hangi ilin plaka kodu?', 'Plaka kodu kaç?', true), n: 162 },
-  { id: 'element', name: 'Elementler', ico: '⚗️', gen: pairGen(D_ELEMENT, 'Hangi elementin sembolü?', 'Sembolü hangisi?', true), n: D_ELEMENT.length * 2 },
-  { id: 'kisalt', name: 'Kısaltmalar', ico: '🔤', gen: pairGen(D_KISALT, 'Açılımı hangisi?', 'Kısaltması hangisi?', true), n: D_KISALT.length * 2 },
-  { id: 'yazar', name: 'Yazar ve Eser', ico: '📚', gen: pairGen(D_YAZAR, 'Yazarı kim?', '', false), n: D_YAZAR.length },
-  { id: 'zit', name: 'Zıt Anlam', ico: '↔️', gen: pairGen(D_ZIT, 'Zıt anlamlısı hangisi?', 'Zıt anlamlısı hangisi?', true), n: D_ZIT.length * 2 },
-  { id: 'es', name: 'Eş Anlam', ico: '🤝', gen: pairGen(D_ES, 'Eş anlamlısı hangisi?', 'Eş anlamlısı hangisi?', true), n: D_ES.length * 2 },
+  { id: 'baskent', name: 'Başkentler', ico: '🏛️', gen: pairGen(D_BASKENT, 'Başkenti hangisi?'), n: D_BASKENT.length },
+  { id: 'plaka', name: 'Plakalar', ico: '🚗', gen: pairGen(D_PLAKA, 'Hangi ilin plaka kodu?'), n: D_PLAKA.length },
+  { id: 'element', name: 'Elementler', ico: '⚗️', gen: pairGen(D_ELEMENT, 'Hangi elementin sembolü?'), n: D_ELEMENT.length },
+  { id: 'kisalt', name: 'Kısaltmalar', ico: '🔤', gen: pairGen(D_KISALT, 'Açılımı hangisi?'), n: D_KISALT.length },
+  { id: 'yazar', name: 'Yazar ve Eser', ico: '📚', gen: pairGen(D_YAZAR, 'Yazarı kim?'), n: D_YAZAR.length },
+  { id: 'zit', name: 'Zıt Anlam', ico: '↔️', gen: pairGen(D_ZIT, 'Zıt anlamlısı hangisi?'), n: D_ZIT.length },
+  { id: 'es', name: 'Eş Anlam', ico: '🤝', gen: pairGen(D_ES, 'Eş anlamlısı hangisi?'), n: D_ES.length },
   { id: 'atasozu', name: 'Atasözleri', ico: '📜', gen: genAta, n: D_ATA.length },
-  { id: 'mat', name: 'Matematik', ico: '➗', gen: genMat, n: 9999 },
-  { id: 'para', name: 'Para Birimleri', ico: '💰', gen: pairGen(D_PARA, 'Para birimi hangisi?', '', false), n: D_PARA.length },
+  { id: 'mat', name: 'Matematik', ico: '➗', gen: genMat, n: 0 },
+  { id: 'para', name: 'Para Birimleri', ico: '💰', gen: pairGen(D_PARA, 'Para birimi hangisi?'), n: D_PARA.length },
   { id: 'bayrak', name: 'Bayraklar', ico: '🚩', gen: genBayrak, n: D_BAYRAK.length },
-  { id: 'ing', name: 'İngilizce', ico: '💬', gen: pairGen(D_ING, 'Türkçesi hangisi?', 'İngilizcesi hangisi?', true), n: D_ING.length * 2 },
+  { id: 'ing', name: 'İngilizce', ico: '💬', gen: pairGen(D_ING, 'Türkçesi hangisi?'), n: D_ING.length },
   { id: 'tarih', name: 'Tarihte Yıllar', ico: '📅', gen: genYil, n: D_TARIH.length },
-  { id: 'yapi', name: 'Ünlü Yapılar', ico: '🏰', gen: pairGen(D_YAPI, 'Hangi şehirde?', '', false), n: D_YAPI.length },
+  { id: 'yapi', name: 'Ünlü Yapılar', ico: '🏰', gen: pairGen(D_YAPI, 'Hangi şehirde?'), n: D_YAPI.length },
   { id: 'mucit', name: 'Mucitler', ico: '💡', gen: genMucit, n: D_MUCIT.length },
   { id: 'kita', name: 'Kıtalar', ico: '🌍', gen: genKita, n: D_KITA.length }
 ];
@@ -607,13 +626,24 @@ const LV = { kolay: { th: 3900, p: 0.62 }, orta: { th: 2900, p: 0.76 }, zor: { t
 const PEN_BAD = 3000, PEN_PAS = 2000;
 const tcol = (hex) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1a1206' : '#fff'; };
 
+function drawQ(id) {
+  const c = CAT[id], seen = G.seen || (G.seen = []);
+  const ix = [];
+  for (let i = 0; i < c.n; i++) ix.push(i);
+  shuffle(ix);
+  const lim = c.n || 300;
+  for (let t = 0; t < lim; t++) {
+    const r = c.n ? c.gen(ix[t]) : c.gen(), key = id + '|' + r.p + '|' + (r.t || r.k);
+    if (seen.indexOf(key) < 0) { seen.push(key); r.c = id; return r; }
+  }
+  return null;
+}
 function mkQ(cat) {
-  const c = CAT[cat], used = G.used[cat] || (G.used[cat] = []);
-  let r = null;
-  for (let i = 0; i < 40; i++) { r = c.gen(); if (used.indexOf(r.k) < 0) break; }
-  used.push(r.k); if (used.length > Math.min(150, Math.floor(c.n * 0.8))) used.shift();
+  let r = drawQ(cat);
+  if (!r) { const ot = shuffle(CATS.map((c) => c.id).filter((x) => x !== cat)); for (let j = 0; j < ot.length && !r; j++) r = drawQ(ot[j]); }
+  if (!r) { G.seen = []; r = drawQ(cat); }
   const o = shuffle([r.a].concat(r.d));
-  return { p: r.p, t: r.t, img: r.img || '', o: o, a: o.indexOf(r.a) };
+  return { c: r.c, p: r.p, t: r.t, img: r.img || '', o: o, a: o.indexOf(r.a) };
 }
 
 let setup = Object.assign({ n: 4, level: 'orta', dur: 30 }, store.get('setup', {}));
@@ -779,9 +809,11 @@ function openDuel() {
   [0, 1].forEach((s) => { const p = G.players[D.ids[s]], pc = $(s ? 'pcB' : 'pcA'); pc.style.setProperty('--c', p.color); pc.querySelector('.nm').textContent = p.id === 0 ? 'Sen' : p.name; });
   $('dOpts').innerHTML = ''; $('dPas').hidden = true;
   $('dQ').className = 'qbox intro';
-  $('dQ').innerHTML = '<div class="cd" id="dCd">3</div><div class="qp">' + (D.a === 0 ? 'Sen başlıyorsun' : esc(nm(D.a)) + ' başlıyor') + '</div>';
+  $('dQ').innerHTML = '<div class="cd" id="dCd">3</div>';
+  setMsg('', D.a === 0 ? '<span class="you">Sen başlıyorsun</span>' : esc(nm(D.a)) + ' başlıyor');
   Sfx.tick(); paintDuel();
 }
+function setMsg(c, h) { const m = $('dMsg'); m.className = 'lbar' + (c ? ' ' + c : ''); m.innerHTML = '<span>' + h + '</span>'; }
 function hideDuel() { const el = $('duel'); if (el && !el.hidden) { el.hidden = true; setTimeout(() => dispatchEvent(new Event('resize')), 30); } document.documentElement.classList.remove('inDuel'); }
 const isMe = (s) => D.ids[s] === 0;
 function nextQ() {
@@ -827,7 +859,8 @@ function duelEnd(ws) {
   const w = D.ids[ws], meWon = w === 0, dd = D;
   if (meWon) { G.st.wins++; Sfx.win(); buzz([30, 40, 60]); } else Sfx.lose();
   $('dOpts').innerHTML = ''; $('dPas').hidden = true;
-  $('dQ').className = 'qbox res ' + (meWon ? 'won' : 'lost');
+  $('dQ').className = 'qbox res ' + (meWon ? 'won' : 'lost'); $('dIn').className = 'din';
+  setMsg(meWon ? 'good' : 'bad', meWon ? 'Düello senin' : esc(nm(w)) + ' kazandı');
   $('dQ').innerHTML = '<div class="ri">' + (meWon ? '🏆' : '⏰') + '</div><div class="rt">' + (meWon ? 'Düelloyu kazandın!' : esc(nm(w)) + ' kazandı') + '</div><div class="qp">' + (meWon ? esc(nm(D.ids[1 - ws])) + ' elendi, alanı artık senin' : 'Saatin bitti, alanın el değiştirdi') + '</div>';
   later(1900, () => { if (D !== dd) return; D = null; hideDuel(); resolve(dd.a, dd.b, w); });
 }
@@ -845,13 +878,15 @@ function paintDuel() {
 function renderQ() {
   if (!D || !D.q) return;
   const q = D.q, me = isMe(D.turn), p = G.players[D.ids[D.turn]];
-  const who = me ? '<span class="you">Senin sıran</span>' : '<span style="color:' + p.color + '">' + esc(p.name) + '</span> cevaplıyor…';
+  const who = me ? '<span class="you">Senin sıran</span>' : esc(p.name) + ' cevaplıyor…';
+  const qc = CAT[q.c || D.cat]; $('dCat').innerHTML = qc.ico + ' ' + qc.name;
   const tl = q.t.length, fs = tl <= 4 ? 'xl' : tl <= 16 ? 'l' : tl <= 34 ? 'm' : 's';
   let fb = '';
   if (D.st === 'pen') fb = '<div class="fb bad">' + (D.sel === -2 ? 'Pas · −2 sn' : (me ? 'Yanlış · −3 sn' : 'Yanlış cevap')) + '</div>';
   else if (D.st === 'ok') fb = '<div class="fb good">Doğru!</div>';
-  $('dQ').className = 'qbox' + (me ? ' mine' : ' theirs');
-  $('dQ').innerHTML = '<div class="who">' + who + '</div>' + (q.img ? '<div class="qimg">' + q.img + '</div>' : '') + (q.p ? '<div class="qp">' + esc(q.p) + '</div>' : '') + (q.t ? '<div class="qt ' + fs + '">' + esc(q.t) + '</div>' : '') + fb;
+  $('dQ').className = 'qbox' + (me ? ' mine' : ' theirs'); $('dIn').className = 'din' + (me ? '' : ' theirs');
+  if (D.st === 'play') setMsg('', who); else setMsg(D.st === 'ok' ? 'good' : 'bad', (D.st === 'ok' ? '✓ ' : 'Doğrusu: ') + esc(q.o[q.a]));
+  $('dQ').innerHTML = (q.img ? '<div class="qimg">' + q.img + '</div>' : '') + (q.p ? '<div class="qp">' + esc(q.p) + '</div>' : '') + (q.t ? '<div class="qt ' + fs + '">' + esc(q.t) + '</div>' : '') + fb;
   const long = q.o.some((x) => x.length > 17);
   $('dOpts').className = 'opts' + (long ? ' one' : '');
   $('dOpts').innerHTML = q.o.map((x, i) => {
