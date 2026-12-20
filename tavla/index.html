@@ -201,7 +201,7 @@ main > #hud.hud { display: none; }
 main { padding-top: calc(52px + env(safe-area-inset-top)); }
 @media (orientation: landscape) {
   main { display: flex; flex-direction: row; align-items: stretch; justify-content: center; max-width: none; gap: 0; padding-top: 6px; padding-right: calc(52px + env(safe-area-inset-right)); padding-left: calc(52px + env(safe-area-inset-left)); }
-  .bwrap { flex: 1; min-width: 0; height: 100%; }
+  .bwrap { flex: 1; min-width: 0; height: calc(100dvh - 16px - env(safe-area-inset-bottom)); }
   #board { height: 100%; width: auto; max-width: 100%; }
   .status, #openB, #rollB { display: none; }
   .bar2 { display: contents; }
@@ -313,6 +313,7 @@ html[lang="en"] .rgd .en { display: inline; }
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=5" data-page="tavla" data-name="Tavla"></script>
 <script src="../assets/zar.js?v=1"></script>
+<script src="../assets/zar-atisi.js?v=1"></script>
 <link rel="stylesheet" href="../assets/bilgi.css?v=1">
 </head>
 <body>
@@ -1024,6 +1025,7 @@ function diceState() {
     return { v: [st[0], st[1]], side: p, used: dbl ? [!G.R.length, G.R.length < 2] : [!G.R.includes(st[0]), !G.R.includes(st[1])], count: dbl && G.R.length > 2 ? G.R.length : 0 };
   }
   if (G.phase === 'roll') {
+    if (n && n.k === 'open' && G.open) return { v: [G.open[1], G.open[0]], side: p, ready: human(p) && !busy };
     if (n && n.k === 'nomove' && G.dice.length) return { v: G.dice, side: n.p, miss: true };
     if (human(p) && !busy) return { v: G.dice.length ? G.dice : [6, 3], side: p, ready: true };
   }
@@ -1031,11 +1033,16 @@ function diceState() {
 }
 function renderDice() {
   const el = $('dice'), d = G && diceState();
-  if (!d) { el.hidden = true; diceAnim = false; return; }
-  el.hidden = false; DC.set(d.v, diceAnim && !REDUCED); diceAnim = false;
+  if (!d) { if (window.RidsZarAtisi) window.RidsZarAtisi.stop(el); el.hidden = true; diceAnim = false; return; }
+  const animate = diceAnim && !REDUCED, effect = window.RidsZarAtisi;
+  el.hidden = false; DC.set(d.v, animate && !effect); diceAnim = false;
   DC.used(d.used || [false, false]); DC.ready(!!d.ready); DC.count(d.count || 0);
   el.classList.toggle('miss', !!d.miss); el.style.pointerEvents = d.ready ? 'auto' : 'none';
   el.dataset.side = d.side; placeDice();
+  if (animate && effect) {
+    const targets = [...el.querySelectorAll('.die')];
+    if (effect.play({ host:el, board:$('board'), values:d.v, targets })) diceKnock();
+  }
 }
 function placeDice() {
   const el = $('dice'); if (el.hidden) return;
