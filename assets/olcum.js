@@ -1,6 +1,14 @@
 (function () {
   const me = document.currentScript, page = me && me.dataset.page, name = (me && me.dataset.name) || page;
   if (!page) return;
+  if (!/(^|\.)ridsgames\.com$/.test(location.hostname)) {
+    const bos = function () {}; bos.rk = true;
+    const g = window.goatcounter && typeof window.goatcounter === 'object' ? window.goatcounter : {};
+    g.no_onload = true; g.no_events = true;
+    try { Object.defineProperty(g, 'count', { get: function () { return bos; }, set: function () {}, configurable: false }); } catch (e) { g.count = bos; }
+    window.goatcounter = g;
+    return;
+  }
   const DILIM = [1, 2, 3, 5, 7, 10, 15, 20, 30, 45, 60, 90], BOS = 60000, EN_AZ = 3;
   const queue = [];
   let camp = '';
