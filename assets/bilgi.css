@@ -1,0 +1,15 @@
+html { overflow-x: hidden !important; overflow-y: auto !important; }
+.rgInfo { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; background: #0A1838; color: #DAE2F2; font: 400 16px/1.7 "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-align: left; border-top: 1px solid #2B4A88; box-shadow: 0 -12px 28px rgba(0, 0, 0, .35); -webkit-user-select: text; user-select: text; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.rgInfo .rgIn { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 30px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.rgInfo h2 { margin: 0 0 12px; font: 800 26px/1.25 "Baloo 2", "Nunito", system-ui, sans-serif; color: #F6F0E3; }
+.rgInfo h3 { margin: 24px 0 8px; font: 800 19px/1.3 "Baloo 2", "Nunito", system-ui, sans-serif; color: #EBBE5E; }
+.rgInfo p { margin: 0 0 12px; }
+.rgInfo ul { margin: 0 0 12px; padding-left: 22px; list-style: disc outside; }
+.rgInfo li { margin: 0 0 6px; }
+.rgInfo strong { color: #F6F0E3; }
+.rgInfo a { color: #EBBE5E; text-decoration: underline; text-underline-offset: 2px; }
+.rgInfo .rgLnk { margin-top: 24px; padding-top: 16px; border-top: 1px solid #2B4A88; font-weight: 700; line-height: 2; }
+.rgInfo .rgLnk span { color: #B7C3DF; font-weight: 400; }
+html.rgInFrame, html.isFs, html.vShell { overflow: hidden !important; }
+html.rgInFrame .rgInfo, html.isFs .rgInfo, html.vShell .rgInfo { display: none; }
+@media print { .rgInfo { position: static; } }

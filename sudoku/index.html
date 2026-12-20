@@ -188,6 +188,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows:
 <script src="../assets/kabuk.js"></script>
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=5" data-page="sudoku" data-name="Sudoku"></script>
+<link rel="stylesheet" href="../assets/bilgi.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -924,5 +925,6 @@ applySound(); applyLang(); boot();
 #setupOv .chips button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
 #setupOv .chips button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
 </style>
+<article class="rgInfo" lang="tr" aria-label="Oyun hakkında"><div class="rgIn"><h2>Sudoku nasıl oynanır?</h2><p>Sudoku, 9x9 tabloyu rakamlarla doldurmaya dayanan bir mantık bulmacasıdır. Bugünkü biçimi yirminci yüzyılın son çeyreğinde yaygınlaştı ve kısa sürede gazetelerin vazgeçilmez köşesi oldu. Matematik bilgisi gerektirmez; ihtiyacın olan tek şey dikkat ve eleme yöntemidir.</p><h3>Temel kurallar</h3><p>Her satırda, her sütunda ve her 3x3 kutuda 1'den 9'a kadar bütün rakamlar birer kez bulunmalıdır. Bulmaca bazı kareleri dolu olarak başlar ve bu ipuçlarından yola çıkarak boş kareleri doldurursun. İyi hazırlanmış bir sudokunun tek bir çözümü vardır ve tahmin yapmadan, yalnızca mantıkla çözülebilir.</p><h3>Bu sürümde neler var?</h3><p>Kolay, orta ve zor seviyede her seferinde yeni ve tek çözümlü bulmacalar üretilir. Not modunda karelere küçük aday rakamlar yazabilirsin; bir rakam yerleşince aynı satır, sütun ve kutudaki notlardan kendiliğinden silinir. İpucu seçili kareyi doğru rakamla doldurur, Geri al son hamleni geri alır. Rakam düğmelerindeki küçük sayı o rakamdan kaç tane kaldığını gösterir. Her zorlukta en iyi süren saklanır.</p><h3>İpuçları</h3><ul><li>Önce en dolu satır, sütun ve kutulara bak; eksik rakam sayısı azaldıkça yerleri kolay bulunur.</li><li>Bir rakamın bir kutuda gidebileceği tek kare kalmışsa onu hemen yerleştir.</li><li>Zor bulmacalarda notları kullan; aynı iki adayın iki karede tekrarlanması diğer kareleri temizler.</li><li>Takıldığında bir rakamı seçip tablonun tamamında nereye gidebileceğini tara.</li></ul><h3>Sık sorulan sorular</h3><p class="rgQ"><strong>Her bulmacanın tek çözümü var mı?</strong><br>Evet. Oyun her bulmacayı tek çözümlü olacak şekilde üretir, bu yüzden tahmine gerek kalmadan mantıkla çözebilirsin.</p><p class="rgQ"><strong>Not modu ne işe yarar?</strong><br>Bir kareye gelebilecek rakamları küçük adaylar olarak yazmanı sağlar. Bir rakam yerleşince ilgili notlar kendiliğinden silinir.</p><p class="rgLnk"><span>Benzer oyunlar:</span> <a href="../bilgi-arenasi/">Bilgi Arenası</a> · <a href="../hafiza/">Hafıza</a> · <a href="../mayin-tarlasi/">Mayın Tarlası</a> · <a href="../sayi-bulmaca/">Sayı Bulmaca</a> · <a href="../">Tüm oyunlar</a></p></div></article>
 </body>
 </html>
