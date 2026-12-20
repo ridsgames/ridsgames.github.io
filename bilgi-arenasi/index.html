@@ -258,6 +258,31 @@ html.inDuel main { visibility: hidden; }
 .din.theirs .op:not(.ok):not(.no) { opacity: .7; }
 .pas { height: 42px; margin-right: 46px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, .45); background: rgba(127, 29, 29, .35); color: #fecaca; font-size: 15px; font-weight: 800; }
 .pas:disabled { opacity: .35; cursor: default; }
+.din.rot { position: absolute; max-width: none; padding: 0; margin: 0; transition: transform .45s cubic-bezier(.3, .7, .3, 1), width .45s, height .45s; }
+.din.rot .pas { margin-right: 0; }
+.din.rp { grid-template-columns: none; grid-template-rows: minmax(0, 1fr) auto auto auto; column-gap: 0; }
+.din.rp .scr, .din.rp .lt, .din.rp .opts, .din.rp .pas { grid-column: auto; grid-row: auto; }
+.din.rp .opts { grid-template-columns: 1fr 1fr; align-content: normal; }
+.din.rp .opts.one { grid-template-columns: 1fr; }
+.din.rp .pas { align-self: auto; }
+.din.rl { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: 14px; }
+.din.rl .scr { grid-column: 1; grid-row: 1 / 3; }
+.din.rl .lt { grid-column: 1; grid-row: 3; }
+.din.rl .opts { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; align-content: center; }
+.din.rl .pas { grid-column: 2; grid-row: 2 / 4; align-self: end; }
+.din.cmp { gap: 6px; }
+.din.cmp .clk { font-size: 24px; } .din.cmp .pc { height: 50px; } .din.cmp .lbar { height: 32px; font-size: 13.5px; } .din.cmp .dcat { font-size: 12px; padding: 2px 16px; }
+.din.cmp .qt.xl { font-size: 54px; } .din.cmp .qt.l { font-size: 30px; } .din.cmp .qt.m { font-size: 21px; } .din.cmp .qt.s { font-size: 17px; }
+.din.cmp .op { min-height: 40px; font-size: 15px; } .din.cmp .opts { gap: 5px; } .din.cmp .pas { height: 36px; }
+.din.cmp .qimg { height: min(130px, 24vmin); }
+.din.cmp .qimg svg { max-width: 60vmax; }
+.seatC { position: fixed; z-index: 15; left: 50%; top: 50%; padding: 10px 12px; display: grid; gap: 8px; background: rgba(2, 6, 23, .94); border-color: var(--ac, #fbbf24); box-shadow: 0 0 0 2px var(--ac, #fbbf24), 0 10px 30px rgba(0, 0, 0, .6); transition: transform .35s cubic-bezier(.3, .7, .3, 1); }
+.seatC[hidden] { display: none; }
+.seatC .tgs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.hpl { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.hpl .dot { background: var(--c); box-shadow: 0 0 8px var(--c); }
+.hpl.off { opacity: .45; } .hpl.off .dot { background: #475569; box-shadow: none; }
+.hpl b { color: #fff; font-size: 13.5px; }
 
 @media (orientation: landscape) {
   main { max-width: 1100px; grid-template-columns: minmax(0, 1fr) clamp(270px, 36vw, 390px); grid-template-rows: auto minmax(0, 1fr); }
@@ -303,6 +328,7 @@ html.inDuel main { visibility: hidden; }
   <div class="bw" id="bw"><div class="board" id="board"></div><div class="mini" id="mini" hidden></div></div>
   <div class="ctrl panel" id="ctrl" aria-live="polite"></div>
 </main>
+<div class="seatC panel" id="seatC" hidden></div>
 
 <div class="duel" id="duel" hidden>
   <div class="din" id="dIn">
@@ -353,6 +379,11 @@ html.inDuel main { visibility: hidden; }
       <button class="qbtn" type="button" id="sRules" aria-label="Nasıl oynanır?">?</button>
     </div>
     <div class="opts"><div>
+    <div class="sec">
+      <div class="lbl">Oyuncu</div>
+      <div class="seg" id="hSeg"><button type="button" data-h="1">Tek kişi</button><button type="button" data-h="2">2 kişi</button><button type="button" data-h="4">4 kişi</button></div>
+      <div class="note" id="hNote"></div>
+    </div>
     <div class="sec">
       <div class="lbl">Yarışmacı</div>
       <div class="seg two tall" id="szSeg">
@@ -500,6 +531,7 @@ const STR = { tr: Object.assign({}, COMMON.tr, {
     ['🏳️', 'Kazanan, kaybedenin bütün alanını alır. Kazananın elinde düelloda <b>oynanmayan kategori</b> kalır.'],
     ['🔁', 'Düelloyu kazanırsan ister yeni bir komşuna <b>devam</b> et, ister <b>otur</b> ve kurayı bekle.'],
     ['🏆', 'Tahtada tek kalan <b>şampiyon</b> olur. Elenirsen o anki sıran kaydedilir.'],
+    ['👥', '<b>2 ya da 4 kişi</b> aynı telefonda oynayabilir. Telefonu ortaya koyun; sıra kime gelirse soru ve şıklar ona döner.'],
     ['⌨️', 'Klavye: <b>1-4</b> cevap verir, <b>P</b> pas geçer.']
   ] }) };
 const T = () => STR.tr;
@@ -623,6 +655,8 @@ const CAT = {}; CATS.forEach((c) => { CAT[c.id] = c; });
 const NAMES = ['Ayşe', 'Mehmet', 'Zeynep', 'Can', 'Elif', 'Burak', 'Selin', 'Emre', 'Deniz', 'Kerem', 'Ece', 'Murat', 'Defne', 'Oğuz', 'Naz', 'Kaan', 'İrem', 'Barış', 'Ceren', 'Tolga'];
 const PAL = ['#e11d48', '#2563eb', '#16a34a', '#7c3aed', '#0891b2', '#db2777', '#84cc16', '#ea580c', '#1e3a8a', '#0f766e', '#92400e', '#64748b', '#9f1239', '#a21caf', '#38bdf8'];
 const ME_COLOR = '#fbbf24';
+const HUM = ['#fbbf24', '#22d3ee', '#f472b6', '#f1f5f9'], HUM_AD = ['Sarı', 'Mavi', 'Pembe', 'Beyaz'];
+const SEAT = { 2: [0, 180], 4: [0, 90, 180, 270] };
 const LV = { kolay: { th: 3900, p: 0.62 }, orta: { th: 2900, p: 0.76 }, zor: { th: 2150, p: 0.87 } };
 const PEN_BAD = 3000, PEN_PAS = 2000;
 const tcol = (hex) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1a1206' : '#fff'; };
@@ -647,8 +681,9 @@ function mkQ(cat) {
   return { c: r.c, p: r.p, t: r.t, img: r.img || '', o: o, a: o.indexOf(r.a) };
 }
 
-let setup = Object.assign({ n: 4, level: 'orta', dur: 30 }, store.get('setup', {}));
+let setup = Object.assign({ n: 4, level: 'orta', dur: 30, h: 1 }, store.get('setup', {}));
 if ([3, 4].indexOf(setup.n) < 0) setup.n = 4;
+if ([1, 2, 4].indexOf(setup.h) < 0) setup.h = 1;
 if (!LV[setup.level]) setup.level = 'orta';
 if ([20, 30, 45].indexOf(setup.dur) < 0) setup.dur = 30;
 let rec = store.get('rec', {});
@@ -658,6 +693,10 @@ const spd = () => (fast ? 3 : 1);
 const later = (ms, fn) => { jobs.push({ t: REDUCED ? Math.min(ms, 300) : ms, fn: fn, ep: ep }); };
 const paused = () => anyOpen() || document.hidden;
 const nm = (id) => G.players[id].name;
+const hc = () => (G && G.h > 1 ? G.h : 1);
+const isH = (id) => id >= 0 && id < hc();
+const multi = () => hc() > 1;
+const humAlive = () => G.players.slice(0, hc()).some((p) => p.alive);
 const alive = () => G.players.filter((p) => p.alive).map((p) => p.id);
 const tilesOf = (id) => { const r = []; G.tiles.forEach((o, i) => { if (o === id) r.push(i); }); return r; };
 function neighbors(id) {
@@ -683,14 +722,18 @@ function demo() {
 }
 function newGame() {
   closeAll(); demoG = null; $('board').classList.remove('demo'); ep++; jobs = []; D = null; spinId = -1; hideDuel(); hideMini();
-  const s = setup, N = s.n * s.n;
-  const cats = pickN(CATS.map((c) => c.id), N), names = pickN(NAMES, N - 1), cols = pickN(PAL, N - 1);
+  const s = setup, N = s.n * s.n, h = s.h > 1 ? s.h : 1;
+  const ex = h === 4 ? ['#38bdf8', '#db2777', '#a21caf'] : h === 2 ? ['#38bdf8'] : [];
+  const cats = pickN(CATS.map((c) => c.id), N), names = pickN(NAMES, N - h), cols = pickN(PAL.filter((c) => ex.indexOf(c) < 0), N - h);
   const players = [];
-  for (let i = 0; i < N; i++) players.push({ id: i, name: i ? names[i - 1] : 'Sen', color: i ? cols[i - 1] : ME_COLOR, cat: cats[i], sk: i ? Math.round((0.82 + Math.random() * 0.36) * 100) / 100 : 1, alive: true, won: 0 });
-  G = { v: 1, n: s.n, level: s.level, dur: s.dur, players: players, tiles: shuffle(players.map((p) => p.id)), used: {}, phase: 'draw', cur: -1, streak: 0, duel: null, msg: '', st: { ok: 0, bad: 0, wins: 0, max: 1 }, t0: Date.now() };
+  for (let i = 0; i < N; i++) {
+    const hu = i < h;
+    players.push({ id: i, name: hu ? (h > 1 ? HUM_AD[i] : 'Sen') : names[i - h], color: hu ? (h > 1 ? HUM[i] : ME_COLOR) : cols[i - h], cat: cats[i], sk: hu ? 1 : Math.round((0.82 + Math.random() * 0.36) * 100) / 100, alive: true, won: 0, ok: 0, bad: 0, dw: 0, max: 1, rank: 0 });
+  }
+  G = { v: 1, h: h, n: s.n, level: s.level, dur: s.dur, players: players, tiles: shuffle(players.map((p) => p.id)), used: {}, phase: 'draw', cur: -1, streak: 0, duel: null, msg: '', st: { ok: 0, bad: 0, wins: 0, max: 1 }, t0: Date.now() };
   sayac('basladi', 'oyun başladı');
   if (bitenVar) { bitenVar = false; sayac('tekrar', 'bitirdikten sonra yeni oyun'); }
-  sayac('mod/' + N + '-' + s.level + '-' + s.dur, 'mod: ' + N + ' kişi, ' + s.level + ', ' + s.dur + ' sn');
+  sayac('mod/' + N + '-' + s.level + '-' + s.dur + (h > 1 ? '-' + h + 'k' : ''), 'mod: ' + N + ' kişi, ' + s.level + ', ' + s.dur + ' sn' + (h > 1 ? ', ' + h + ' oyuncu' : ''));
   buildBoard(); setMsg('Kura birazdan çekilecek…'); save(); render();
   later(900, drawStep);
 }
@@ -703,7 +746,7 @@ function drawStep() {
   G.phase = 'draw'; G.cur = -1; G.streak = 0; G.duel = null; save();
   setMsg('🎲 Kura çekiliyor…'); render();
   const al = alive(); let tot = 0;
-  const w = al.map((id) => { const x = id === 0 ? 1.5 : 1; tot += x; return x; });
+  const w = al.map((id) => { const x = isH(id) ? 1.5 : 1; tot += x; return x; });
   let r = Math.random() * tot, chosen = al[al.length - 1];
   for (let i = 0; i < al.length; i++) { r -= w[i]; if (r <= 0) { chosen = al[i]; break; } }
   const seq = []; let prev = -1;
@@ -717,8 +760,8 @@ function drawStep() {
 function afterDraw(id) {
   if (!G) return;
   G.cur = id;
-  if (id === 0) {
-    spinId = -1; G.phase = 'pick'; G.msg = ''; Sfx.go(); buzz(20); toast('🎯 Kura sana çıktı!', '#fbbf24'); save(); render();
+  if (isH(id)) {
+    spinId = -1; G.phase = 'pick'; G.msg = ''; Sfx.go(); buzz(20); toast(multi() ? '🎯 Kura: ' + nm(id) : '🎯 Kura sana çıktı!', G.players[id].color); save(); render();
   } else {
     setMsg('🎲 Kura: <b>' + esc(nm(id)) + '</b>'); paintBoard();
     later(800 / spd(), () => cpuChallenge(id));
@@ -732,10 +775,11 @@ function cpuChallenge(id) {
 function startChallenge(a, b) {
   G.duel = { a: a, b: b, cat: G.players[b].cat }; G.phase = 'duel'; G.cur = a; save();
   const c = CAT[G.duel.cat];
-  if (a === 0 || b === 0) {
-    if (b === 0) { toast('⚔️ ' + nm(a) + ' sana meydan okudu!', '#f87171'); Sfx.bad(); buzz([30, 40, 30]); }
+  if (isH(a) || isH(b)) {
+    const hit = isH(b) && !isH(a);
+    if (hit) { toast(multi() ? '⚔️ ' + nm(a) + ' ⟶ ' + nm(b) : '⚔️ ' + nm(a) + ' sana meydan okudu!', '#f87171'); Sfx.bad(); buzz([30, 40, 30]); }
     setMsg('⚔️ <b>' + esc(nm(a)) + '</b> ⟶ <b>' + esc(nm(b)) + '</b> · ' + c.ico + ' ' + c.name); render();
-    later(b === 0 ? 1300 : 250, openDuel);
+    later(hit ? 1300 : 250, openDuel);
   } else simDuel();
 }
 
@@ -764,17 +808,23 @@ function resolve(a, b, w) {
   const lt = tilesOf(l); lt.forEach((i) => { G.tiles[i] = w; });
   G.duel = null;
   const left = alive().length;
+  L.rank = left + 1;
   if (w === 0) { G.st.max = Math.max(G.st.max, tilesOf(0).length); }
+  if (isH(w)) W.max = Math.max(W.max || 1, tilesOf(w).length);
   transferFx(lt);
-  if (l === 0) {
+  if (multi() && isH(l)) {
+    if (!humAlive()) { G.phase = 'over'; setMsg('😞 Bütün oyuncular elendi, <b>' + esc(W.name) + '</b> kazandı.'); render(); save(); later(1300, () => finish(false, left + 1)); return; }
+    toast('❌ ' + L.name + ' elendi', L.color);
+  }
+  if (l === 0 && !multi()) {
     G.phase = 'over'; setMsg('😞 <b>' + esc(W.name) + '</b> kazandı, elendin.'); render(); save();
     later(1300, () => finish(false, left + 1));
     return;
   }
-  if (left === 1) { G.phase = 'over'; setMsg('🏆 Tahtanın tamamı senin!'); render(); save(); later(1200, () => finish(true, 1)); return; }
-  if (w === 0) {
-    G.phase = 'after'; G.cur = 0; G.msg = '';
-    if (a !== 0 && playedCat !== chCat) toast('Yeni kategorin: ' + CAT[chCat].ico + ' ' + CAT[chCat].name, '#fbbf24');
+  if (left === 1) { G.phase = 'over'; setMsg(multi() ? '🏆 Tahtanın tamamı <b>' + esc(W.name) + '</b> oyuncusunda!' : '🏆 Tahtanın tamamı senin!'); render(); save(); later(1200, () => finish(true, 1)); return; }
+  if (isH(w)) {
+    G.phase = 'after'; G.cur = w; G.msg = '';
+    if (a !== w && playedCat !== chCat) toast((multi() ? W.name + ': yeni kategori ' : 'Yeni kategorin: ') + CAT[chCat].ico + ' ' + CAT[chCat].name, W.color);
     save(); render(); return;
   }
   setMsg('<b>' + esc(W.name) + '</b> kazandı · <s>' + esc(L.name) + '</s> elendi'); Sfx.tap(); render();
@@ -785,7 +835,21 @@ function transferFx(list) {
   list.forEach((i, k) => { const el = $('board').children[i]; if (el) { el.style.transitionDelay = (k * 70) + 'ms'; el.classList.add('flip'); } });
   setTimeout(() => list.forEach((i) => { const el = $('board').children[i]; if (el) { el.style.transitionDelay = ''; el.classList.remove('flip'); } }), 600 + list.length * 70);
 }
+function finishMulti() {
+  G.phase = 'over'; D = null; hideDuel();
+  const N = G.n * G.n, win = G.players.filter((p) => p.alive)[0], hw = !!win && isH(win.id);
+  bitenVar = true; sayac('bitti', 'oyun bitti');
+  if (hw) Sfx.win(); else Sfx.lose();
+  const t = Math.round((Date.now() - G.t0) / 1000), mm = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const hs = G.players.slice(0, hc()).sort((x, y) => (x.alive ? 0 : x.rank) - (y.alive ? 0 : y.rank));
+  save(); render();
+  showEnd({ ico: hw ? '🏆' : '🤖', title: hw ? win.name + ' şampiyon!' : 'Bilgisayar kazandı', lost: !hw,
+    sub: hw ? N + ' yarışmacının hepsini geride bıraktı.' : (win ? win.name + ' tahtanın tamamını aldı.' : ''),
+    score: '',
+    stats: hs.map((p) => [(p.alive ? 1 : p.rank) + '. ' + p.name, p.dw + ' düello · ' + p.ok + ' doğru']).concat([['Süre', mm]]) });
+}
 function finish(won, rank) {
+  if (multi()) { finishMulti(); return; }
   G.phase = 'over'; D = null; hideDuel();
   const N = G.n * G.n, k = String(G.n), r = rec[k] || { g: 0, w: 0, b: 0, c: 0 };
   r.g++; if (won) r.w++; if (!r.b || rank < r.b) r.b = rank; r.c += G.st.ok; rec[k] = r; store.set('rec', rec);
@@ -807,16 +871,35 @@ function openDuel() {
   const el = $('duel'); el.hidden = false; document.documentElement.classList.add('inDuel'); setTimeout(() => dispatchEvent(new Event('resize')), 30);
   const c = CAT[d.cat];
   $('dCat').innerHTML = c.ico + ' ' + c.name;
-  [0, 1].forEach((s) => { const p = G.players[D.ids[s]], pc = $(s ? 'pcB' : 'pcA'); pc.style.setProperty('--c', p.color); pc.querySelector('.nm').textContent = p.id === 0 ? 'Sen' : p.name; });
+  [0, 1].forEach((s) => { const p = G.players[D.ids[s]], pc = $(s ? 'pcB' : 'pcA'); pc.style.setProperty('--c', p.color); pc.querySelector('.nm').textContent = p.id === 0 && !multi() ? 'Sen' : p.name; });
   $('dOpts').innerHTML = ''; $('dPas').hidden = true;
   $('dQ').className = 'qbox intro';
   $('dQ').innerHTML = '<div class="cd" id="dCd">3</div>';
-  setMsg('', D.a === 0 ? '<span class="you">Sen başlıyorsun</span>' : esc(nm(D.a)) + ' başlıyor');
-  Sfx.tick(); paintDuel();
+  lbar('', D.a === 0 && !multi() ? '<span class="you">Sen başlıyorsun</span>' : (isH(D.a) ? '<span class="you">' + esc(nm(D.a)) + ' başlıyor</span>' : esc(nm(D.a)) + ' başlıyor'));
+  Sfx.tick(); paintDuel(); face();
 }
-function setMsg(c, h) { const m = $('dMsg'); m.className = 'lbar' + (c ? ' ' + c : ''); m.innerHTML = '<span>' + h + '</span>'; }
+function lbar(c, h) { const m = $('dMsg'); m.className = 'lbar' + (c ? ' ' + c : ''); m.innerHTML = '<span>' + h + '</span>'; }
 function hideDuel() { const el = $('duel'); if (el && !el.hidden) { el.hidden = true; setTimeout(() => dispatchEvent(new Event('resize')), 30); } document.documentElement.classList.remove('inDuel'); }
-const isMe = (s) => D.ids[s] === 0;
+const isMe = (s) => isH(D.ids[s]);
+let rotA = 0;
+function face() {
+  if (!D || !G || !multi()) { layoutDin(); return; }
+  let id = D.st === 'intro' ? D.ids[0] : D.st === 'end' && D.win !== undefined ? D.win : D.ids[D.turn];
+  if (!isH(id)) id = D.ids[0] === id ? D.ids[1] : D.ids[0];
+  if (isH(id)) { const a = SEAT[G.h][id], d = (((a - rotA) % 360) + 540) % 360 - 180; rotA += d; }
+  layoutDin();
+}
+function layoutDin() {
+  const din = $('dIn');
+  if (!G || !multi() || !D) { din.classList.remove('rot', 'rl', 'rp', 'cmp'); din.style.width = din.style.height = din.style.left = din.style.top = din.style.transform = ''; return; }
+  const W = innerWidth, H = innerHeight, land = W > H;
+  const cw = W - (land ? 104 : 20), ch = H - (land ? 16 : 100);
+  const side = ((rotA % 180) + 180) % 180 === 90;
+  const w = side ? ch : cw, h = side ? cw : ch;
+  din.classList.add('rot'); din.classList.toggle('rl', w > h); din.classList.toggle('rp', w <= h); din.classList.toggle('cmp', h < 520 || w < 340);
+  din.style.width = w + 'px'; din.style.height = h + 'px'; din.style.left = (W / 2) + 'px'; din.style.top = (H / 2) + 'px';
+  din.style.transform = 'translate(-50%, -50%) rotate(' + rotA + 'deg)';
+}
 function nextQ() {
   D.q = mkQ(D.cat); D.st = 'play'; D.sel = -1;
   if (!isMe(D.turn)) { const p = G.players[D.ids[D.turn]], lv = LV[G.level]; D.think = lv.th * (2 - p.sk) * (0.6 + Math.random() * 0.8) * (D.cat === 'mat' ? 1.15 : 1); }
@@ -826,13 +909,15 @@ function answer(i) {
   if (!D || D.st !== 'play') return;
   const me = isMe(D.turn), right = i === D.q.a;
   D.sel = i;
-  if (right) { D.st = 'ok'; D.t = 420; if (me) { G.st.ok++; Sfx.good(); buzz(10); } else Sfx.tap(); }
-  else { D.st = 'pen'; D.t = PEN_BAD; if (me) { G.st.bad++; Sfx.bad(); buzz(40); } else Sfx.pas(); }
+  const pl = G.players[D.ids[D.turn]];
+  if (right) { D.st = 'ok'; D.t = 420; if (me) { G.st.ok++; pl.ok = (pl.ok || 0) + 1; Sfx.good(); buzz(10); } else Sfx.tap(); }
+  else { D.st = 'pen'; D.t = PEN_BAD; if (me) { G.st.bad++; pl.bad = (pl.bad || 0) + 1; Sfx.bad(); buzz(40); } else Sfx.pas(); }
   renderQ();
 }
 function pas() {
   if (!D || D.st !== 'play' || !isMe(D.turn)) return;
-  D.sel = -2; D.st = 'pen'; D.t = PEN_PAS; G.st.bad++; Sfx.pas(); renderQ();
+  const pl = G.players[D.ids[D.turn]];
+  D.sel = -2; D.st = 'pen'; D.t = PEN_PAS; G.st.bad++; pl.bad = (pl.bad || 0) + 1; Sfx.pas(); renderQ();
 }
 function cpuAnswer() {
   const lv = LV[G.level], p = G.players[D.ids[D.turn]];
@@ -857,12 +942,19 @@ function duelTick(dt) {
 }
 function duelEnd(ws) {
   D.st = 'end';
-  const w = D.ids[ws], meWon = w === 0, dd = D;
-  if (meWon) { G.st.wins++; Sfx.win(); buzz([30, 40, 60]); } else Sfx.lose();
+  const w = D.ids[ws], meWon = isH(w), dd = D, mp = multi(), lo = D.ids[1 - ws];
+  D.win = w;
+  if (meWon) { G.st.wins++; G.players[w].dw = (G.players[w].dw || 0) + 1; Sfx.win(); buzz([30, 40, 60]); } else Sfx.lose();
   $('dOpts').innerHTML = ''; $('dPas').hidden = true;
-  $('dQ').className = 'qbox res ' + (meWon ? 'won' : 'lost'); $('dIn').className = 'din';
-  setMsg(meWon ? 'good' : 'bad', meWon ? 'Düello senin' : esc(nm(w)) + ' kazandı');
-  $('dQ').innerHTML = '<div class="ri">' + (meWon ? '🏆' : '⏰') + '</div><div class="rt">' + (meWon ? 'Düelloyu kazandın!' : esc(nm(w)) + ' kazandı') + '</div><div class="qp">' + (meWon ? esc(nm(D.ids[1 - ws])) + ' elendi, alanı artık senin' : 'Saatin bitti, alanın el değiştirdi') + '</div>';
+  $('dQ').className = 'qbox res ' + (meWon ? 'won' : 'lost'); $('dIn').classList.remove('theirs');
+  if (mp) {
+    lbar(meWon ? 'good' : 'bad', esc(nm(w)) + ' kazandı');
+    $('dQ').innerHTML = '<div class="ri">' + (meWon ? '🏆' : '⏰') + '</div><div class="rt">' + esc(nm(w)) + ' kazandı</div><div class="qp">' + esc(nm(lo)) + ' elendi, alanı ' + esc(nm(w)) + ' oyuncusuna geçti</div>';
+  } else {
+    lbar(meWon ? 'good' : 'bad', meWon ? 'Düello senin' : esc(nm(w)) + ' kazandı');
+    $('dQ').innerHTML = '<div class="ri">' + (meWon ? '🏆' : '⏰') + '</div><div class="rt">' + (meWon ? 'Düelloyu kazandın!' : esc(nm(w)) + ' kazandı') + '</div><div class="qp">' + (meWon ? esc(nm(lo)) + ' elendi, alanı artık senin' : 'Saatin bitti, alanın el değiştirdi') + '</div>';
+  }
+  face();
   later(1900, () => { if (D !== dd) return; D = null; hideDuel(); resolve(dd.a, dd.b, w); });
 }
 const fmtC = (ms) => (ms < 10000 ? (Math.max(0, ms) / 1000).toFixed(1) : String(Math.ceil(ms / 1000)));
@@ -879,14 +971,14 @@ function paintDuel() {
 function renderQ() {
   if (!D || !D.q) return;
   const q = D.q, me = isMe(D.turn), p = G.players[D.ids[D.turn]];
-  const who = me ? '<span class="you">Senin sıran</span>' : esc(p.name) + ' cevaplıyor…';
+  const who = me ? '<span class="you">' + (multi() ? 'Sıra: ' + esc(p.name) : 'Senin sıran') + '</span>' : esc(p.name) + ' cevaplıyor…';
   const qc = CAT[q.c || D.cat]; $('dCat').innerHTML = qc.ico + ' ' + qc.name;
   const tl = q.t.length, fs = tl <= 4 ? 'xl' : tl <= 16 ? 'l' : tl <= 34 ? 'm' : 's';
   let fb = '';
   if (D.st === 'pen') fb = '<div class="fb bad">' + (D.sel === -2 ? 'Pas · −2 sn' : (me ? 'Yanlış · −3 sn' : 'Yanlış cevap')) + '</div>';
   else if (D.st === 'ok') fb = '<div class="fb good">Doğru!</div>';
-  $('dQ').className = 'qbox' + (me ? ' mine' : ' theirs'); $('dIn').className = 'din' + (me ? '' : ' theirs');
-  if (D.st === 'play') setMsg('', who); else setMsg(D.st === 'ok' ? 'good' : 'bad', (D.st === 'ok' ? '✓ ' : 'Doğrusu: ') + esc(q.o[q.a]));
+  $('dQ').className = 'qbox' + (me ? ' mine' : ' theirs'); $('dIn').classList.toggle('theirs', !me);
+  if (D.st === 'play') lbar('', who); else lbar(D.st === 'ok' ? 'good' : 'bad', (D.st === 'ok' ? '✓ ' : 'Doğrusu: ') + esc(q.o[q.a]));
   $('dQ').innerHTML = (q.img ? '<div class="qimg">' + q.img + '</div>' : '') + (q.p ? '<div class="qp">' + esc(q.p) + '</div>' : '') + (q.t ? '<div class="qt ' + fs + '">' + esc(q.t) + '</div>' : '') + fb;
   const long = q.o.some((x) => x.length > 17);
   $('dOpts').className = 'opts' + (long ? ' one' : '');
@@ -896,6 +988,7 @@ function renderQ() {
     return '<button type="button" class="op' + c + '" data-i="' + i + '"' + (me && D.st === 'play' ? '' : ' disabled') + '><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></button>';
   }).join('');
   $('dPas').hidden = false; $('dPas').disabled = !(me && D.st === 'play');
+  face();
 }
 
 function buildBoard() {
@@ -918,7 +1011,7 @@ function anchors() {
 function paintBoard() {
   if (!G) return;
   const b = $('board'), n = G.n, an = anchors();
-  const tg = G.phase === 'pick' ? neighbors(0) : [];
+  const tg = G.phase === 'pick' && isH(G.cur) ? neighbors(G.cur) : [];
   const du = G.duel ? [G.duel.a, G.duel.b] : [];
   for (let i = 0; i < n * n; i++) {
     const el = b.children[i]; if (!el) continue;
@@ -929,7 +1022,7 @@ function paintBoard() {
     if (cc > 0 && G.tiles[i - 1] !== o) e.push('inset 2px 0 0 var(--bd)');
     if (cc < n - 1 && G.tiles[i + 1] !== o) e.push('inset -2px 0 0 var(--bd)');
     el.style.setProperty('--c', p.color); el.style.setProperty('--tc', tcol(p.color)); el.style.boxShadow = e.join(',') || 'none';
-    el.className = 't' + (o === 0 ? ' me' : '') + (spinId === o ? ' sp' : '') + (tg.indexOf(o) >= 0 ? ' tg' : '') + (du.indexOf(o) >= 0 ? ' du' : '') + (el.classList.contains('flip') ? ' flip' : '');
+    el.className = 't' + (isH(o) ? ' me' : '') + (spinId === o ? ' sp' : '') + (tg.indexOf(o) >= 0 ? ' tg' : '') + (du.indexOf(o) >= 0 ? ' du' : '') + (el.classList.contains('flip') ? ' flip' : '');
     const html = an[o] === i ? '<span class="e">' + c.ico + '</span><b class="nm">' + esc(p.name) + '</b><small>' + c.name + '</small>' : '<span class="e f">' + c.ico + '</span>';
     if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
   }
@@ -942,23 +1035,41 @@ function fitBoard() {
 function renderHud() {
   if (!G) return;
   const me = G.players[0], c = CAT[me.cat], N = G.n * G.n, al = alive().length;
-  $('hMe').innerHTML = me.alive ? '<i class="dot"></i><b>Sen</b><span class="cn">' + c.ico + ' ' + c.name + '</span><span class="k">' + tilesOf(0).length + ' kare</span>' : '<i class="dot off"></i><b>Elendin</b>';
+  if (multi()) $('hMe').innerHTML = G.players.slice(0, hc()).map((p) => '<span class="hpl' + (p.alive ? '' : ' off') + '" style="--c:' + p.color + '"><i class="dot"></i>' + (G.h > 2 ? '' : '<b>' + esc(p.name) + '</b>') + '<span class="k">' + (p.alive ? tilesOf(p.id).length + (G.h > 2 ? '' : ' kare') : '✕') + '</span></span>').join('');
+  else $('hMe').innerHTML = me.alive ? '<i class="dot"></i><b>Sen</b><span class="cn">' + c.ico + ' ' + c.name + '</span><span class="k">' + tilesOf(0).length + ' kare</span>' : '<i class="dot off"></i><b>Elendin</b>';
   $('hLeft').innerHTML = '<span>👥</span><b>' + al + '</b>/' + N;
   $('fastBtn').setAttribute('aria-pressed', fast);
 }
-function renderCtrl() {
-  const el = $('ctrl'); if (!el || !G) return;
+function ctrlHtml() {
+  const id = G.cur, mp = multi(), who = mp ? esc(nm(id)) : '';
   if (G.phase === 'pick') {
-    const ns = neighbors(0);
-    el.innerHTML = '<div class="msg"><b>Kura sana çıktı!</b> Meydan okuyacağın komşunu seç. Düello onun kategorisinde olur.</div><div class="tgs">' + ns.map((id) => { const p = G.players[id], c = CAT[p.cat]; return '<button type="button" class="tgb" data-o="' + id + '" style="--c:' + p.color + '"><i></i><b>' + esc(p.name) + '</b><span>' + c.ico + ' ' + c.name + '</span></button>'; }).join('') + '</div>';
-  } else if (G.phase === 'after') {
-    el.innerHTML = '<div class="msg"><b>Düelloyu kazandın!</b> Yeni bir komşuna meydan okuyabilir ya da oturup kurayı bekleyebilirsin.</div><div class="acts"><button type="button" class="big" id="contBtn">⚔️ Devam et</button><button type="button" class="big alt" id="sitBtn">🪑 Otur</button></div>';
-  } else el.innerHTML = '<div class="msg c">' + (G.msg || '&nbsp;') + '</div>';
+    const ns = neighbors(id);
+    return '<div class="msg"><b>' + (mp ? 'Kura ' + who + ' için çıktı!' : 'Kura sana çıktı!') + '</b> Meydan okuyacağın komşunu seç. Düello onun kategorisinde olur.</div><div class="tgs">' + ns.map((o) => { const p = G.players[o], c = CAT[p.cat]; return '<button type="button" class="tgb" data-o="' + o + '" style="--c:' + p.color + '"><i></i><b>' + esc(p.name) + '</b><span>' + c.ico + ' ' + c.name + '</span></button>'; }).join('') + '</div>';
+  }
+  return '<div class="msg"><b>' + (mp ? who + ', düelloyu kazandın!' : 'Düelloyu kazandın!') + '</b> Yeni bir komşuna meydan okuyabilir ya da oturup kurayı bekleyebilirsin.</div><div class="acts"><button type="button" class="big" data-a="cont">⚔️ Devam et</button><button type="button" class="big alt" data-a="sit">🪑 Otur</button></div>';
+}
+function seatPos() {
+  const sc = $('seatC'); if (sc.hidden) return;
+  const a = +sc.dataset.a, side = a === 90 || a === 270, W = innerWidth, H = innerHeight;
+  sc.style.width = Math.max(220, Math.min(440, side ? H - 112 : W - 24)) + 'px';
+  const ch = sc.offsetHeight, d = Math.max(0, (side ? W : H) / 2 - ch / 2 - (side ? 10 : H > W ? 100 : 54));
+  sc.style.transform = 'translate(-50%, -50%) rotate(' + a + 'deg) translateY(' + d + 'px)';
+}
+function renderCtrl() {
+  const el = $('ctrl'), sc = $('seatC'); if (!el || !G) return;
+  const act = (G.phase === 'pick' || G.phase === 'after') && isH(G.cur), ang = act && multi() ? SEAT[G.h][G.cur] : 0;
+  if (act && ang) {
+    el.innerHTML = '<div class="msg c">' + (G.phase === 'pick' ? '🎯 <b>' + esc(nm(G.cur)) + '</b> rakibini seçiyor' : '🏆 <b>' + esc(nm(G.cur)) + '</b> karar veriyor') + '</div>';
+    sc.innerHTML = ctrlHtml(); sc.style.setProperty('--ac', G.players[G.cur].color); sc.dataset.a = ang; sc.hidden = false; seatPos();
+  } else {
+    sc.hidden = true; sc.innerHTML = '';
+    el.innerHTML = act ? ctrlHtml() : '<div class="msg c">' + (G.msg || '&nbsp;') + '</div>';
+  }
 }
 function render() { renderHud(); paintBoard(); renderCtrl(); fitBoard(); }
 function chooseTarget(o) {
-  if (!G || G.phase !== 'pick' || neighbors(0).indexOf(o) < 0) return;
-  Sfx.unlock(); Sfx.click(); startChallenge(0, o);
+  if (!G || G.phase !== 'pick' || !isH(G.cur) || neighbors(G.cur).indexOf(o) < 0) return;
+  Sfx.unlock(); Sfx.click(); startChallenge(G.cur, o);
 }
 
 function scoreHtml() {
@@ -967,6 +1078,7 @@ function scoreHtml() {
 }
 function renderSetup() {
   queueMicrotask(sheetSum);
+  segPress('hSeg', 'h', setup.h); $('hNote').textContent = { 1: 'Bilgisayar rakiplere karşı tek başına.', 2: 'İki kişi aynı telefonda. Telefonu aranıza koyun, sıra kime gelirse ekran ona döner.', 4: 'Dört kişi aynı telefonda, her biri bir kenarda. Sıra kime gelirse ekran ona döner.' }[setup.h];
   segPress('szSeg', 'n', setup.n); segPress('lvSeg', 'l', setup.level); segPress('durSeg', 'd', setup.dur);
   $('szNote').textContent = setup.n === 3 ? '9 yarışmacı, 9 kategori. Kısa oyun.' : '16 yarışmacı, 16 kategori. Tam arena.';
   $('lvNote').textContent = { kolay: 'Rakipler yavaş düşünür, sık yanılır.', orta: 'Rakipler dengeli hız ve doğrulukta.', zor: 'Rakipler hızlı ve nadiren yanılır.' }[setup.level];
@@ -987,17 +1099,20 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+$('hSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-h]'); if (b) { setup.h = +b.dataset.h; renderSetup(); } });
 $('szSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-n]'); if (b) { setup.n = +b.dataset.n; renderSetup(); if (!G) demo(); } });
 $('lvSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) { setup.level = b.dataset.l; renderSetup(); } });
 $('durSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-d]'); if (b) { setup.dur = +b.dataset.d; renderSetup(); } });
 $('board').addEventListener('click', (e) => { const t = e.target.closest('.t'); if (t && G) chooseTarget(G.tiles[+t.dataset.i]); });
-$('ctrl').addEventListener('click', (e) => {
+function ctrlClick(e) {
   const tb = e.target.closest('.tgb'); if (tb) { chooseTarget(+tb.dataset.o); return; }
-  const b = e.target.closest('button'); if (!b || !G || G.phase !== 'after') return;
+  const b = e.target.closest('button[data-a]'); if (!b || !G || G.phase !== 'after') return;
   Sfx.unlock(); Sfx.click();
-  if (b.id === 'contBtn') { G.streak++; G.phase = 'pick'; G.cur = 0; save(); render(); }
-  else if (b.id === 'sitBtn') { G.msg = ''; drawStep(); }
-});
+  if (b.dataset.a === 'cont') { G.streak++; G.phase = 'pick'; save(); render(); }
+  else if (b.dataset.a === 'sit') { G.msg = ''; drawStep(); }
+}
+$('ctrl').addEventListener('click', ctrlClick);
+$('seatC').addEventListener('click', ctrlClick);
 $('dOpts').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b && !b.disabled && D && isMe(D.turn)) { Sfx.unlock(); answer(+b.dataset.i); } });
 $('dPas').addEventListener('click', () => { Sfx.unlock(); pas(); });
 $('fastBtn').addEventListener('click', () => { fast = !fast; store.set('fast', fast ? 1 : 0); renderHud(); toast(fast ? '⏩ Rakiplerin düelloları hızlı' : '▶️ Normal hız'); });
@@ -1006,12 +1121,12 @@ addEventListener('keydown', (e) => {
   if (/^[1-4]$/.test(e.key) && isMe(D.turn) && D.st === 'play') { e.preventDefault(); Sfx.unlock(); answer(+e.key - 1); }
   else if ((e.key === 'p' || e.key === 'P') && isMe(D.turn)) { e.preventDefault(); pas(); }
 });
-addEventListener('resize', fitBoard);
+addEventListener('resize', () => { fitBoard(); seatPos(); if (D) layoutDin(); });
 document.addEventListener('visibilitychange', () => { lastT = 0; });
 
 function boot() {
   const s = store.get('game', null);
-  if (s && s.v === 1 && Array.isArray(s.players) && Array.isArray(s.tiles) && s.tiles.length === s.n * s.n && s.players[0] && s.players[0].alive && s.phase !== 'over' && s.players.filter((x) => x.alive).length > 1) {
+  if (s && s.v === 1 && Array.isArray(s.players) && Array.isArray(s.tiles) && s.tiles.length === s.n * s.n && s.players[0] && s.players.slice(0, s.h > 1 ? s.h : 1).some((x) => x.alive) && s.phase !== 'over' && s.players.filter((x) => x.alive).length > 1) {
     G = s;
     buildBoard(); render();
     if (G.phase === 'duel' && G.duel) { const d = G.duel; later(600, () => startChallenge(d.a, d.b)); }
@@ -1305,6 +1420,6 @@ applySound(); applyLang(); boot();
 #setupOv .chips button { background: #f1e5cc; border: 0; color: #7a5a3a; font-weight: 800; }
 #setupOv .chips button[aria-pressed="true"] { background: #fff; color: #3a210c; box-shadow: 0 2px 0 #e3d3b0, inset 0 0 0 2px #e8b04a; }
 </style>
-<article class="rgInfo" lang="tr" aria-label="Oyun hakkında"><div class="rgIn"><h2>Bilgi Arenası nasıl oynanır?</h2><p>Bilgi Arenası, tahtayı ele geçirmek için komşularına meydan okuduğun ve saate karşı bilgi düellolarına girdiğin bir yarışma oyunudur. Başkentlerden plakalara, elementlerden genel kültüre kadar on altı kategori vardır. Bildiğin kategoriyi savunmak ve doğru rakibi seçmek, hızlı cevap vermek kadar önemlidir.</p><h3>Temel kurallar</h3><p>Tahtadaki her renk bir yarışmacının alanıdır ve her yarışmacının bir kategorisi vardır. Her turda kura bir yarışmacı seçer; seçilen kişi alanına komşu bir rakibe meydan okur. Düello, meydan okunan kişinin kategorisinde yapılır. İki yarışmacının da ayrı saati vardır: doğru cevap verince saatin durur ve sıra rakibe geçer. Yanlış cevap üç, pas iki saniye kaybettirir. Saati önce biten kaybeder ve kazanan, kaybedenin bütün alanını alır. Tahtada tek kalan şampiyon olur.</p><h3>Bu sürümde neler var?</h3><p>Bilgisayar rakiplere karşı üç zorlukta oynarsın. Aynı oyunda aynı soru tekrar sorulmaz. Düelloyu kazandıktan sonra yeni bir komşuna devam edebilir ya da durup kurayı bekleyebilirsin. Elenirsen o anki sıran kaydedilir. Bilgisayarda 1-4 tuşlarıyla cevap verip P ile pas geçebilirsin.</p><h3>İpuçları</h3><ul><li>Zayıf olduğun kategorideki komşulara meydan okumaktan kaçın; düello onların kategorisinde yapılır.</li><li>Emin olmadığın soruda pas geçmek, yanlış cevaptan bir saniye daha ucuzdur.</li><li>Alanın büyüdükçe daha çok komşun olur; kazandığın düellodan sonra devam etmeden önce saatini ve rakibi düşün.</li><li>Plaka ve başkent gibi ezber kategorilerinde kısa çalışmalar bile büyük fark yaratır.</li></ul><h3>Sık sorulan sorular</h3><p class="rgQ"><strong>Düello hangi kategoride yapılır?</strong><br>Düello her zaman meydan okunan yarışmacının kategorisinde yapılır. Bu yüzden kime meydan okuyacağını seçerken onun kategorisini düşünmelisin.</p><p class="rgQ"><strong>Aynı soru tekrar gelir mi?</strong><br>Aynı oyunda bir soru ikinci kez sorulmaz. Yeni oyunlarda sorular yeniden karışır.</p><p class="rgLnk"><span>Benzer oyunlar:</span> <a href="../hafiza/">Hafıza</a> · <a href="../mayin-tarlasi/">Mayın Tarlası</a> · <a href="../sayi-bulmaca/">Sayı Bulmaca</a> · <a href="../solo-test/">Solo Test</a> · <a href="../">Tüm oyunlar</a></p></div></article>
+<article class="rgInfo" lang="tr" aria-label="Oyun hakkında"><div class="rgIn"><h2>Bilgi Arenası nasıl oynanır?</h2><p>Bilgi Arenası, tahtayı ele geçirmek için komşularına meydan okuduğun ve saate karşı bilgi düellolarına girdiğin bir yarışma oyunudur. Başkentlerden plakalara, elementlerden genel kültüre kadar on altı kategori vardır. Bildiğin kategoriyi savunmak ve doğru rakibi seçmek, hızlı cevap vermek kadar önemlidir.</p><h3>Temel kurallar</h3><p>Tahtadaki her renk bir yarışmacının alanıdır ve her yarışmacının bir kategorisi vardır. Her turda kura bir yarışmacı seçer; seçilen kişi alanına komşu bir rakibe meydan okur. Düello, meydan okunan kişinin kategorisinde yapılır. İki yarışmacının da ayrı saati vardır: doğru cevap verince saatin durur ve sıra rakibe geçer. Yanlış cevap üç, pas iki saniye kaybettirir. Saati önce biten kaybeder ve kazanan, kaybedenin bütün alanını alır. Tahtada tek kalan şampiyon olur.</p><h3>Bu sürümde neler var?</h3><p>Bilgisayar rakiplere karşı üç zorlukta oynarsın. İki ya da dört kişi aynı telefonda da oynayabilir: telefon ortaya konur, sıra kime gelirse soru ve şıklar o kişiye döner. Aynı oyunda aynı soru tekrar sorulmaz. Düelloyu kazandıktan sonra yeni bir komşuna devam edebilir ya da durup kurayı bekleyebilirsin. Elenirsen o anki sıran kaydedilir. Bilgisayarda 1-4 tuşlarıyla cevap verip P ile pas geçebilirsin.</p><h3>İpuçları</h3><ul><li>Zayıf olduğun kategorideki komşulara meydan okumaktan kaçın; düello onların kategorisinde yapılır.</li><li>Emin olmadığın soruda pas geçmek, yanlış cevaptan bir saniye daha ucuzdur.</li><li>Alanın büyüdükçe daha çok komşun olur; kazandığın düellodan sonra devam etmeden önce saatini ve rakibi düşün.</li><li>Plaka ve başkent gibi ezber kategorilerinde kısa çalışmalar bile büyük fark yaratır.</li></ul><h3>Sık sorulan sorular</h3><p class="rgQ"><strong>Düello hangi kategoride yapılır?</strong><br>Düello her zaman meydan okunan yarışmacının kategorisinde yapılır. Bu yüzden kime meydan okuyacağını seçerken onun kategorisini düşünmelisin.</p><p class="rgQ"><strong>Aynı soru tekrar gelir mi?</strong><br>Aynı oyunda bir soru ikinci kez sorulmaz. Yeni oyunlarda sorular yeniden karışır.</p><p class="rgLnk"><span>Benzer oyunlar:</span> <a href="../hafiza/">Hafıza</a> · <a href="../mayin-tarlasi/">Mayın Tarlası</a> · <a href="../sayi-bulmaca/">Sayı Bulmaca</a> · <a href="../solo-test/">Solo Test</a> · <a href="../">Tüm oyunlar</a></p></div></article>
 </body>
 </html>
