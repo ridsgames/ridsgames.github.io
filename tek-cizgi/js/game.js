@@ -76,7 +76,7 @@
     B.load = function (L) {
       B.L = L; B.W = L.W; B.H = L.H; B.n = L.n;
       B.vis = new Uint8Array(L.W * L.H); B.pop = new Float32Array(L.W * L.H);
-      B.path = [];
+      B.path = [L.start]; B.vis[L.start] = 1;
       B.parts = []; B.hint = null; B.win = -1; B.bad = 0;
       B.relayout();
     };
@@ -102,18 +102,18 @@
     };
     B.head = () => B.path[B.path.length - 1];
     B.adj = (a, b) => Math.abs((a % B.W) - (b % B.W)) + Math.abs(Math.floor(a / B.W) - Math.floor(b / B.W)) === 1;
-    B.canGo = (c) => c >= 0 && B.L.cells[c] && !B.vis[c] && (!B.path.length || B.adj(B.head(), c));
+    B.canGo = (c) => c >= 0 && B.L.cells[c] && !B.vis[c] && B.adj(B.head(), c);
     B.push = function (c) {
       B.path.push(c); B.vis[c] = 1; B.pop[c] = 1;
       if (B.hint) { if (B.hint.cells[0] === c) { B.hint.cells.shift(); if (!B.hint.cells.length) B.hint = null; } else B.hint = null; }
     };
     B.cut = function (len) {
-      len = Math.max(0, len);
+      len = Math.max(1, len);
       while (B.path.length > len) B.vis[B.path.pop()] = 0;
       B.hint = null;
     };
     B.stuck = function () {
-      if (!B.path.length || B.path.length >= B.n) return false;
+      if (B.path.length >= B.n) return false;
       const h = B.head(), x = h % B.W, y = Math.floor(h / B.W);
       for (const d of TC.D4) { const nx = x + d[0], ny = y + d[1]; if (nx >= 0 && ny >= 0 && nx < B.W && ny < B.H && B.L.cells[ny * B.W + nx] && !B.vis[ny * B.W + nx]) return false; }
       return true;
@@ -157,7 +157,7 @@
       if (B.hint && B.hint.cells.length) {
         const a = 0.75 + 0.25 * Math.sin(B.hint.t * 7);
         c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-        c.beginPath(); const h0 = P.length ? B.head() : B.hint.cells[0]; c.moveTo(cx(h0), cy(h0)); for (const h of B.hint.cells) c.lineTo(cx(h), cy(h));
+        c.beginPath(); c.moveTo(cx(B.head()), cy(B.head())); for (const h of B.hint.cells) c.lineTo(cx(h), cy(h));
         c.strokeStyle = 'rgba(40,20,0,.45)'; c.lineWidth = cs * 0.2; c.stroke();
         c.setLineDash([cs * 0.14, cs * 0.14]); c.lineDashOffset = -B.hint.t * cs * 0.9;
         c.strokeStyle = 'rgba(255,214,58,' + a.toFixed(3) + ')'; c.lineWidth = cs * 0.13; c.stroke(); c.restore();
@@ -179,12 +179,10 @@
           c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
         }
       }
-      if (P.length) {
-        const s = P[0];
-        c.strokeStyle = '#ffd43b'; c.lineWidth = Math.max(2.5, cs * 0.075);
-        c.beginPath(); c.arc(cx(s), cy(s), cs * (0.33 + (P.length === 1 && B.win < 0 ? 0.04 * Math.sin(t * 5) : 0)), 0, 7); c.stroke();
-      }
-      if (P.length && P.length < n && B.win < 0) {
+      const s = P[0], sx = cx(s), sy = cy(s);
+      c.strokeStyle = '#ffd43b'; c.lineWidth = Math.max(2.5, cs * 0.075);
+      c.beginPath(); c.arc(sx, sy, cs * (0.33 + (P.length === 1 && B.win < 0 ? 0.04 * Math.sin(t * 5) : 0)), 0, 7); c.stroke();
+      if (P.length < n && B.win < 0) {
         const h = B.head(), hx = cx(h), hy = cy(h), bad = B.bad;
         const sh = bad > 0 ? Math.sin(bad * 40) * bad * cs * 0.08 : 0;
         c.strokeStyle = bad > 0 ? 'rgba(255,90,90,' + (0.5 + bad * 0.5).toFixed(3) + ')' : 'rgba(255,255,255,' + (0.45 + 0.3 * Math.sin(t * 6)).toFixed(3) + ')';
@@ -297,7 +295,7 @@
   function openLevel(i) {
     i = clamp(i, 0, LEVELS.length - 1);
     let tip = '';
-    if (i === 0) tip = TX('Bir noktadan başla, parmağını kaldırmadan bütün noktalardan geç. Nereden başlayacağını sen bul', 'Pick a dot to start and pass through every dot without lifting your finger. Finding where to start is up to you');
+    if (i === 0) tip = TX('Altın halkalı noktadan başla, parmağını kaldırmadan bütün noktalardan geç', 'Start at the gold ring and pass through every dot without lifting your finger');
     else if (i === 1) tip = TX('Çapraz gidemezsin, aynı noktadan iki kez geçemezsin', 'No diagonal moves, and no dot twice');
     else if (i === 3) tip = TX('Takılırsan çizgideki bir noktaya dokun, oraya kadar geri döner', 'Stuck? Tap a dot on your line to go back to it');
     start({ kind: 'lv', i, id: LEVELS[i].id, L: levelData(i), title: TX('Bölüm ', 'Level ') + LEVELS[i].id, theme: themeOf(i), tip });
@@ -327,7 +325,7 @@
     $('lvGoal').textContent = n > 0 ? TX(n + ' nokta kaldı', n + (n === 1 ? ' dot left' : ' dots left')) : TX('Tamam!', 'Done!');
     const hc = $('hintCost');
     if (save.hints > 0) { hc.className = 'cost free'; hc.textContent = save.hints; } else { hc.className = 'cost'; hc.innerHTML = '<img src="../pocket-tilt/img/b-coin.webp" alt="">' + HINT_COST; }
-    $('undoBtn').disabled = board.path.length < 1 || (G && G.won);
+    $('undoBtn').disabled = board.path.length < 2 || (G && G.won);
   }
   function showTip(s) { const t = $('tip'); t.textContent = s; t.hidden = !s; requestAnimationFrame(fit); }
 
@@ -343,7 +341,6 @@
     hud();
   }
   function goToward(c) {
-    if (!board.path.length) { if (board.canGo(c)) { board.push(c); moved('push'); } return; }
     for (let guard = 0; guard < 16; guard++) {
       const h = board.head(), P = board.path;
       if (c === h) return;
@@ -369,7 +366,6 @@
       if (ix < board.path.length - 1) { board.cut(ix + 1); moved('back'); }
       G.drag = true;
     } else if (board.canGo(c)) { board.push(c); moved('push'); G.drag = true; }
-    else if (board.path.length === 1) { board.cut(0); stepN = 0; board.push(c); moved('push'); G.drag = true; }
     else { board.bad = 0.7; Sfx.tap(); G.drag = true; }
     try { stage.setPointerCapture(e.pointerId); } catch (er) {}
   });
@@ -382,7 +378,7 @@
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 
   function undo() {
-    if (!G || G.won || board.path.length < 1) return;
+    if (!G || G.won || board.path.length < 2) return;
     board.cut(board.path.length - 1); moved('back');
   }
   $('undoBtn').addEventListener('click', () => { actx(); undo(); });
@@ -391,18 +387,10 @@
     if (board.hint) return;
     if (save.hints <= 0 && save.coins < HINT_COST) { toast(TX('Yeterli altın yok. Bölüm bitirerek altın kazan.', 'Not enough coins. Finish levels to earn coins.')); Sfx.tap(); return; }
     const L = board.L;
-    const P = board.path;
-    let sol = null;
-    for (let k = P.length, t = 0; k >= 1 && t < 6 && !sol; k--, t++) {
-      const r = TC.solveFrom(L, P.slice(0, k));
-      if (r) { sol = r; if (k < P.length) { board.cut(k); stepN = k; } }
-    }
+    let sol = TC.solveFrom(L, board.path);
     if (!sol) {
-      const a = L.sol, b = L.sol.slice().reverse();
-      const lcp = (q) => { let k = 0; while (k < P.length && P[k] === q[k]) k++; return k; };
-      const ka = lcp(a), kb = lcp(b), k = Math.max(ka, kb);
-      sol = ka >= kb ? a : b;
-      board.cut(k); stepN = k;
+      let k = 0; while (k < board.path.length && board.path[k] === L.sol[k]) k++;
+      board.cut(k); sol = L.sol; stepN = k;
     }
     const next = sol.slice(board.path.length, board.path.length + 3);
     if (!next.length) return;
@@ -416,7 +404,7 @@
   $('restartBtn').addEventListener('click', () => {
     actx(); Sfx.tap();
     if (!G || G.won) return;
-    board.cut(0); stepN = 0; hud();
+    board.cut(1); stepN = 0; hud();
   });
 
   function winSeq() {
