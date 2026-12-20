@@ -215,6 +215,7 @@ footer { display: none; }
 <script data-goatcounter="https://ridsgames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../assets/olcum.js?v=5" data-page="kizma-birader" data-name="Kızma Birader"></script>
 <script src="../assets/zar.js?v=1"></script>
+<script src="../assets/zar-atisi.js?v=1"></script>
 <link rel="stylesheet" href="../assets/bilgi.css?v=1">
 </head>
 <body>
@@ -598,10 +599,19 @@ function loadSaved() { try { const s = JSON.parse(localStorage.getItem('rids_kiz
 let rx = 0, ry = 0;
 const FACE_ROT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 function spinCube(v) {
-  const [tx, ty] = FACE_ROT[v];
+  const [tx, ty] = FACE_ROT[v], cube = $('cube'), d = $('dice');
+  d.classList.remove('shake');
+  if (window.RidsZarAtisi && window.RidsZarAtisi.play({ host:d, board:$('board'), values:[v] })) {
+    rx = tx; ry = ty;
+    cube.style.transition = 'none';
+    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    void cube.offsetWidth;
+    cube.style.transition = '';
+    return;
+  }
   rx = rx - (rx % 360) + 720 + tx; ry = ry - (ry % 360) + 720 + ty;
-  $('cube').style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-  const d = $('dice'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+  cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  void d.offsetWidth; d.classList.add('shake');
 }
 
 const Sfx = (() => {
