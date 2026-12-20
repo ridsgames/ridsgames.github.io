@@ -584,7 +584,7 @@ function modeLabel(slug, m) {
   if (slug === 'mayin-tarlasi') return { kolay: 'Kolay 9×9', orta: 'Orta 16×16', zor: 'Zor 22×16' }[p[0]] || `Özel · ${p[1] || ''}×${p[2] || ''} · ${p[3] || ''} mayın`;
   if (slug === 'dama') return p[0] === '2' ? '2 oyuncu' : 'bilgisayara karşı, ' + (p[1] || '');
   if (slug === 'king') return `${p[0] || ''} parti · bilgisayara karşı, ${p[1] || ''}`;
-  if (slug === 'bilgi-arenasi') return `${p[0] || ''} kişi · ${p[1] || ''} · ${p[2] || ''} sn`;
+  if (slug === 'bilgi-arenasi') return `${p[0] || ''} kişi · ${p[1] || ''} · ${p[2] || ''} sn${p[3] ? ' · ' + p[3].replace('k', ' oyuncu aynı telefonda') : ''}`;
   if (slug === 'sayi-bulmaca') return p[0] === 'vs' ? `bilgisayara karşı, ${p[2] || ''} · ${p[1]} basamak` : `tek başına · ${p[1]} basamak`;
   if (slug === 'adam-asmaca') return p[0] === 'iki' ? `iki kişi · ${p[1] || ''}` : `tek başına · ${{ karisik: 'karışık', hayvan: 'hayvanlar', meyve: 'meyve ve sebze', sehir: 'şehirler', ulke: 'ülkeler', meslek: 'meslekler', esya: 'ev eşyaları', yemek: 'yiyecekler', spor: 'spor', doga: 'doğa' }[p[1]] || p[1]} · ${p[2] || ''}`;
   if (slug === 'hafiza') return `${{ tek: 'tek başına', cpu: 'bilgisayara karşı', iki: 'iki kişi' }[p[0]] || p[0]} · ${p[1] || ''} kart${p[2] ? ', ' + p[2] : ''}`;
