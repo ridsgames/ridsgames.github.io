@@ -297,7 +297,7 @@
       p = sinir(p, 0, 0.92) * (insanKaleci() ? 1 : lerp(0.75, 1.05, oyun.z));
       tutKarar = Math.random() < p;
     }
-    if (tutKarar) kk.tut();
+    if (tutKarar) kk.tut(B.p, B.mesh);
     return tutKarar;
   }
 

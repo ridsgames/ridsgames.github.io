@@ -264,20 +264,21 @@
         'if (vBolge > 0.5) {',
         '  if (vUv.x > 0.8125 && vUv.y < 0.0625) bolgeR = vUv.x > 0.875 && vUv.x < 0.9375 ? 0.7 : 0.42;',
         '  else if (bolgeA.x > 0.5 && vBag.y < bolgeA.y && abs(vBag.x) < 0.3) { uvB = hucreB(vBag.y > bolgeA.y - 0.028 ? 10.0 : 9.0); bolgeR = 0.95; }',
-        '  if (bolgeA.z > 0.5) { vec3 q = vec3(abs(vBag.x), vBag.y, vBag.z) - bilekP; float t = dot(q, bilekY); if (t > -0.028 && dot(q, q) < 0.06) { uvB = hucreB(t < 0.0 ? 12.0 : 11.0); bolgeR = 0.82; } }',
+        '  if (bolgeA.z > 0.5) { vec3 q = vec3(abs(vBag.x), vBag.y, vBag.z) - bilekP; float t = dot(q, bilekY); if (t > -0.052 && dot(q, q) < 0.06) { uvB = hucreB(t < 0.0 ? 12.0 : 11.0); bolgeR = 0.82; } }',
         '}',
         'diffuseColor *= texture2D(map, uvB);'].join('\n'))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = bolgeR;');
   }
   var KOL_AD = /^(kol|on|el|basparmak|isaret|orta|yuzuk|serce|omuzBasi)/;
-  var KUMAS_G = 9.8, KUMAS_CAP = 0.136;
+  var KUMAS_G = 9.8;
+  function bacakOlcu(l, f, x) { return l * l * (l > 0 ? 123 : 64) + f * f * (f > 0 ? 52.5 : 67) + x * x * 82; }
   function kumasVeri(st, I) {
     var ak = 'kumas' + st;
     if (ORTAK[ak]) return ORTAK[ak];
     var g = ustGeo(st), alt = !!INSAN.GIYSI[st].alt, n = g.userData.nb, es = g.userData.es, cl = g.userData.cl, p = g.attributes.position.array, nr = g.attributes.normal.array, ix = g.index.array;
     var si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, i, j, f, q;
-    var U = new Uint16Array(ix.length);
-    for (i = 0; i < ix.length; i++) U[i] = ix[i] < n ? ix[i] : es[ix[i] - n];
+    var U = new Uint16Array(ix.length - (g.userData.kapak || 0));
+    for (i = 0; i < U.length; i++) U[i] = ix[i] < n ? ix[i] : es[ix[i] - n];
     var kh = {}, ken = [], kom = [];
     for (i = 0; i < n; i++) kom.push([]);
     for (f = 0; f < U.length; f += 3) for (j = 0; j < 3; j++) {
@@ -296,7 +297,12 @@
     }
     function yer(ad) { var v = new T.Vector3(); I.kemik[ad].getWorldPosition(v); return v; }
     var omuz = yer('kolSol'), dirsek = yer('onSol'), kolU = dirsek.clone().sub(omuz).normalize();
-    var bacak = ['Sol', 'Sag'].map(function (y) { var A = yer('uy' + y), Kn = yer('ba' + y); return { A: A, L: Kn.distanceTo(A), u: Kn.sub(A).normalize(), k: I.liste.indexOf(I.kemik['uy' + y]) }; });
+    var bacak = ['Sol', 'Sag'].map(function (y) { 
+      var A = yer('uy' + y), Kn = yer('ba' + y), L = Kn.distanceTo(A), u = Kn.sub(A).normalize(), e = new T.Vector3(y === 'Sol' ? 1 : -1, 0, 0), f = new T.Vector3(0, 0, 1);
+      e.addScaledVector(u, -e.dot(u)).normalize();
+      f.addScaledVector(u, -f.dot(u)).addScaledVector(e, -f.dot(e)).normalize();
+      return { A: A, L: L, u: u, e: e, f: f, k: I.liste.indexOf(I.kemik['uy' + y]) };
+    });
     if (!alt) ['Sol', 'Sag'].forEach(function (y) { var A = yer('kol' + y), Kn = yer('on' + y); bacak.push({ A: A, L: Kn.distanceTo(A), u: Kn.sub(A).normalize(), k: I.liste.indexOf(I.kemik['kol' + y]) }); });
     var DM = new Float32Array(n), KR = new Float32Array(n), C = new Float32Array(n), AW = new Float32Array(n), serb = [], sabit = [];
     I.liste.forEach(function (b, k) { if (KOL_AD.test(b.name)) for (var v = 0; v < n * 4; v++) if (si[v] === k) AW[v >> 2] += sw[v]; });
@@ -304,9 +310,9 @@
       var x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], dm, kr;
       C[i] = cl[i];
       if (alt) {
-        dm = 0.11 * yumusak((0.95 - y) / 0.3); kr = 60 - 50 * yumusak((0.96 - y) / 0.25);
+        dm = 0.042 * yumusak((0.9 - y) / 0.24); kr = 70 - 45 * yumusak((0.94 - y) / 0.25);
       } else {
-        dm = 0.04 * yumusak((1.27 - y) / 0.18) + 0.3 * yumusak((1.12 - y) / 0.27);
+        dm = 0.04 * yumusak((1.27 - y) / 0.18) + 0.2 * yumusak((1.12 - y) / 0.27);
         kr = 70 - 40 * yumusak((1.27 - y) / 0.18) - 25 * yumusak((1.15 - y) / 0.25);
         var kt = (Math.abs(x) - omuz.x) * kolU.x + (y - omuz.y) * kolU.y + (z - omuz.z) * kolU.z, kw = yumusak((AW[i] - 0.35) / 0.4);
         dm += (0.022 * yumusak((kt - 0.07) / 0.09) - dm) * kw;
@@ -330,7 +336,7 @@
         if (bi > 1 ? (AW[i] < 0.4 || p[i * 3] * (bi === 3 ? -1 : 1) < 0) : alt ? p[i * 3] * (bi ? -1 : 1) < -0.012 : (p[i * 3 + 1] > 1.12 || AW[i] > 0.3)) return;
         var s = Math.max(0, Math.min(B.L, x * B.u.x + y * B.u.y + z * B.u.z)), dx = x - s * B.u.x, dy = y - s * B.u.y, dz = z - s * B.u.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (bi > 1 && (s < 0.05 || s > B.L - 0.008)) return;
-        vv.push(i * 3); rr.push(alt || bi > 1 ? Math.max(0.03, d - C[i] + 0.002) : Math.min(d - 0.003, KUMAS_CAP));
+        vv.push(i * 3); rr.push(alt || bi > 1 ? Math.max(0.03, d - C[i] + 0.002) : Math.min(1, Math.sqrt(bacakOlcu(x * B.e.x + y * B.e.y + z * B.e.z, x * B.f.x + y * B.f.y + z * B.f.z, x * B.u.x + y * B.u.y + z * B.u.z - s)) - 0.015));
       });
       CV.push(new Int32Array(vv)); CR.push(new Float32Array(rr));
     });
@@ -348,7 +354,7 @@
     ts.userData.kumas = {
       W: W, ilk: true, L: new Float32Array(n * 3), M: new Float32Array(n * 3), M2: new Float32Array(n * 3), X: new Float32Array(n * 3), V: new Float32Array(n * 3), P: new Float32Array(n * 3),
       T: new Float32Array(n * 3), To: new Float32Array(n * 3), N: new Float32Array(n * 3), S: new Float32Array(n * 3), ekR: new T.Matrix4(), kR: new T.Matrix4(), m4: new T.Matrix4(), m5: new T.Matrix4(),
-      bac: W.bacak.map(function () { return new Float32Array(6); }), bacO: W.bacak.map(function () { return new Float32Array(6); }),
+      bac: W.bacak.map(function () { return new Float32Array(12); }), bacO: W.bacak.map(function () { return new Float32Array(12); }),
       mz: W.mush ? { L: new Float32Array(W.mush.na * 3), Ld: new Float32Array(W.mush.na * 3), F: new Float32Array(W.mush.na * 3) } : null
     };
   }
@@ -394,6 +400,11 @@
       bo[0] = r0 * ax + r3 * ay + r6 * az + tx; bo[1] = r1 * ax + r4 * ay + r7 * az + ty; bo[2] = r2 * ax + r5 * ay + r8 * az + tz;
       ax = C[be] * B.u.x + C[be + 4] * B.u.y + C[be + 8] * B.u.z; ay = C[be + 1] * B.u.x + C[be + 5] * B.u.y + C[be + 9] * B.u.z; az = C[be + 2] * B.u.x + C[be + 6] * B.u.y + C[be + 10] * B.u.z;
       bo[3] = r0 * ax + r3 * ay + r6 * az; bo[4] = r1 * ax + r4 * ay + r7 * az; bo[5] = r2 * ax + r5 * ay + r8 * az;
+      if (W.mush && B.e) for (j = 6; j < 12; j += 3) {
+        var bv = j === 6 ? B.e : B.f;
+        ax = C[be] * bv.x + C[be + 4] * bv.y + C[be + 8] * bv.z; ay = C[be + 1] * bv.x + C[be + 5] * bv.y + C[be + 9] * bv.z; az = C[be + 2] * bv.x + C[be + 6] * bv.y + C[be + 10] * bv.z;
+        bo[j] = r0 * ax + r3 * ay + r6 * az; bo[j + 1] = r1 * ax + r4 * ay + r7 * az; bo[j + 2] = r2 * ax + r5 * ay + r8 * az;
+      }
     }
     Q.kR.copy(Q.ekR);
     Q.m4.fromArray(C, W.kok * 16); Q.m5.set(r0, r3, r6, tx, r1, r4, r7, ty, r2, r5, r8, tz, 0, 0, 0, 1); Q.ekR.multiplyMatrices(Q.m5, Q.m4);
@@ -444,11 +455,26 @@
       var CV = W.CV[bi], CR = W.CR[bi], bn = Q.bac[bi], bo = Q.bacO[bi], Lb = W.bacak[bi].L;
       var hx = bo[0] * uo + bn[0] * u, hy = bo[1] * uo + bn[1] * u, hz = bo[2] * uo + bn[2] * u, ux = bo[3] * uo + bn[3] * u, uy = bo[4] * uo + bn[4] * u, uz = bo[5] * uo + bn[5] * u, ul = 1 / (Math.sqrt(ux * ux + uy * uy + uz * uz) || 1);
       ux *= ul; uy *= ul; uz *= ul;
-      for (var j = 0; j < CV.length; j++) {
-        var q = CV[j], wx = X[q] - hx, wy = X[q + 1] - hy, wz = X[q + 2] - hz, ss = wx * ux + wy * uy + wz * uz;
+      var j, q, wx, wy, wz, ss, w2, r;
+      if (W.mush && bi < 2) {
+        var ex = bo[6] * uo + bn[6] * u, ey = bo[7] * uo + bn[7] * u, ez = bo[8] * uo + bn[8] * u, fx = bo[9] * uo + bn[9] * u, fy = bo[10] * uo + bn[10] * u, fz = bo[11] * uo + bn[11] * u;
+        for (j = 0; j < CV.length; j++) {
+          q = CV[j]; wx = X[q] - hx; wy = X[q + 1] - hy; wz = X[q + 2] - hz; ss = wx * ux + wy * uy + wz * uz;
+          w2 = ss < 0 ? 0 : ss > Lb ? Lb : ss; r = CR[j];
+          w2 = bacakOlcu(wx * ex + wy * ey + wz * ez, wx * fx + wy * fy + wz * fz, ss - w2);
+          if (w2 >= r * r) continue;
+          if (ss < 0) ss = 0;
+          r = r / (Math.sqrt(w2) || 1e-6) - 1;
+          if (r > 1) r = 1;
+          X[q] += (wx - ss * ux) * r; X[q + 1] += (wy - ss * uy) * r; X[q + 2] += (wz - ss * uz) * r;
+        }
+        continue;
+      }
+      for (j = 0; j < CV.length; j++) {
+        q = CV[j]; wx = X[q] - hx; wy = X[q + 1] - hy; wz = X[q + 2] - hz; ss = wx * ux + wy * uy + wz * uz;
         ss = ss < 0 ? 0 : ss > Lb ? Lb : ss;
         wx -= ss * ux; wy -= ss * uy; wz -= ss * uz;
-        var w2 = wx * wx + wy * wy + wz * wz, r = CR[j];
+        w2 = wx * wx + wy * wy + wz * wz; r = CR[j];
         if (w2 >= r * r) continue;
         w2 = Math.sqrt(w2) || 1e-6; r = (r - w2) / w2;
         X[q] += wx * r; X[q + 1] += wy * r; X[q + 2] += wz * r;
@@ -581,6 +607,23 @@
     ORTAK.govde = g;
     return g;
   }
+  function belKapak(ix, E, n, v) {
+    var say = {}, son = {}, f, j, a, b, bas = -1, L = [], o = [];
+    function kok(i) { return i < n ? i : E[i - n]; }
+    for (f = 0; f < ix.length; f += 3) for (j = 0; j < 3; j++) { a = kok(ix[f + j]); b = kok(ix[f + (j + 1) % 3]); say[a + '_' + b] = 1; }
+    Object.keys(say).forEach(function (k) {
+      var p = k.split('_');
+      if (say[p[1] + '_' + p[0]] || v[p[0] * 3 + 1] < 9000 || v[p[1] * 3 + 1] < 9000) return;
+      son[p[1]] = +p[0]; bas = +p[1];
+    });
+    if (bas < 0) return o;
+    for (a = bas; L.length < 400; ) { L.push(a); a = son[a]; if (a === undefined || a === bas) break; }
+    for (a = 0, b = L.length - 1; b - a > 1; ) {
+      o.push(L[a], L[a + 1], L[b]); a++;
+      if (b - a > 1) { o.push(L[a], L[b - 1], L[b]); b--; }
+    }
+    return o;
+  }
   function ustGeo(st) {
     var ak = 'ust' + st;
     if (ORTAK[ak]) return ORTAK[ak];
@@ -607,12 +650,18 @@
       bt[i] = bb[s] / 4000;
       if (i < n) cl[i] = cc[i] / 4000; else E[i - n] = s;
     }
+    var kapak = d.alt ? belKapak(ix, E, n, v) : [];
+    if (kapak.length) { var ix2 = new Uint16Array(ix.length + kapak.length); ix2.set(ix); ix2.set(kapak, ix.length); ix = ix2; }
     var g = geoYap(v2, ix, uv);
+    if (d.alt && G.az) {
+      var gp = g.attributes.position.array, gn = g.attributes.normal.array;
+      for (i = 0; i < m * 3; i += 3) { var ic = 0.009 * yumusak((gp[i + 1] - 0.865) / 0.035); if (ic > 0) for (q = 0; q < 3; q++) gp[i + q] -= gn[i + q] * ic; }
+    }
     g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setAttribute('bant', new T.BufferAttribute(bt, 1));
     g.setAttribute('skinIndex', new T.BufferAttribute(j2, 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
-    g.userData = { nb: n, es: E, cl: cl };
+    g.userData = { nb: n, es: E, cl: cl, kapak: kapak.length };
     ORTAK[ak] = g;
     return g;
   }
@@ -633,7 +682,7 @@
     var ak = 'altIx' + alt + '_' + ust;
     if (ORTAK[ak]) return ORTAK[ak];
     var tam = ustGeo(alt).index;
-    if (!ust) { ORTAK[ak] = tam; return tam; }
+    if (!ust || G.az) { ORTAK[ak] = tam; return tam; }
     var sp = ustGeo(ust).attributes.position.array, etek = 9, i, f;
     for (i = 1; i < sp.length; i += 3) if (sp[i] < etek) etek = sp[i];
     etek += 0.05;
@@ -779,7 +828,10 @@
       for (j = -6; j < 12; j++) for (i = -7; i < 7; i++) if ((i + j) & 1) kutu(i * 0.072, (i + 1) * 0.072, 1.31 + j * 0.072, 1.31 + (j + 1) * 0.072);
     } else if (k.desen === 'kaleci') {
       g.save(); g.globalAlpha = 0.16; g.fillStyle = ik;
-      for (i = -12; i < 24; i++) { g.beginPath(); g.moveTo(i * 44, H); g.lineTo(i * 44 + 22, H); g.lineTo(i * 44 + 22 + H * 0.6, 0); g.lineTo(i * 44 + H * 0.6, 0); g.closePath(); g.fill(); }
+      for (i = -5; i < 9; i++) for (a = 0; a < 2; a++) {
+        var y0 = 0.8 + i * 0.096, y1 = y0 + 0.048, eg = 0.45 * 0.87;
+        g.beginPath(); g.moveTo(xU(-0.45, a), yV(y0 + eg)); g.lineTo(xU(0, a), yV(y0)); g.lineTo(xU(0.45, a), yV(y0 + eg)); g.lineTo(xU(0.45, a), yV(y1 + eg)); g.lineTo(xU(0, a), yV(y1)); g.lineTo(xU(-0.45, a), yV(y1 + eg)); g.closePath(); g.fill();
+      }
       g.restore();
     }
     g.fillStyle = k.yaka || ana; g.fillRect(W - 12, 0, 12, 12);

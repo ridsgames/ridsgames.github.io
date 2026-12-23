@@ -501,7 +501,7 @@
     const fs = [ayak(0, 0, 0), ayak(0, 0, 0)], dur = [ayak(0, 0, 0), ayak(0, 0, 0)], f0 = [ayak(0, 0, 0), ayak(0, 0, 0)];
     let x0 = 0, z0 = 0.25, sd = 1, the = 1.2, Te = 0.4, tur = 'dalis', yuk = 0.5, ziplaH = 0.3, hz = 0, hzT = -1, tepki = '';
     let alc = 0, sp = 0.3, tc = 0.09, vyE = 0, kay = 0, tDus = 0.4, hBas = 0.8, hR = 0.9, tk = 0.22, tIn = 9, vIn = 0, yIn = 0, dusY = 0, dY0 = 0, kcS = 0;
-    let plan = [null, null], kTr = null, yakala = false;
+    let plan = [null, null], kTr = null, yakala = false, kHiz = 1;
     const yay = Yay(O, YAY_KAL);
     let uz = null, uzT = 0, uzK = 0, uzW = 0, uzL = -1, uzDur = false, ux = 0, uh = 0, uzLD = '', tkT = -1, tkS = 0;
     const UP = new T.Vector3(), US = new T.Vector3(), UD = new T.Vector3(), UQ = new T.Quaternion(), UH = new T.Vector3(), TD = new T.Vector3();
@@ -648,6 +648,7 @@
 
     K.yerles = function (x, z) {
       x0 = x; z0 = z === undefined ? 0.25 : z;
+      if (O.tutusBitir) O.tutusBitir();
       K.durum = 'bekle'; K.t = 0; K.tutuyor = false; hz = 0; hzT = -1; tepki = '';
       uz = null; uzW = 0; uzL = -1; yay.sifirla();
       dur[0] = ayak(x0 + 0.24, z0 - 0.03, 0.2);
@@ -722,7 +723,10 @@
       return tur;
     };
 
-    K.tut = function () { K.tutuyor = true; };
+    K.tut = function (tp, mesh) {
+      if (!K.tutuyor && tp && O.tutusBasla) O.tutusBasla(tp, mesh);
+      K.tutuyor = true;
+    };
     K.tepki = function (tt) {
       tepki = tt;
       if (K.durum !== 'ayakta') ayaktaGec(kok.position.x, kok.position.z);
@@ -733,6 +737,7 @@
     K.guncelle = function (dt) {
       K.t += dt;
       const u = K.t;
+      if (K.tutuyor && O.tutus) O.tutus.t += dt;
       uzanGuncelle(dt);
       if (K.durum === 'bekle') {
         if (hz) { hz = Math.min(1, hz + dt * 3); hzT += dt; }
@@ -771,7 +776,7 @@
         if (K.tutuyor) h = lerp(h, hCok + 0.04, yumusak((u - Te) / 0.3));
         uzanOn(x0 + dx, h);
         uygula(ux, z0 + 0.1 * w, uh);
-        if (u > Te + 1.2 && !K.tutuyor) ayaktaGec(kok.position.x, kok.position.z);
+        if (u > Te + (K.tutuyor ? 0.8 : 1.2)) ayaktaGec(kok.position.x, kok.position.z);
       } else if (K.durum === 'zipla') {
         const s = u / Te;
         q.set(POZ.kollarYukari);
@@ -893,13 +898,15 @@
         if (K.tutuyor) p[3] += 0.04 * Math.sin(u * 3);
         p[4] += 0.01 * Math.sin(u * 2.4);
         yereKoy(Ks.x, Ks.z);
-        if (u > (K.tutuyor ? 9 : 0.5)) {
-          K.durum = 'kalk'; K.t = 0; yakala = false;
+        if (u > (K.tutuyor ? 0.42 : 0.55)) {
+          K.durum = 'kalk'; K.t = 0; yakala = false; kHiz = K.tutuyor ? 1.42 : 1.22;
           for (let i = 0; i < 6; i++) { if (sd > 0) Km[i].set(KALKL[i]); else aynala(KALKL[i], Km[i]); }
           r.set(p);
           kTr = PN.Iz([[0, r], [0.4, Km[0]], [0.75, Km[1]], [1.05, Km[2]], [1.22, Km[3]], [1.4, Km[4]], [1.75, Km[5]], [2.1, POZ.dik]]);
         }
       } else if (K.durum === 'kalk') {
+        K.t += dt * (kHiz - 1);
+        const u = K.t;
         kTr(u, p);
         let hx = Ks.x, hzz = Ks.z;
         if (yakala) { const w = yumusak((u - 1.7) / 0.4); hx = lerp(Ks.x, Hs.x, w); hzz = lerp(Ks.z, Hs.z, w); }
@@ -954,6 +961,7 @@
     };
     K.elOrta = function (out) { kok.updateMatrixWorld(true); return O.elOrta(out); };
     K.topTut = function (out) {
+      if (O.tutus && O.tutus.a) return out.copy(O.tutus.p);
       kok.updateMatrixWorld(true);
       O.elOrta(out);
       O.nokta('govde', 0, 0.28, 0.24, _a);
