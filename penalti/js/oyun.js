@@ -486,6 +486,7 @@
     olcek += (olcekHedef - olcek) * Math.min(1, rdt * 9);
     if (faz === 'tekrar') { tekrarAdim(rdt); return rdt * 0.55; }
     const dt = Math.min(0.05, rdt) * olcek;
+    PN.kumasDt = (PN.kumasDt || 0) + dt;
     sut.guncelle(dt);
     kk.guncelle(dt);
     ko.kok.updateMatrixWorld(true);

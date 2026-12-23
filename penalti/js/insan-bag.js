@@ -29,15 +29,17 @@
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
     return h % 97 + 1;
   }
+  const KRAMPON = [['#17191f', '#f1f1f1', '#f2c230'], ['#f3f4f6', '#1b1d22', '#e5402c'], ['#e3f23a', '#16181c', '#16181c'], ['#ff5a2a', '#f6f6f6', '#1a1c21'], ['#1d5fe0', '#f6f6f6', '#ffffff'], ['#1a1c21', '#1a1c21', '#ff4a36'], ['#f3f4f6', '#f3f4f6', '#1fb6c9']];
   PN.insanKit = function (kit) {
+    const t = tohum(kit);
     const k = {
-      ten: kit.ten, sac: kit.sac, sacStil: kit.sacStil || 'kisa', tohum: tohum(kit),
+      ten: kit.ten, sac: kit.sac, sacStil: kit.sacStil || 'kisa', tohum: t,
       ust: kit.kaleci ? 'kaleci' : 'tisort', alt: 'sort',
       ustRenk: kit.forma, ikinci: kit.ikinci, desen: kit.desen, yaka: sec(kit.yaka, kit.ikinci),
       sort: sec(kit.sort, '#ffffff'), sortBant: sec(kit.sortBant, sec(kit.sort, '#ffffff')),
       corap: sec(kit.corap, kit.forma), corapBant: sec(kit.corapBant, sec(kit.corap, kit.forma)),
       numara: kit.numara, numaraKenar: kit.numaraKenar, no: kit.no,
-      ayakkabi: kit.kaleci ? '#1e1f22' : '#141414', taban: '#e9e9e9'
+      ayakkabi: KRAMPON[t % KRAMPON.length][0], taban: KRAMPON[t % KRAMPON.length][1], vurgu: KRAMPON[t % KRAMPON.length][2]
     };
     k.sortNumara = karsit(k.sort);
     if (kit.kaleci) { k.eldiven = sec(kit.eldiven, '#f6f6f6'); k.eldivenBant = sec(kit.eldivenBant, kit.forma); }
@@ -47,7 +49,7 @@
   const eskiOyuncu = PN.Oyuncu;
   PN.Oyuncu = function (sahne) {
     const O = eskiOyuncu(sahne);
-    const M = new INSAN.Model({ anizotropi: PN.maxAni || 1, sarIt: 4, kareAtla: 2, kareFaz: listeler.length });
+    const M = new INSAN.Model({ anizotropi: PN.maxAni || 1, elle: true });
     const I = M.iskelet, K = I.kemik;
     I.carpisma = false; I.itme = false;
     const kap = new T.Group();
@@ -164,18 +166,23 @@
     const eskiGiydir = O.giydir;
     O.giydir = function (kit) {
       eskiGiydir(kit);
-      O.kok.traverse(function (m) { if (m.isMesh) m.visible = false; });
       M.giydir(PN.insanKit(kit));
       parmakKur(!!kit.kaleci);
     };
-    O.kok.traverse(function (m) { if (m.isMesh) m.visible = false; });
     O.insan = M;
     listeler.push(O);
     return O;
   };
 
+  PN.kumasDt = 0;
   PN.insanEsitle = function () {
-    for (let i = 0; i < listeler.length; i++) listeler[i].esitle();
+    const dt = Math.min(0.066, PN.kumasDt);
+    PN.kumasDt = 0;
+    for (let i = 0; i < listeler.length; i++) {
+      const O = listeler[i];
+      O.esitle();
+      if (O.kok.visible) O.insan.kumasIlerlet(dt);
+    }
   };
   const eskiStadyum = PN.Stadyum;
   PN.Stadyum = function (kanvas) {
