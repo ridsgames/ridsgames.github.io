@@ -220,10 +220,30 @@
       Wa['kol' + y].copy(eb).multiply(kq);
       Wa['on' + y].copy(Wa['kol' + y]).multiply(kr);
     }
+    const ESN = { Sol: { v: false, p: 0, b: 0, s: 0 }, Sag: { v: false, p: 0, b: 0, s: 0 } };
+    let bSon = false;
+    function bilekSon() {
+      let v = false;
+      for (let i = 0; i < 2; i++) {
+        const y = KOL2[i].y, f = ESN[y], ob = I.d['onBurgu' + y], d = I.d['el' + y], L = 20 * adim;
+        if (!f.v || !adim) continue;
+        const p = kis(ob.pron, f.p - L, f.p + L), b = kis(d.buk, f.b - L, f.b + L), s = kis(d.sap, f.s - L, f.s + L);
+        if (p === ob.pron && b === d.buk && s === d.sap) continue;
+        ob.pron = p; d.buk = b; d.sap = s; v = true;
+        I.E['onBurgu' + y].yap(ob, _b, I); Wa['onBurgu' + y].copy(Wa['on' + y]).multiply(_b);
+        I.E['el' + y].yap(d, _b, I); Wa['el' + y].copy(Wa['onBurgu' + y]).multiply(_b);
+      }
+      return v;
+    }
+    function bilekYaz() {
+      for (let i = 0; i < 2; i++) { const y = KOL2[i].y, f = ESN[y]; f.v = true; f.p = I.d['onBurgu' + y].pron; f.b = I.d['el' + y].buk; f.s = I.d['el' + y].sap; }
+    }
     function bilekKoy(y, hedef, eb, st, lim) {
       const s = y === 'Sol' ? 1 : -1, ob = I.d['onBurgu' + y], d = I.d['el' + y], e = I.E['el' + y];
       _a.copy(eb).invert().multiply(hedef);
-      const L = lim && !st.ilk ? lim * (8 * adim + Math.min(13 * adim, 1.5 * qAci(st.hb, _a))) : 1e9;
+      const f = bSon && adim && ESN[y].v ? ESN[y] : null;
+      if (f) { st.p = f.p; st.b = f.b; st.s = f.s; }
+      const L = f ? 20 * adim : (lim && !st.ilk ? lim * (8 * adim + Math.min(13 * adim, 1.5 * qAci(st.hb, _a))) : 1e9);
       st.hb.copy(_a);
       let pr = -s * yardim.burguAci(_a, EY);
       while (pr - st.p > 180) pr -= 360;
@@ -314,7 +334,7 @@
       return altY;
     }
     const BL1 = K.baSol.position.length(), BL2 = K.aySol.position.length(), AYH = 0.073, CIM = -0.002;
-    const bA = new T.Vector3(), bH = new T.Vector3(), bS = new T.Vector3(), bY = new T.Vector3(), bP = new T.Vector3(), bU = new T.Vector3(), bF = new T.Vector3(), bX = new T.Vector3(), b1 = new T.Vector3(), b2 = new T.Vector3(), b3 = new T.Vector3(), bN = new T.Vector3(), nM = new T.Matrix4(), nN = new T.Matrix4(), qDz = new T.Quaternion(), qUy = new T.Quaternion();
+    const bA = new T.Vector3(), bE = new T.Vector3(), bH = new T.Vector3(), bS = new T.Vector3(), bY = new T.Vector3(), bP = new T.Vector3(), bU = new T.Vector3(), bF = new T.Vector3(), bX = new T.Vector3(), b1 = new T.Vector3(), b2 = new T.Vector3(), b3 = new T.Vector3(), bN = new T.Vector3(), nM = new T.Matrix4(), nN = new T.Matrix4(), qDz = new T.Quaternion(), qUy = new T.Quaternion();
     function satirAlt(q, n) {
       const e1 = 2 * (q.x * q.y + q.w * q.z), e5 = 1 - 2 * (q.x * q.x + q.z * q.z), e9 = 2 * (q.y * q.z - q.w * q.x);
       let m = 9;
@@ -334,8 +354,9 @@
       bP.set(0, 0, 1).applyQuaternion(PW[iu]);
       bS.copy(K[uy].position).applyQuaternion(Wa.kalca).add(K.kalca.position);
       const yr = yerY(CIM);
-      let yO = 0, gO = 0, kal = 0;
-      for (let it = 0; it < 7; it++) {
+      let yO = 0, gO = 0, kal = 0, yAlt = NaN, yUst = NaN, eIyi = 1e9;
+      for (let it = 0; it < 10; it++) {
+        if (it === 9) { if ((kal > 0 ? kal : -0.4 * kal) <= eIyi) break; bA.copy(bE); }
         bY.copy(bA).sub(bS);
         const d = Math.max(0.3, Math.min(BL1 + BL2 - 0.0012, bY.length()));
         bY.normalize();
@@ -364,11 +385,16 @@
         const ek = yr - ayakAltY(ay, pa, bN.y);
         kal = ek;
         if (it === 0 ? ek < 0.0008 : Math.abs(ek) < 0.0008) { kal = 0; break; }
+        if (it === 9) break;
+        const mal = ek > 0 ? ek : -0.4 * ek;
+        if (mal < eIyi) { eIyi = mal; bE.copy(bA); } else if (it > 1 && yUst !== yUst && ek > eIyi + 0.01) { it = 8; continue; }
         let a = ek;
         if (it > 0 && Math.abs(gO - ek) > 1e-5) a = ek * (bA.y - yO) / (gO - ek);
         if (a * ek <= 0) a = ek;
         yO = bA.y; gO = ek;
+        if (ek > 0) yAlt = bA.y; else yUst = bA.y;
         bA.y += Math.max(-0.06, Math.min(0.06, a));
+        if (yAlt === yAlt && yUst === yUst && (bA.y - yAlt) * (bA.y - yUst) >= 0) bA.y = (yAlt + yUst) * 0.5;
       }
       for (let it = 0; it < 3 && kal > 0.002 && I.d[ba].buk > 130; it++) {
         const o = I.d[ay];
@@ -459,8 +485,11 @@
         }
       }
       if (TUT.a) return;
-      const y0 = elYatir(0), y1 = elYatir(1);
-      if (y0 || y1) { I.guncelle(); kap.updateMatrixWorld(true); altOlc(); }
+      tMi.copy(I.kok.matrixWorld).invert();
+      for (let i = 0; i < 2; i++) { const k = KOL2[i]; k.F.copy(Wa['el' + k.y]); modelKonum(K['el' + k.y], k.V); }
+      bSon = true;
+      const y0 = elYatir(0), y1 = elYatir(1), y2 = bilekSon();
+      if (y0 || y1 || y2) { I.guncelle(); kap.updateMatrixWorld(true); altOlc(); }
       for (let t = 0; t < 3; t++) {
         let oldu = false;
         for (let i = 0; i < 2; i++) if (altY[3 + i] < CIM) { kolKaldir(i, CIM - altY[3 + i] + 0.0005, KS0); oldu = true; }
@@ -469,6 +498,8 @@
         kap.updateMatrixWorld(true);
         altOlc();
       }
+      bSon = false;
+      bilekYaz();
     }
     O.enAlt = function (maske, hazir) {
       if (!hazir) {
@@ -542,7 +573,7 @@
     const KB1 = K.onSol.position.length(), KB2 = K.onBurguSol.position.length() + K.elSol.position.length();
     const AVK = 0.024, AVB = 0.078;
     const KOL2 = ['Sol', 'Sag'].map(function (y, i) {
-      return { y: y, s: i ? -1 : 1, W: new T.Vector3(), Q: new T.Quaternion(), P: new T.Vector3(), T: 0 };
+      return { y: y, s: i ? -1 : 1, W: new T.Vector3(), Q: new T.Quaternion(), P: new T.Vector3(), F: new T.Quaternion(), V: new T.Vector3(), T: 0 };
     });
     const KAVRA = { isaret: [30, 20, 12, 6], orta: [32, 22, 12, 0], yuzuk: [32, 22, 12, 5], serce: [32, 22, 12, 12] };
     const tMi = new T.Matrix4(), tM = new T.Matrix4(), tB = new T.Vector3(), tG = new T.Vector3(), tC = new T.Vector3(), tS = new T.Vector3(), tn = new T.Vector3(), tt = new T.Vector3(), tf = new T.Vector3(), tp = new T.Vector3(), tW = new T.Vector3(), tQ = new T.Quaternion(), tq = new T.Quaternion(), tH = new T.Vector3();
@@ -561,6 +592,7 @@
         I.d['basparmak2' + k.y].buk = 12 * w; I.d['basparmak3' + k.y].buk = 14 * w;
       });
     }
+    let dirHiz = 1;
     function kolCoz(k, S, W, Q, P, st, lim, dy) {
       const y = k.y;
       dY.copy(W).sub(S);
@@ -579,7 +611,7 @@
       if (st.k) {
         a1.copy(st.e).applyQuaternion(Wa.gogus); a1.addScaledVector(dY, -a1.dot(dY));
         if (a1.lengthSq() > 0.01) {
-          const fe = Math.atan2(a1.dot(a3), a1.dot(dP)), Lf = lim * (0.32 + 0.5 * (1 - sa)) * adim;
+          const fe = Math.atan2(a1.dot(a3), a1.dot(dP)), Lf = lim * (0.32 + 0.5 * (1 - sa)) * adim * dirHiz;
           if (yk) {
             const r = kis(sarAci(fe - f0), -ac, ac), ters = fi > f0 ? -ac : ac;
             let h = fi - f0;
@@ -611,7 +643,7 @@
     function tutusCoz() {
       kap.updateMatrixWorld(true);
       tMi.copy(I.kok.matrixWorld).invert();
-      const w = yum(TUT.t / 0.13), s = yum((TUT.t - 0.06) / (0.3 + 0.4 * TUT.b0.distanceTo(TUTUS))), gq = Wa.gogus;
+      const fark = 1 - yum(TUT.t / 0.15), w = yum(TUT.t / 0.13), s = yum((TUT.t - 0.06) / (0.3 + 0.4 * TUT.b0.distanceTo(TUTUS))), gq = Wa.gogus;
       modelKonum(K.gogus, tG);
       tB.copy(TUT.b0).lerp(TUTUS, s);
       modelKonum(K.bas, tH).sub(tG).applyQuaternion(tq.copy(gq).invert());
@@ -622,15 +654,24 @@
       const uzak = yum((tB.distanceTo(TUTUS) - 0.05) / 0.5);
       tC.copy(tB).applyQuaternion(gq).add(tG);
       tC.y = Math.max(tC.y, yerY(0.128));
+      KOL2.forEach(function (k) {
+        modelKonum(K['kol' + k.y], tS);
+        const dy = tC.y - tS.y, h2 = (TR + 0.1) * (TR + 0.1) - dy * dy, dx = tC.x - tS.x, dz = tC.z - tS.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (h2 <= d * d || d < 1e-3) return;
+        const it = (Math.sqrt(h2) / d - 1) * w;
+        tC.x += dx * it; tC.z += dz * it;
+      });
       TUT.p.copy(tC).applyMatrix4(I.kok.matrixWorld);
       KOL2.forEach(function (k) {
         modelKonum(K['el' + k.y], k.W); k.Q.copy(Wa['el' + k.y]);
+        if (fark > 0) { k.Q.multiply(_a.set(0, 0, 0, 1).slerp(k.F, fark)); k.W.addScaledVector(k.V, fark); }
         modelKonum(K['on' + k.y], k.P); modelKonum(K['kol' + k.y], tS);
         k.P.sub(tS.add(k.W).multiplyScalar(0.5)).normalize();
         if (TUT.ilk) { KS1[k.y].k = true; KS1[k.y].e.copy(k.P).applyQuaternion(tq.copy(gq).invert()); k.T = 0; }
       });
       TUT.ilk = false;
       parmakKavra(w);
+      dirHiz = 0.25 + 0.45 * yum(TUT.t / 0.15);
       for (let gec = 0; gec < 2; gec++) {
         KOL2.forEach(function (k) {
           const z = k.s;
@@ -661,12 +702,15 @@
         I.guncelle();
         kap.updateMatrixWorld(true);
       }
+      dirHiz = 1;
       altOlc();
-      if (altY[3] < CIM || altY[4] < CIM) {
+      for (let q = 0; q < 3 && (altY[3] < CIM - 0.001 || altY[4] < CIM - 0.001); q++) {
         for (let i = 0; i < 2; i++) if (altY[3 + i] < CIM) kolKaldir(i, CIM - altY[3 + i] + 0.001, KS1);
         I.guncelle();
         kap.updateMatrixWorld(true);
+        altOlc();
       }
+      bilekYaz();
       if (TUT.mesh) {
         TUT.mesh.position.copy(TUT.p);
         K.gogus.getWorldQuaternion(tq);
@@ -682,7 +726,16 @@
       TUT.q0.copy(tq).invert().multiply(mesh.quaternion);
       TUT.p.copy(p); TUT.mesh = mesh; TUT.t = 0;
       TUT.a = TUT.ilk = true;
-      ['Sol', 'Sag'].forEach(function (y) { kolKopya(KS0[y], KS1[y]); });
+      ['Sol', 'Sag'].forEach(function (y) {
+        const st = kolKopya(KS0[y], KS1[y]), dk = I.d['kol' + y], de = I.d['el' + y];
+        st.x[0] = dk.one; st.x[1] = dk.yana; st.x[2] = dk.don; st.x[3] = I.d['on' + y].buk;
+        st.p = I.d['onBurgu' + y].pron; st.b = de.buk; st.s = de.sap; st.hb.copy(Wa['on' + y]).invert().multiply(Wa['el' + y]);
+      });
+      tMi.copy(I.kok.matrixWorld).invert();
+      KOL2.forEach(function (k) {
+        k.F.copy(_a.copy(k.F).invert().multiply(Wa['el' + k.y]));
+        modelKonum(K['el' + k.y], tS); k.V.copy(tS.sub(k.V));
+      });
     };
     O.tutusBitir = function () {
       if (!TUT.a) return;

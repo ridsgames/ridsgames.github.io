@@ -121,7 +121,7 @@
     const X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), S = new T.Vector3(), XE = new T.Vector3(1, 0, 0);
     const Qk = new T.Quaternion(), Qi = new T.Quaternion(), Qu = new T.Quaternion(), Qb = new T.Quaternion(), Qf = new T.Quaternion(), Qa = new T.Quaternion();
     const M = new T.Matrix4(), E = new T.Euler(), EF = new T.Euler(0, 0, 0, 'YXZ');
-    const B = {};
+    const B = {}, DZ = new T.Vector3(), QW = new T.Quaternion();
     function bilek(f, out) {
       const c = Math.cos(f.th), s = Math.sin(f.th);
       let ly, zz;
@@ -142,9 +142,28 @@
         const dl = h2 < r2 ? V.y + Math.sqrt(r2 - h2) : -0.4;
         if (dl * f.w < dm) dm = dl * f.w;
       }
-      if (y) { y.d = sinir(Math.max(dm, -0.4), y.d - y.h, Math.min(0, y.d + y.h)); dm = y.d; }
+      if (y) {
+        const is = sinir(Math.max(dm, -0.4), y.d - y.h, Math.min(0, y.d + y.h)) - y.d;
+        y.s = sinir(is, y.s - y.h * y.iv, y.s + y.h * y.iv);
+        y.d = Math.min(0, y.d + y.s); dm = y.d;
+      }
       if (dm < 0) { p[43] += Math.max(dm, -0.4); O.poz(p); kok.updateMatrixWorld(true); }
       return dm;
+    };
+    B.katla = function (fs, p, m, y0) {
+      let y = 0;
+      for (let j = 0; j < 2; j++) {
+        const f = fs[j];
+        if (!f || f.w <= 0) continue;
+        bilek(f, A); H.setFromMatrixPosition(k[ADL[j][0]].matrixWorld);
+        const h2 = (A.x - H.x) * (A.x - H.x) + (A.z - H.z) * (A.z - H.z);
+        if (h2 < m * m) y = Math.max(y, (A.y + Math.sqrt(m * m - h2) - H.y) * f.w);
+      }
+      const is = sinir(y, Math.max(0, y0.u - y0.h), y0.u + y0.h) - y0.u;
+      y0.v = sinir(is, y0.v - y0.h * y0.iv, y0.v + y0.h * y0.iv);
+      y0.u = Math.max(0, y0.u + y0.v);
+      if (y0.u > 0) { p[43] += y0.u; O.poz(p); kok.updateMatrixWorld(true); }
+      return y0.u;
     };
     B.coz = function (fs, p) {
       k.kalca.matrixWorld.decompose(S, Qk, X);
@@ -160,7 +179,7 @@
         if (L < 1e-5) continue;
         W.copy(V).divideScalar(L);
         L = sinir(L, 0.25, L1 + L2 - 0.0005);
-        P.set(Math.sin(f.psi), 0, Math.cos(f.psi)).applyQuaternion(Qi);
+        if (f.dz) P.copy(f.dz).applyQuaternion(Qi); else P.set(Math.sin(f.psi), 0, Math.cos(f.psi)).applyQuaternion(Qi);
         P.addScaledVector(W, -P.dot(W));
         if (P.lengthSq() < 1e-6) { P.set(0, 0, 1).addScaledVector(W, -W.z); }
         P.normalize();
@@ -174,11 +193,13 @@
         Qb.setFromAxisAngle(XE, kd);
         EF.set(f.th, f.psi, 0, 'YXZ'); Qf.setFromEuler(EF);
         Qa.copy(Qk).multiply(Qu).multiply(Qb).invert().multiply(Qf);
-        E.setFromQuaternion(Qu, 'XYZ');
         let o = d[4];
-        p[o] += (E.x - p[o]) * w; p[o + 1] += (E.y - p[o + 1]) * w; p[o + 2] += (E.z - p[o + 2]) * w;
+        if (w < 1) Qu.copy(QW.setFromEuler(E.set(p[o], p[o + 1], p[o + 2], 'XYZ')).slerp(Qu, w));
+        E.setFromQuaternion(Qu, 'XYZ');
+        p[o] = E.x; p[o + 1] = E.y; p[o + 2] = E.z;
         o = d[5];
         p[o] += (kd - p[o]) * w; p[o + 1] -= p[o + 1] * w; p[o + 2] -= p[o + 2] * w;
+        if (f.sab) continue;
         E.setFromQuaternion(Qa, 'XYZ');
         if (f.bk > 0) { E.x = lerp(E.x, f.ba, f.bk); E.y *= 1 - f.bk; E.z *= 1 - f.bk; }
         o = d[6];
@@ -212,7 +233,8 @@
       const m = B.alt(j);
       if (m >= c) return 0;
       B.olc(j, fo);
-      fo.y += c - m; fo.w = 1;
+      fo.y += c - m; fo.w = 1; fo.sab = 1;
+      X.setFromMatrixPosition(k[ADL[j][0]].matrixWorld); fo.dz = DZ.setFromMatrixPosition(k[ADL[j][1]].matrixWorld).sub(X);
       fk2[0] = null; fk2[1] = null; fk2[j] = fo;
       B.coz(fk2, p);
       return c - m;
@@ -729,10 +751,10 @@
     const UP = new T.Vector3(), US = new T.Vector3(), UD = new T.Vector3(), UQ = new T.Quaternion(), UH = new T.Vector3(), TD = new T.Vector3();
     const A1 = new T.Vector3(), A2 = new T.Vector3(), N1 = new T.Vector3(), D1 = new T.Vector3(), C1 = new T.Vector3(), AV = new T.Vector3();
     const KOLU = [['kolSol', 12, 18], ['kolSag', 15, 21]], UYGUN = { bekle: 1, orta: 1, ayakta: 1, zipla: 1, dalis: 1 }, AYAKTA = { bekle: 1, orta: 1, ayakta: 1 };
-    const DK = { d: 0, h: 9 }, YERDE = { dalis: 1, dus: 1, kay: 1, kalk: 1 }, UF = new T.Vector3();
-    let uzS = false, tutT = 0, varT = 0, uD = 0, uX = 0, kis = 0;
+    const DK = { d: 0, h: 9, s: 0, iv: 1, u: 0, v: 0 }, YERDE = { dalis: 1, dus: 1, kay: 1, kalk: 1 }, UF = new T.Vector3();
+    let uzS = false, tutT = 0, varT = 0, tB0 = [0, 0], tB1 = [0, 0], uD = 0, uX = 0, kis = 0, cokA = 0;
     K.x = function () { return x0; };
-    K.topGel = function (x, y, t) { uz = { x: x, y: y }; uzT = 0; uzK = t; uzL = -1; uzDur = false; uzS = false; tkT = -1; tkS = 0; UP.set(x, y, z0 + 0.12); };
+    K.topGel = function (x, y, t, ex, ey) { uz = { x: x, y: y, ex: ex || 0, ey: ey || 0 }; uzT = 0; uzK = t; uzL = -1; uzDur = false; uzS = false; tkT = -1; tkS = 0; UP.set(x, y, z0 + 0.12); };
     K.uzanDur = function () {
       if (!uzDur && uz && uzL >= 0 && uzL < 2 && uzW > 0.05 && !K.tutuyor) { tkT = 0; tokatYonu(TD); TD.set(TD.x * 1.6, TD.y * 1.6 - 0.2, 0.15).normalize(); }
       uzDur = true;
@@ -747,7 +769,7 @@
     function uzanSec() {
       kok.updateMatrixWorld(true);
       const kx = kok.position.x, dx = Math.abs(uz.x - kx);
-      if (AYAKTA[K.durum] && uz.y < 0.5 && dx > 0.22 && dx < 1.45 * K.uzanK) return uz.x > kx ? 2 : 3;
+      if (AYAKTA[K.durum] && uz.y < 0.5 && dx > (K.durum === 'orta' ? 0.6 : 0.22) && dx < 1.45 * K.uzanK) return uz.x > kx ? 2 : 3;
       let en = -1, ed = (AYAKTA[K.durum] ? 1.25 : 1.0) * K.uzanK;
       if (K.durum === 'dalis') {
         const ok = PN.onKol(sd, yuk);
@@ -791,6 +813,7 @@
         ux = x + sg * sinir(dx - 0.6, 0, 0.32) * w;
         uh = h - (uz.y < 0.9 ? 0.12 : 0.03) * w;
       }
+      if (K.durum === 'orta') uh = Math.max(uh, Math.min(h, lerp(0.52, 0.43, cokA)));
       uD = h - uh; uX = ux - x;
     }
     const iS = new T.Vector3(), iE = new T.Vector3(), iW = new T.Vector3(), iU = new T.Vector3(), iP = new T.Vector3(), iN = new T.Vector3(), iD = new T.Vector3(), iX = new T.Vector3(), iZ = new T.Vector3(), iM = new T.Matrix4(), iQ = new T.Quaternion(), iR = new T.Quaternion(), iB = new T.Quaternion(), iA = new T.Euler(), pHam = PN.yeniPoz();
@@ -800,7 +823,7 @@
       iD.copy(iU).multiplyScalar(ca).addScaledVector(iN, sa);
       return iS.y + iD.y * a;
     }
-    function elIK(i, W, w) {
+    function elIK(i, W, w, dogal) {
       if (w <= 0) return;
       const jk = KOLU[i][1], jo = KOLU[i][2], on = i === 0 ? 'onSol' : 'onSag', el = i === 0 ? 'elSol' : 'elSag', b0 = p[jo], b2 = p[jo + 2];
       O.nokta(KOLU[i][0], 0, 0, 0, iS); O.nokta(on, 0, 0, 0, iE); O.nokta(el, 0, 0, 0, iN);
@@ -813,6 +836,7 @@
         let d = iU.length();
         if (d < 1e-3) return;
         iU.multiplyScalar(1 / d); d = sinir(d, 0.2, a + b - 0.003);
+        if (dogal) iZ.set((i === 0 ? 1 : -1) * (0.05 + 0.25 * (1 + iU.y)), -iU.z, iU.y);
         iP.copy(iZ).addScaledVector(iU, -iZ.dot(iU));
         if (iP.lengthSq() < 1e-6) return;
         iP.normalize();
@@ -834,6 +858,25 @@
         p[jo] = lerp(b0, bk - PIS, w); p[jo + 2] = b2 * (1 - w);
         O.poz(p); kok.updateMatrixWorld(true);
         O.nokta(KOLU[i][0], 0, 0, 0, iS);
+      }
+    }
+    const AM = new T.Vector3();
+    function ikiEl(w) {
+      if (w <= 0) return;
+      const d = uz && !uzDur ? yumusak(uzW) * Math.min(1, K.uzanK + 0.15) : 0, ex = uz ? uz.ex : 0, ey = uz ? uz.ey : 0;
+      if (!uzDur) { AM.copy(hed); if (d > 0) AM.lerp(UP, d); }
+      for (let i = 0; i < 2; i++) {
+        kok.updateMatrixWorld(true);
+        O.nokta(KOLU[i][0], 0, 0, 0, US);
+        iW.set(AM.x + (i === 0 ? 0.075 : -0.075), AM.y, AM.z);
+        for (let n = 0; n < 2; n++) {
+          const dx = iW.x - US.x, dy = iW.y - US.y, dz = 0.25 - dx * dx - dy * dy;
+          iW.z = Math.max(AM.z, US.z + Math.sqrt(Math.max(0.01, dz)));
+          iW.x = AM.x + (i === 0 ? 0.075 : -0.075) + ex * (iW.z - AM.z); iW.y = Math.max(0.09, AM.y - 0.05 + ey * (iW.z - AM.z));
+        }
+        iW.x = i === 0 ? Math.max(iW.x, US.x - 0.32) : Math.min(iW.x, US.x + 0.32);
+        elIK(i, iW, w, true);
+        avucHizala(i, AV.set(i === 0 ? -0.15 : 0.15, 0.1, 1).normalize(), w, true);
       }
     }
     function elYer() {
@@ -865,7 +908,7 @@
       O.poz(p); kok.updateMatrixWorld(true);
       avucHizala(i, tokatYonu(AV), w);
     }
-    function avucHizala(i, d, w) {
+    function avucHizala(i, d, w, sade) {
       if (w <= 0) return;
       const jo = KOLU[i][2], el = i === 0 ? 'elSol' : 'elSag', on = i === 0 ? 'onSol' : 'onSag', sx = i === 0 ? -0.1 : 0.1;
       O.nokta(on, 0, 0, 0, A1); O.nokta(on, 0, -0.1, 0, A2); A2.sub(A1).normalize();
@@ -874,10 +917,16 @@
       if (N1.lengthSq() < 1e-6 || D1.lengthSq() < 1e-4) return;
       N1.normalize(); D1.normalize();
       C1.crossVectors(N1, D1);
-      const fi = Math.atan2(-C1.dot(A2), N1.dot(D1)), on0 = p[jo + 1] + fi * w;
-      p[jo + 1] = i === 0 ? sinir(on0, -2.1, 1.7) : sinir(on0, -1.7, 2.1);
+      const fi = Math.atan2(-C1.dot(A2), N1.dot(D1)), alt = i === 0 ? -2.1 : -1.7, ust = i === 0 ? 1.7 : 2.1;
+      let on0 = p[jo + 1] + fi * w;
+      if (sade && kY[i].v) {
+        let en = 1e9, sec = on0;
+        for (let n = -1; n < 2; n++) { const o = p[jo + 1] + (fi + n * 2 * Math.PI) * w, c = sinir(o, alt, ust), m = Math.abs(o - c) + 0.6 * Math.abs(c - kY[i].t); if (m < en) { en = m; sec = o; } }
+        on0 = sec;
+      }
+      p[jo + 1] = sinir(on0, alt, ust);
       const kalan = on0 - p[jo + 1], jk = KOLU[i][1];
-      if (Math.abs(kalan) > 1e-3) p[jk + 1] = sinir(p[jk + 1] + kalan, -0.9, 0.9);
+      if (!sade && Math.abs(kalan) > 1e-3) p[jk + 1] = sinir(p[jk + 1] + kalan, -0.9, 0.9);
       O.poz(p); kok.updateMatrixWorld(true);
     }
     function uzanSon() {
@@ -895,13 +944,17 @@
       if (tkS > 0) UH.addScaledVector(TD, 0.3 * tkS);
       if (uzL < 2) {
         O.nokta(KOLU[uzL][0], 0, 0, 0, US);
-        const ex = UH.x - US.x, ey = UH.y - US.y, ez = 0.31 - ex * ex - ey * ey;
-        if (ez > 0) UH.z = Math.max(UH.z, US.z + Math.sqrt(ez));
+        const hx = UH.x, hy = UH.y, hz0 = UH.z, yol = uzDur || uzT > uzK ? 0 : 1;
+        for (let n = 0; n < 2; n++) {
+          const ex = UH.x - US.x, ey = UH.y - US.y, ez = 0.31 - ex * ex - ey * ey;
+          if (ez > 0) UH.z = Math.max(hz0, US.z + Math.sqrt(ez));
+          UH.x = hx + uz.ex * (UH.z - hz0) * yol; UH.y = hy + uz.ey * (UH.z - hz0) * yol;
+        }
       }
       if (uzL >= 2) { kolUzan(uzL - 2, w * 0.55); return; }
+      if (K.durum === 'orta' || K.durum === 'zipla') return;
       const o = 1 - uzL, ko = KOLU[o][1], oo = KOLU[o][2];
-      if (K.durum === 'zipla') { p[ko] += 0.55 * w; p[oo] -= 0.45 * w; }
-      else if (AYAKTA[K.durum] || K.durum === 'orta') { p[ko + 2] += (o === 0 ? 0.22 : -0.22) * w; p[oo] -= 0.25 * w; }
+      if (AYAKTA[K.durum]) { p[ko + 2] += (o === 0 ? 0.22 : -0.22) * w; p[oo] -= 0.25 * w; }
       kolUzan(uzL, w);
     }
 
@@ -931,6 +984,7 @@
       p[43] = h - KY;
       O.poz(p); kok.updateMatrixWorld(true);
       if (dusur !== false) BK.dusur(fs, p, DK);
+      BK.katla(fs, p, 0.325, DK);
       BK.coz(fs, p);
     }
     function elOfset(s, th, yk, out) {
@@ -963,15 +1017,66 @@
     }
     function ayaktaGec(x, z) {
       K.durum = 'ayakta'; K.t = 0; bas0.set(p);
-      for (let j = 0; j < 2; j++) { kopyala(fs[j], dur[j]); dur[j].y = 0; dur[j].th = 0; dur[j].tb = 0; dur[j].w = 1; dur[j].yuk = 1; }
+      for (let j = 0; j < 2; j++) { tB0[j] = fs[j].th || 0; tB1[j] = fs[j].tb || 0; kopyala(fs[j], dur[j]); dur[j].y = 0; dur[j].th = 0; dur[j].tb = 0; dur[j].w = 1; dur[j].yuk = 1; }
       Hs.set(x, 0, z);
-      O.nokta('kalca', 0, 0, 0, _b); hR = _b.y; DK.d = 0;
+      O.nokta('kalca', 0, 0, 0, _b); hR = _b.y; DK.d = 0; DK.s = 0;
     }
 
+    const kE = new T.Euler(), kA = new T.Quaternion(), kB = new T.Quaternion(), kP = PN.yeniPoz();
+    function kolGec(A, B, w, out) {
+      if (out === A) { kP.set(A); A = kP; }
+      if (out === B) { kP.set(B); B = kP; }
+      PN.karistir(A, B, w, out);
+      for (let o = 12; o < 18; o += 3) {
+        kA.setFromEuler(kE.set(A[o], A[o + 1], A[o + 2], 'XYZ')); kB.setFromEuler(kE.set(B[o], B[o + 1], B[o + 2], 'XYZ'));
+        kE.setFromQuaternion(kA.slerp(kB, w), 'XYZ'); out[o] = kE.x; out[o + 1] = kE.y; out[o + 2] = kE.z;
+      }
+      return out;
+    }
+    function uzuvGec(A, B, w, out) {
+      if (out === A) { kP.set(A); A = kP; }
+      kolGec(A, B, w, out);
+      for (let o = 24; o < 30; o += 3) {
+        kA.setFromEuler(kE.set(A[o], A[o + 1], A[o + 2], 'XYZ')); kB.setFromEuler(kE.set(B[o], B[o + 1], B[o + 2], 'XYZ'));
+        kE.setFromQuaternion(kA.slerp(kB, w), 'XYZ'); out[o] = kE.x; out[o + 1] = kE.y; out[o + 2] = kE.z;
+      }
+      return out;
+    }
+    function bacakHiz(dt, f) {
+      const m = 14 * dt, n = 21 * dt;
+      let v = false;
+      for (let j = 0; j < 2; j++) {
+        if (f && f[j].w >= 1) continue;
+        const o = 24 + j * 3;
+        kA.setFromEuler(kE.set(pHam[o], pHam[o + 1], pHam[o + 2], 'XYZ')); kB.setFromEuler(kE.set(p[o], p[o + 1], p[o + 2], 'XYZ'));
+        const a = kA.angleTo(kB);
+        if (a > m) { kE.setFromQuaternion(kA.slerp(kB, m / a), 'XYZ'); p[o] = kE.x; p[o + 1] = kE.y; p[o + 2] = kE.z; v = true; }
+        const b = sinir(p[o + 6], pHam[o + 6] - n, pHam[o + 6] + n);
+        if (b !== p[o + 6]) { p[o + 6] = b; v = true; }
+      }
+      return v;
+    }
+    function yakin(P, R) {
+      for (let i = 0; i < 4; i++) {
+        const o = i < 2 ? 12 + i * 3 : 18 + i * 3;
+        let en = 1e9;
+        const v = [P[o], P[o + 1], P[o + 2]];
+        for (let g = 0; g < 2; g++) {
+          const a = [g ? v[0] + PIS : v[0], g ? PIS - v[1] : v[1], g ? v[2] + PIS : v[2]];
+          let h = 0;
+          for (let c = 0; c < 3; c++) { a[c] -= 2 * PIS * Math.round((a[c] - R[o + c]) / (2 * PIS)); h += Math.abs(a[c] - R[o + c]); }
+          if (h < en) { en = h; P[o] = a[0]; P[o + 1] = a[1]; P[o + 2] = a[2]; }
+        }
+      }
+    }
+    function ayakIn(u) {
+      const k = 1 - yumusak(u / 0.35);
+      for (let j = 0; j < 2; j++) { kopyala(dur[j], fs[j]); if (k > 0) { fs[j].th = tB0[j] * k; fs[j].tb = tB1[j] * k; } }
+    }
     K.yerles = function (x, z) {
       x0 = x; z0 = z === undefined ? 0.25 : z;
       if (O.tutusBitir) O.tutusBitir();
-      DK.d = 0; DK.h = 9;
+      DK.d = 0; DK.s = 0; DK.u = 0; DK.v = 0; DK.h = 9; DK.iv = 1;
       K.durum = 'bekle'; K.t = 0; K.tutuyor = false; hz = 0; hzT = -1; tepki = ''; sonuc = ''; yk = null;
       uz = null; uzW = 0; uzL = -1; uD = uX = 0; hamVar = false; yay.sifirla();
       dur[0] = ayak(x0 + 0.24, z0 - 0.03, 0.2);
@@ -1026,10 +1131,11 @@
       const jn = sd > 0 ? 0 : 1, jf = 1 - jn;
       if (tur === 'orta') {
         const dxT = (hed.x - x0) * 0.75, a = f0[jn], b = f0[jf];
-        const sik = hed.y < 0.55 ? 0.12 : 0;
-        const la = ayak(x0 + sd * 0.27 + dxT + sd * (0.06 - sik), a.z + 0.06, a.psi), lb = ayak(x0 - sd * 0.27 + dxT * 0.85 + sd * sik, b.z + 0.04, b.psi);
-        plan[jn] = [hava(0, 0.55 * Te, st(a, a.th), st(la, -0.1), 0.06), yer(0.55 * Te, 99, la, [0.05, -0.1])];
-        plan[jf] = [yer(0, 0.3 * Te, b), hava(0.3 * Te, 0.9 * Te, st(b, 0.3), st(lb, 0), 0.04), yer(0.9 * Te, 99, lb)];
+        const cok = cokA = sinir((0.54 - hed.y) / 0.14, 0, 1), sik = hed.y < 0.55 ? 0.12 + 0.05 * cok : 0, tpk = hed.y < 0.55 ? 0.45 * (1 - cok) : 0;
+        const la = ayak(x0 + sd * 0.27 + dxT + sd * (0.06 - sik), a.z + 0.06 + 0.12 * cok, a.psi), lb = ayak(x0 - sd * 0.27 + dxT * 0.85 + sd * sik, b.z + 0.04 - 0.36 * cok, b.psi * (1 - cok));
+        plan[jn] = [hava(0, 0.55 * Te, st(a, a.th), st(la, -0.1), 0.06), yer(0.55 * Te, 99, la, [0.05, -0.1], tpk > 0.02 ? [0.7 * Te, 1.4 * Te, tpk] : null)];
+        const e0 = lerp(0.3, 0.08, cok) * Te, e1 = lerp(0.9, 0.6, cok) * Te;
+        plan[jf] = [yer(0, e0, b), hava(e0, e1, st(b, 0.3), st(lb, 0.9 * cok), 0.04), yer(e1, 99, lb, null, cok > 0 ? [0.4 * Te, 1.1 * Te, 1.02 * cok] : null)];
       } else if (tur === 'zipla') {
         const acil = varis !== undefined && varis < Te ? sinir((Te - varis) / (0.5 * Te), 0, 1) : 0;
         tc = lerp(0.05, 0.02, acil);
@@ -1079,7 +1185,7 @@
 
     K.guncelle = function (dt) {
       if (hamVar) { p.set(pHam); hamVar = false; }
-      K.t += dt; DK.h = 2.2 * dt;
+      K.t += dt; DK.h = 2.2 * dt; DK.iv = Math.min(1, 18 * dt);
       const u = K.t;
       if (K.tutuyor) { tutT += dt; if (O.tutus) O.tutus.t += dt; }
       uzanGuncelle(dt);
@@ -1124,20 +1230,21 @@
           q[3] = 0.85; q[12] = -1.2; q[15] = -1.2; q[14] = -0.14; q[17] = 0.14; q[18] = -0.15; q[21] = -0.15; q[19] = 0.5; q[22] = -0.5;
         }
         if (K.tutuyor) { const hg = PN.sarilmaPozu(sd, 0, r); hg[42] = 0; hg[43] = 0; PN.karistir(q, hg, yumusak(tutT / 0.3), q); }
-        PN.karistir(bas0, q, w, p);
+        kolGec(bas0, q, w, p);
         ayakOku(plan[0], u, fs[0]); ayakOku(plan[1], u, fs[1]);
-        let h = lerp(hBas, alcak ? hDiz : hCok - 0.02, w);
+        let h = lerp(hBas, alcak ? lerp(hDiz, 0.43, cokA) : hCok - 0.02, w);
         if (K.tutuyor) h = lerp(h, hCok + 0.04, yumusak(tutT / 0.3));
         uzanOn(lerp(xBas, x0 + (hed.x - x0) * 0.75, w), h);
         uygula(ux, z0 + 0.1 * w, uh);
+        if (!K.tutuyor) ikiEl(yumusak((s - 0.1) / 0.8));
         if (K.tutuyor ? tutT > 0.6 : u > varT + 0.42) ayaktaGec(kok.position.x, kok.position.z);
       } else if (K.durum === 'zipla') {
         const s = u / Te;
         q.set(POZ.kollarYukari);
         const egim = sinir((hed.x - x0) * 0.35, -0.3, 0.3);
         q[2] = -egim; q[12] = -2.85; q[15] = -2.85; q[14] = -0.08 + egim * 0.3; q[17] = 0.08 + egim * 0.3; q[18] = -0.2; q[21] = -0.2; q[19] = 1.45; q[22] = -1.45;
-        PN.karistir(bas0, q, yumusak(s / 0.7), p);
-        if (u > tIn) PN.karistir(p, POZ.dik, yumusak((u - tIn) / 0.42), p);
+        kolGec(bas0, q, yumusak(s / 0.7), p);
+        if (u > tIn) kolGec(p, POZ.dik, yumusak((u - tIn) / 0.42), p);
         const tepe = hDik + ziplaH, v0 = 9.8 * (Te - tk), y0 = tepe - 4.9 * (Te - tk) * (Te - tk);
         let y, yerde = true;
         if (u < tc) y = hermit(hBas, 0, hBas - 0.05, 0, tc, u / tc);
@@ -1146,13 +1253,13 @@
           const g = u - Te;
           y = tepe - 4.9 * g * g;
           yerde = false;
-          if (u > Te && y < hDik + 0.04) { tIn = u; vIn = 9.8 * g; yIn = y; }
+          if (u > Te && y < hDik + 0.04) { tIn = u; vIn = 9.8 * g; yIn = y; DK.d = 0; DK.s = 0; }
         } else {
           const g = u - tIn;
           if (g < 0.16) y = hermit(yIn, -vIn, hDik - 0.12, 0, 0.16, g / 0.16);
           else y = hermit(hDik - 0.12, 0, hDik, 0, 0.3, Math.min(1, (g - 0.16) / 0.3));
         }
-        const dr = (hed.x - x0) * 0.5 * yumusak((u - tk) / Math.max(0.05, Te - tk));
+        const dr = (lerp(x0, hed.x, 0.5) - xBas) * yumusak((u - tk) / Math.max(0.05, Te - tk));
         const gz = z0 + 0.08 * yumusak(s), tp = yumusak((u - tk) / Math.max(0.12, Te - tk + 0.04));
         let th = 0.6;
         if (u < tk) th = 0.6 * yumusak((u - tc) / (tk - tc));
@@ -1161,13 +1268,16 @@
         p[43] = y - KY; O.poz(p); kok.updateMatrixWorld(true);
         for (let j = 0; j < 2; j++) {
           const f = kopyala(f0[j], fs[j]), yn = j === 0 ? 1 : -1;
-          f.x = lerp(f0[j].x, x0 + yn * 0.17 + dr, tp); f.z = lerp(f0[j].z, gz - 0.03, tp); f.psi = lerp(f0[j].psi, yn * 0.2, tp);
-          f.th = th; f.tb = -th * 0.7; f.y = 0; f.yuk = 0;
+          f.x = lerp(f0[j].x, xBas + yn * 0.17 + dr, tp); f.z = lerp(f0[j].z, gz - 0.03, tp); f.psi = lerp(f0[j].psi, yn * 0.2, tp);
+          f.th = th; f.tb = -th * 0.7; f.y = 0; f.yuk = u >= tIn ? 1 : 0;
+          if (f.yuk) continue;
           BK.bilek(f, _a); O.nokta(j === 0 ? 'uySol' : 'uySag', 0, 0, 0, _b);
           const h2 = (_a.x - _b.x) * (_a.x - _b.x) + (_a.z - _b.z) * (_a.z - _b.z);
           f.y = Math.max(0, _b.y - Math.sqrt(Math.max(0, LM * LM - h2)) - _a.y);
         }
+        if (u >= tIn) BK.dusur(fs, p, DK);
         BK.coz(fs, p);
+        if (!K.tutuyor) ikiEl(yumusak((s - 0.1) / 0.75) * (u > tIn ? 1 - yumusak((u - tIn) / 0.3) : 1));
         if (u > tIn + 0.42) ayaktaGec(kok.position.x, kok.position.z);
       } else if (K.durum === 'dalis') {
         const s = sinir(u / Te, 0, 1);
@@ -1199,8 +1309,9 @@
         kalcaKoy(Hd, p);
         ayakOku(plan[0], u, fs[0]); ayakOku(plan[1], u, fs[1]);
         BK.coz(fs, p);
+        if (bacakHiz(dt, fs)) { O.poz(p); kok.updateMatrixWorld(true); }
         for (let j = 0; j < 2; j++) if (fs[j].w < 1 || fs[j].y > 0.001) BK.kaldir(j, 0.005, p);
-        if (s > 0.3) { const m = BK.govdeAlt(); if (m < 0) { kok.position.y -= m; kok.updateMatrixWorld(true); } }
+        { const m = O.enAlt ? O.enAlt(33) : BK.govdeAlt(); if (m < 0) { kok.position.y -= m; kok.updateMatrixWorld(true); } }
         {
           const ah = yumusak((s - 0.1) / 0.4), li = PN.onKol(sd, yuk);
           avucHizala(li, AV.set(sd * 0.35, yuk > 0.5 ? 0.35 : 0.1, 1).normalize(), ah);
@@ -1208,24 +1319,26 @@
         }
         if (u >= Te) { K.durum = 'dus'; K.t = 0; bas0.set(p); Hs.copy(Hd); yonlu(KAL_YAT, A0); yonlu(KAL_YUZ, A1p); yonlu(KAL_KAP, A2p); A0[24 + jn] = lerp(A0[24 + jn], -1.15, kis); A0[30 + jn] = lerp(A0[30 + jn], 1.8, kis); }
       } else if (K.durum === 'dus') {
-        PN.karistir(bas0, A0, yumusak(u / (tDus * 1.05 + 0.06)), p);
+        uzuvGec(bas0, A0, yumusak(u / (tDus * 1.05 + 0.06)), p);
         if (K.tutuyor) sarKol(p, yumusak(tutT / 0.22));
         Hd.set(Hs.x + sd * 0.84 * vxE * u, Hs.y + vyE * u - 4.9 * u * u, Hs.z + 0.05 * sinir(u / tDus, 0, 1));
+        bacakHiz(dt);
         kalcaKoy(Hd, p);
         const m = O.enAlt ? O.enAlt(32) : BK.govdeAlt(), vy = Math.min(0, vyE - 9.8 * u);
         if (m < 0.004 + vy * vy / 90) {
           if (m < 0) { kok.position.y -= m; kok.updateMatrixWorld(true); }
           otY = kok.position.y; otV = vy;
-          K.durum = 'kay'; K.t = 0; bas0.set(p); Ks.copy(kok.position);
+          K.durum = 'kay'; K.t = 0; bas0.set(p); yakin(bas0, A0); Ks.copy(kok.position);
           kTr = PN.Iz([[0, bas0.slice()], [0.15, A0], [0.36, A1p], [0.58, A2p]]);
         }
       } else if (K.durum === 'kay') {
         kTr(u, p);
         if (K.tutuyor) sarKol(p, yumusak(tutT / 0.22));
+        bacakHiz(dt);
         const n = sinir(u / kSur, 0, 1);
         yereKoy(Ks.x + sd * (kMes * n * (2 - n) + 0.22 * yumusak((u - 0.24) / 0.32)), Ks.z, 1, 32, 1 - yumusak((u - 0.12) / 0.26));
         if (u > (sonuc && sonuc !== 'gol' ? 0.4 : 0.5)) {
-          K.durum = 'kalk'; K.t = 0; yakala = false; hizli = sonuc !== 'gol'; Ks.copy(kok.position); r.set(p);
+          K.durum = 'kalk'; K.t = 0; yakala = false; hizli = sonuc !== 'gol'; Ks.copy(kok.position); r.set(p); yakin(r, A2p);
           for (let i = 0; i < 6; i++) yonlu(i === 3 ? KAL_GEC : KALKL[i], Km[i]);
           kBek = hizli ? 0 : 0.12 + 0.16 * Math.random(); kHiz = hizli ? 1.3 : 1.15;
           const an = [[0, r]];
@@ -1271,8 +1384,8 @@
       } else if (K.durum === 'ayakta') {
         p.set(POZ.dik);
         p[3] += 0.015 * Math.sin(u * 2);
-        if (u < 0.4) PN.karistir(bas0, p, yumusak(u / 0.4), p);
-        kopyala(dur[0], fs[0]); kopyala(dur[1], fs[1]);
+        if (u < 0.4) kolGec(bas0, p, yumusak(u / 0.4), p);
+        ayakIn(u);
         uzanOn(Hs.x, lerp(hR, hDik, yumusak(u / 0.4)));
         uygula(ux, Hs.z, uh);
       } else if (K.durum === 'tepki') {
@@ -1283,14 +1396,14 @@
           PN.karistir(KAL_KUKRE, POZ.yumruk, v, q);
           q[3] += 0.1 * tt; q[12] += 0.16 * tt; q[15] += 0.16 * tt; q[18] -= 0.12 * tt; q[21] -= 0.12 * tt;
           q[17] -= 0.15 * Math.sin(u * 9) * v;
-          PN.karistir(r, q, w, p);
+          kolGec(r, q, w, p);
           h = lerp(hDik - 0.07, hDik, v);
         } else {
           q.set(POZ.egil);
-          PN.karistir(r, q, w, p);
+          kolGec(r, q, w, p);
           h = hEgil;
         }
-        kopyala(dur[0], fs[0]); kopyala(dur[1], fs[1]);
+        ayakIn(u);
         uygula(Hs.x, Hs.z, lerp(hR, h, w));
       }
       yay.uygula(p, dt);

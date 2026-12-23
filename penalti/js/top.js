@@ -191,11 +191,13 @@
         _d.copy(_a).addScaledVector(_c, t);
         const dx = B.p.x - _d.x, dy = B.p.y - _d.y, dz = B.p.z - _d.z, dd = Math.sqrt(dx * dx + dy * dy + dz * dz), rr = R + k1.r;
         if (dd >= rr) continue;
-        const nx = dd > 1e-6 ? dx / dd : 0, ny = dd > 1e-6 ? dy / dd : 0, nz = dd > 1e-6 ? dz / dd : 1;
+        let nx = dd > 1e-6 ? dx / dd : 0, ny = dd > 1e-6 ? dy / dd : 0, nz = dd > 1e-6 ? dz / dd : 1;
         _i.set((k1.a.x - k0.a.x + k1.b.x - k0.b.x) * 0.5, (k1.a.y - k0.a.y + k1.b.y - k0.b.y) * 0.5, (k1.a.z - k0.a.z + k1.b.z - k0.b.z) * 0.5).multiplyScalar(1 / Math.max(1e-3, kaleci.dt || 1 / 60));
-        const rx = B.v.x - _i.x, ry = B.v.y - _i.y, rz = B.v.z - _i.z, vn = rx * nx + ry * ny + rz * nz;
+        const rx = B.v.x - _i.x, ry = B.v.y - _i.y, rz = B.v.z - _i.z;
+        let vn = rx * nx + ry * ny + rz * nz;
         B.p.set(_d.x + nx * rr, _d.y + ny * rr, _d.z + nz * rr);
         if (vn >= 0) continue;
+        if (k1.tur === 'el' && nz > -0.2) { const ln = 1 / Math.hypot(nx * 0.5, ny * 0.5, nz * 0.5 + 0.5); nx *= 0.5 * ln; ny *= 0.5 * ln; nz = (nz * 0.5 + 0.5) * ln; vn = rx * nx + ry * ny + rz * nz; if (vn >= 0) continue; }
         const hiz = Math.sqrt(rx * rx + ry * ry + rz * rz);
         if (kaleci.tutabilir && kaleci.tutabilir(k1.tur, hiz)) {
           B.tutuldu = true; B.temasKaleci = true; B.ucuyor = false;
