@@ -237,20 +237,183 @@
     for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return true;
     return false;
   }
-  function ustYama(sh) {
+  function veriDoku(W, H, yap) {
+    var t = new T.DataTexture(new Uint8Array(W * H * 4).fill(128), W, H, T.RGBAFormat);
+    t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter;
+    t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    setTimeout(function () { yap(t.image.data); t.needsUpdate = true; }, 0);
+    return t;
+  }
+  function kivrimPaket(px, h, W, H, mx, my) {
+    var b = new Float32Array(W * H), YW = W / 2, r = Math.round(0.008 / my), bol = 1 / (2 * r + 1), i, j, t, o, q;
+    for (j = 0; j < H; j++) {
+      o = j * W; t = h[o] * (r + 1);
+      for (i = 1; i <= r; i++) t += h[o + i];
+      for (i = 0; i < W; i++) { b[o + i] = t * bol; t += h[o + Math.min(W - 1, i + r + 1)] - h[o + Math.max(0, i - r)]; }
+    }
+    for (i = 0; i < W; i++) {
+      t = b[i] * (r + 1);
+      for (j = 1; j <= r; j++) t += b[j * W + i];
+      q = i % YW;
+      for (j = 0; j < H; j++) {
+        o = j * W + i;
+        px[o * 4] = Math.max(0, Math.min(255, 128.5 + (h[q < YW - 1 ? o + 1 : o] - h[q ? o - 1 : o]) / (2 * mx) * 160));
+        px[o * 4 + 1] = Math.max(0, Math.min(255, 128.5 + (h[j < H - 1 ? o + W : o] - h[j ? o - W : o]) / (2 * my) * 160));
+        px[o * 4 + 2] = Math.max(0, Math.min(255, 128.5 + (t * bol - h[o]) * 1e5));
+        px[o * 4 + 3] = 255;
+        t += b[Math.min(H - 1, j + r + 1) * W + i] - b[Math.max(0, j - r) * W + i];
+      }
+    }
+  }
+  function kivrimHesap(px, alt) {
+    var W = alt ? 384 : 768, H = alt ? 192 : 384, YW = W / 2, mx = 1.8 / W, my = 0.8 / H, ty = alt ? 0.4 : 0.8, tohum = alt ? 911 : 4073, h = new Float32Array(W * H), i, k, a, s;
+    function R() { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647; }
+    function S(o) { return (R() - 0.5) * 2 * o; }
+    function kat(arka, x0, y0, x1, y1, w0, w1, yuk, egri) {
+      if (arka) { x0 = -x0; x1 = -x1; egri = -egri; }
+      var ex = x1 - x0, ey = y1 - y0, L = Math.sqrt(ex * ex + ey * ey), pay = 2.6 * Math.max(w0, w1) + Math.abs(egri), of = arka ? YW : 0;
+      ex /= L; ey /= L;
+      var i0 = Math.max(0, Math.floor((Math.min(x0, x1) - pay + 0.45) / mx)), i1 = Math.min(YW - 1, Math.ceil((Math.max(x0, x1) + pay + 0.45) / mx));
+      var j0 = Math.max(0, Math.floor((Math.min(y0, y1) - pay - ty) / my)), j1 = Math.min(H - 1, Math.ceil((Math.max(y0, y1) + pay - ty) / my));
+      for (var jj = j0; jj <= j1; jj++) for (var ii = i0; ii <= i1; ii++) {
+        var dx = (ii + 0.5) * mx - 0.45 - x0, dy = (jj + 0.5) * my + ty - y0, u = (dx * ex + dy * ey) / L;
+        if (u <= 0 || u >= 1) continue;
+        var eg = 4 * egri * (1 - 2 * u) / L, e = (dy * ex - dx * ey - 4 * egri * u * (1 - u)) / Math.sqrt(1 + eg * eg), q = e / (w0 + (w1 - w0) * u);
+        if (q > 2.6 || q < -2.6) continue;
+        var bas = Math.min(1, u / 0.22), son = Math.min(1, (1 - u) / 0.5), g = q > 0 ? Math.exp(-1.7 * q * q) : Math.exp(-0.75 * q * q);
+        h[jj * W + of + ii] += yuk * g * bas * bas * (3 - 2 * bas) * son * son * (3 - 2 * son);
+      }
+    }
+    function gurultu(boyX, boyY, yuk) {
+      var gw = Math.ceil(0.9 / boyX) + 2, gh = Math.ceil(0.8 / boyY) + 2;
+      for (var t = 0; t < 2; t++) {
+        var g = new Float32Array(gw * gh), q;
+        for (q = 0; q < g.length; q++) g[q] = S(yuk);
+        for (var jj = 0; jj < H; jj++) {
+          var fy = jj * my / boyY, cy = Math.floor(fy), v = fy - cy; v = v * v * (3 - 2 * v);
+          for (var ii = 0; ii < YW; ii++) {
+            var fx = ii * mx / boyX, cx = Math.floor(fx), w = fx - cx, o = cy * gw + cx; w = w * w * (3 - 2 * w);
+            h[jj * W + t * YW + ii] += (g[o] + (g[o + 1] - g[o]) * w) * (1 - v) + (g[o + gw] + (g[o + gw + 1] - g[o + gw]) * w) * v;
+          }
+        }
+      }
+    }
+    for (a = 0; a < 2; a++) {
+      for (s = -1; s < 2; s += 2) {
+        if (alt) {
+          [[0.02, 0.79, 0.15, 0.86, 7, 15, 3.4, 0.012], [0.02, 0.77, 0.17, 0.78, 7, 17, 3.8, 0.012], [0.03, 0.74, 0.16, 0.69, 7, 16, 3.2, 0.01], [0.05, 0.94, 0.12, 0.8, 9, 16, 2.6, 0.01]].forEach(function (p) { kat(a, s * (p[0] + S(0.006)), p[1] + S(0.01), s * (p[2] + S(0.012)), p[3] + S(0.014), p[4] / 1e3, p[5] / 1e3, p[6] / 1e3 * (0.4 + R() * 0.9), s * p[7] * (1 + S(0.7))); });
+          for (k = 0; k < 5; k++) { i = s * (0.03 + k * 0.036 + S(0.008)); kat(a, i, 0.5, i + S(0.016), 0.62 + S(0.03), 0.013, 0.008, 0.0036 * (1 + S(0.3)), S(0.006)); }
+          for (k = 0; k < 7; k++) { i = s * (0.014 + k * 0.026 + S(0.005)); kat(a, i, 1.0, i + S(0.01), 0.92 + S(0.02), 0.005, 0.008, 0.002, S(0.004)); }
+          continue;
+        }
+        (a ? [[0.195, 1.275, 0.05, 1.19, 6, 17, 3, 0.012], [0.195, 1.27, 0.05, 1.1, 6, 19, 4, 0.02], [0.195, 1.262, 0.08, 1.01, 7, 20, 4.4, 0.022], [0.19, 1.25, 0.125, 0.93, 7, 18, 3.8, 0.016], [0.13, 1.45, 0.06, 1.25, 11, 24, 2, 0.01], [0.165, 1.435, 0.12, 1.24, 9, 18, 2.4, 0.012]]
+          : [[0.19, 1.285, 0.06, 1.255, 6, 16, 3, 0.012], [0.192, 1.275, 0.05, 1.165, 6, 18, 3.8, 0.018], [0.192, 1.265, 0.075, 1.06, 7, 20, 4.2, 0.022], [0.19, 1.25, 0.12, 0.96, 7, 18, 3.8, 0.016], [0.1, 1.46, 0.05, 1.32, 9, 18, 2, 0.008]]).concat([
+          [0.176, 1.11, 0.015, 1.05, 7, 14, 3.2, 0.014], [0.176, 1.05, 0.03, 0.985, 7, 15, 3.6, 0.016], [0.176, 0.985, 0.055, 0.935, 7, 14, 3, 0.012],
+          [0.2, 1.285, 0.302, 1.375, 5, 13, 2.8, -0.008], [0.205, 1.275, 0.335, 1.32, 5, 14, 3.4, -0.01], [0.212, 1.262, 0.35, 1.255, 6, 14, 3.2, -0.008], [0.19, 1.45, 0.275, 1.37, 9, 14, 2, 0.006]
+        ]).forEach(function (p) { kat(a, s * (p[0] + S(0.006)), p[1] + S(0.02), s * (p[2] + S(0.024)), p[3] + S(0.03), p[4] / 1e3, p[5] / 1e3, p[6] / 1e3 * (0.35 + R() * 0.95), s * p[7] * (1 + S(0.8))); });
+        for (k = 0; k < 4; k++) { i = s * (0.022 + k * 0.045 + S(0.012)); kat(a, i, 0.8, i + S(0.026), 0.93 + S(0.035), 0.014, 0.009, 0.0036 * (1 + S(0.35)), S(0.008)); }
+      }
+    }
+    gurultu(0.047, 0.066, alt ? 0.0009 : 0.0011); gurultu(0.021, 0.028, 0.0004);
+    kivrimPaket(px, h, W, H, mx, my);
+  }
+  function kivrimDoku(alt) {
+    var ak = 'kivrim' + (alt ? 'A' : 'U');
+    if (!ORTAK[ak]) ORTAK[ak] = veriDoku(alt ? 384 : 768, alt ? 192 : 384, function (px) { kivrimHesap(px, alt); });
+    return ORTAK[ak];
+  }
+  function ustYama(sh, alt) {
     mushYama(sh);
+    sh.uniforms.kivrimT = { value: kivrimDoku(alt) };
     sh.vertexShader = sh.vertexShader
-      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute float bant;\nvarying float vBant;')
+      .replace('attribute vec3 duzelt;', 'attribute vec3 duzelt;\nattribute vec2 bant;\nvarying vec2 vBant;')
       .replace('transformed += duzelt;', 'transformed += duzelt;\nvBant = bant;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('void main() {', 'varying float vBant;\nvoid main() {')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat bnt = 1.0 - smoothstep(0.0125, 0.0145, vBant);\nif (bnt > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(0.992, 0.992)).rgb, bnt);');
+      .replace('void main() {', [
+        'varying vec2 vBant;',
+        'uniform sampler2D kivrimT;',
+        'vec3 kivrimN(vec3 p, vec3 n, vec2 g, float yon) {',
+        '  vec3 px = dFdx(p), py = dFdy(p), r1 = cross(py, n), r2 = cross(n, px);',
+        '  vec2 e = vec2(1.8, 0.8) * g;',
+        '  float d = dot(px, r1) * yon;',
+        '  return normalize(abs(d) * n - sign(d) * (dot(dFdx(vUv), e) * r1 + dot(dFdy(vUv), e) * r2));',
+        '}',
+        'void main() {'].join('\n'))
+      .replace('#include <normal_fragment_maps>', 'normal = kivrimN(-vViewPosition, normal, kvr.xy * 1.59375, faceDirection);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat bnt = 1.0 - smoothstep(0.0125, 0.0145, vBant.x);\nif (bnt > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(0.992, 0.992)).rgb, bnt);\nvec3 kvr = (texture2D(kivrimT, vUv).xyz - 0.50196) * vBant.y;\ndiffuseColor.rgb *= 1.0 - 0.24 * clamp(kvr.z * 2.55, 0.0, 1.0);');
   }
   function onePay(sh, pay) {
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 cekP = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, ' + pay + '), 1.0);\ngl_Position.z = cekP.z / cekP.w * gl_Position.w;');
   }
-  function formaYama(sh) { ustYama(sh); onePay(sh, '0.006 + 0.04 * (1.0 - smoothstep(0.99, 1.1, position.y))'); }
-  function sortYama(sh) { ustYama(sh); onePay(sh, '0.022'); }
+  function formaYama(sh) { ustYama(sh, 0); onePay(sh, '0.006 + 0.04 * (1.0 - smoothstep(0.99, 1.1, position.y))'); }
+  function sortYama(sh) { ustYama(sh, 1); onePay(sh, '0.022'); }
+  function sacDoku(kiv) {
+    var ak = 'sacDoku' + (kiv ? 'K' : 'T');
+    if (!ORTAK[ak]) {
+      ORTAK[ak] = veriDoku(256, 256, function (px) { sacHesap(px, kiv); });
+      ORTAK[ak].wrapS = ORTAK[ak].wrapT = T.RepeatWrapping;
+    }
+    return ORTAK[ak];
+  }
+  function sacHesap(px, kiv) {
+    var N = 256, h = new Float32Array(N * N), tohum = 7717, i, j;
+    function R() { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647 - 0.5; }
+    function kat(o, fx, fy, yuk, kay) {
+      var L = new Float32Array(fx * fy), a, b;
+      for (a = 0; a < L.length; a++) L[a] = R() * yuk;
+      for (b = 0; b < N; b++) {
+        var y = b / N * fy, y0 = Math.floor(y), v = yumusak(y - y0), s0 = y0 * fx, s1 = ((y0 + 1) % fy) * fx, dal = kay * (Math.sin(b / N * 12.566) + 0.6 * Math.sin(b / N * 31.416 + 1.3));
+        for (a = 0; a < N; a++) {
+          var x = (a / N + dal + 1) * fx, x0 = Math.floor(x), w = yumusak(x - x0), c0 = x0 % fx, c1 = (x0 + 1) % fx;
+          o[b * N + a] += (L[s0 + c0] * (1 - w) + L[s0 + c1] * w) * (1 - v) + (L[s1 + c0] * (1 - w) + L[s1 + c1] * w) * v;
+        }
+      }
+    }
+    if (kiv) {
+      var M = 46, X = new Float32Array(M * M * 2), hc = N / M;
+      for (i = 0; i < X.length; i++) X[i] = 0.5 + R() * 0.9;
+      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+        var cx = Math.floor(i / hc), cy = Math.floor(j / hc), en = 9;
+        for (var a = -1; a < 2; a++) for (var b = -1; b < 2; b++) {
+          var q = (((cy + b + M) % M) * M + (cx + a + M) % M) * 2, ux = cx + a + X[q] - i / hc, uy = cy + b + X[q + 1] - j / hc, m = ux * ux + uy * uy;
+          if (m < en) en = m;
+        }
+        h[j * N + i] = 0.45 - Math.min(1, en) * 1.15;
+      }
+      kat(h, 18, 18, 0.5, 0);
+    } else { kat(h, 14, 3, 0.7, 0.012); kat(h, 44, 4, 0.8, 0.012); kat(h, 104, 6, 0.9, 0.012); }
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var o = j * N + i;
+      px[o * 4] = Math.max(0, Math.min(255, 128 + h[o] * 150));
+      px[o * 4 + 1] = Math.max(0, Math.min(255, 128.5 + (h[j * N + (i + 1) % N] - h[j * N + (i + N - 1) % N]) * 200));
+      px[o * 4 + 2] = Math.max(0, Math.min(255, 128.5 + (h[((j + 1) % N) * N + i] - h[((j + N - 1) % N) * N + i]) * 200));
+      px[o * 4 + 3] = 255;
+    }
+  }
+  function sacYama(sh, U) {
+    sh.uniforms.sacT = U;
+    sh.vertexShader = sh.vertexShader
+      .replace('void main() {', 'attribute float kalin;\nvarying float vKalin;\nvarying vec3 vSacP;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKalin = kalin;\nvSacP = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'uniform sampler2D sacT;\nvarying float vKalin;\nvarying vec3 vSacP;\nvoid main() {')
+      .replace('#include <map_fragment>', [
+        '#include <map_fragment>',
+        'vec3 sq = normalize(vSacP - vec3(0.0, 0.062, -0.012));',
+        'float sk = dot(sq, vec3(0.1803, 0.8013, -0.5709)), ss = sqrt(max(0.0, 1.0 - sk * sk));',
+        'float sa = atan(dot(sq, vec3(0.9836, -0.1469, 0.1044)), dot(sq, vec3(-0.0002, 0.5804, 0.8144))) * 0.1591549, sb = fract(sa);',
+        'vec2 suv = vec2((fwidth(sa) < fwidth(sb) + 0.0001 ? sa : sb) * 2.0, acos(clamp(sk, -1.0, 1.0)) * 0.31831);',
+        'vec3 sd = texture2D(sacT, suv).xyz;',
+        'float sv = sd.x, so = smoothstep(0.08, 0.4, ss);',
+        'if (vKalin < 0.25 + 2.1 * sv) discard;',
+        'diffuseColor.rgb *= mix(1.0, 0.5 + sv, so);'].join('\n'))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughness + 0.24 * (0.5 - sv), 0.3, 1.0);')
+      .replace('#include <normal_fragment_maps>', [
+        'vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), s1 = cross(sy, normal), s2 = cross(normal, sx);',
+        'float st = dot(sx, s1) * faceDirection;',
+        'vec2 sh = (vec2(dFdx(suv.x), dFdy(suv.x)) * (sd.y - 0.50196) * ss + vec2(dFdx(suv.y), dFdy(suv.y)) * (sd.z - 0.50196)) * 0.62;',
+        'normal = normalize(abs(st) * normal - so * sign(st) * (sh.x * s1 + sh.y * s2));'].join('\n'));
+  }
   function bolgeYama(sh, U) {
     sh.uniforms.bolgeA = U.bolgeA; sh.uniforms.bilekP = U.bilekP; sh.uniforms.bilekY = U.bilekY;
     sh.vertexShader = sh.vertexShader
@@ -630,7 +793,7 @@
     var n = v.length / 3, ek = [], es = {}, i, f, q;
     for (f = 0; f < ix.length; f += 3) {
       var u0 = tt[ix[f] * 2], u1 = tt[ix[f + 1] * 2], u2 = tt[ix[f + 2] * 2];
-      if (Math.max(u0, u1, u2) - Math.min(u0, u1, u2) < 6000) continue;
+      if (u0 < 16384 === u1 < 16384 && u1 < 16384 === u2 < 16384) continue;
       var on = v[ix[f] * 3 + 2] + v[ix[f + 1] * 3 + 2] + v[ix[f + 2] * 3 + 2] > 0;
       for (q = 0; q < 3; q++) {
         var o = ix[f + q], yo = 0.5 * (0.5 + v[o * 3] / 9000), ya = 0.5 + 0.5 * (0.5 - v[o * 3] / 9000), uo = tt[o * 2] / 32767;
@@ -657,7 +820,9 @@
       for (i = 0; i < m * 3; i += 3) { var ic = 0.009 * yumusak((gp[i + 1] - 0.865) / 0.035); if (ic > 0) for (q = 0; q < 3; q++) gp[i + q] -= gn[i + q] * ic; }
     }
     g.setAttribute('color', new T.BufferAttribute(c, 3));
-    g.setAttribute('bant', new T.BufferAttribute(bt, 1));
+    var by = new Float32Array(m * 2), nz = g.attributes.normal.array;
+    for (i = 0; i < m; i++) { by[i * 2] = bt[i]; by[i * 2 + 1] = yumusak((Math.abs(nz[(i < n ? i : E[i - n]) * 3 + 2]) - 0.2) / 0.4); }
+    g.setAttribute('bant', new T.BufferAttribute(by, 2));
     g.setAttribute('skinIndex', new T.BufferAttribute(j2, 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
     g.userData = { nb: n, es: E, cl: cl, kapak: kapak.length };
@@ -862,7 +1027,10 @@
     if (!ORTAK.sac[st]) {
       var d = G.sac[st], v = coz(d.v, Int16Array), n = v.length / 3, t = coz(d.g, Uint8Array), uv = new Float32Array(n * 2);
       for (var i = 0; i < n; i++) { uv[i * 2] = (SR0 + t[i] / 255 * (SR1 - SR0)) / TW; uv[i * 2 + 1] = 1.5 / 16; }
-      ORTAK.sac[st] = geoYap(v, coz(d.i, Uint16Array), uv);
+      var kl = new Float32Array(n), kb = d.k ? coz(d.k, Uint8Array) : null, sg = geoYap(v, coz(d.i, Uint16Array), uv);
+      for (i = 0; i < n; i++) kl[i] = kb ? kb[i] / 10 : 9;
+      sg.setAttribute('kalin', new T.BufferAttribute(kl, 1));
+      ORTAK.sac[st] = sg;
     }
     return ORTAK.sac[st];
   }
@@ -1065,6 +1233,10 @@
     I.kemik.elSol.getWorldPosition(bp); I.kemik.onBurguSol.getWorldPosition(bq);
     var BU = M.bolgeU = { bolgeA: { value: new T.Vector4(0, 0.45, 0, 0) }, bilekP: { value: bp.clone() }, bilekY: { value: bp.clone().sub(bq).normalize() } };
     mat.onBeforeCompile = function (sh) { mushYama(sh); bolgeYama(sh, BU); };
+    sacDoku(1);
+    M.sacT = { value: sacDoku(0) };
+    M.sacMat = new T.MeshStandardMaterial({ map: doku, roughness: 0.72, metalness: 0 });
+    M.sacMat.onBeforeCompile = function (sh) { sacYama(sh, M.sacT); };
     var govde = M.govde = new T.SkinnedMesh(mushKopya(govdeGeo()), mat);
     var dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
     dm.onBeforeCompile = mushDerinlik;
@@ -1152,7 +1324,7 @@
     M.govde.geometry.setIndex(ust || alt || ayk ? gizliIndeks(ust, alt, ayk) : M.tamIx);
     mushAc(M.govde, !ust);
     M.govde.userData.mush.son.fill(9);
-    if (G.sac[kit.sacStil]) { M.sacM = new T.Mesh(sacGeo(kit.sacStil), M.mat); M.sacM.castShadow = true; M.iskelet.kemik.bas.add(M.sacM); }
+    if (G.sac[kit.sacStil]) { var kvc = kit.sacStil === 'kivircik' ? 1 : 0; M.sacT.value = sacDoku(kvc); M.sacMat.roughness = kvc ? 0.92 : 0.72; M.sacM = new T.Mesh(sacGeo(kit.sacStil), M.sacMat); M.sacM.castShadow = true; M.iskelet.kemik.bas.add(M.sacM); }
   };
   MP.kumasTaze = function () {
     var u = this.ust[this.kit.ust], a = this.alt[this.kit.alt];
