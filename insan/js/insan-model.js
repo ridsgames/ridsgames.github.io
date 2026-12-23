@@ -522,7 +522,7 @@
       mz: W.mush ? { L: new Float32Array(W.mush.na * 3), Ld: new Float32Array(W.mush.na * 3), F: new Float32Array(W.mush.na * 3) } : null
     };
   }
-  function kumasGuncelle(ts, C, DQ, dt, kaba) {
+  function kumasGuncelle(ts, C, DQ, dt, kaba, zemin) {
     var Q = ts.userData.kumas, W = Q.W, n = W.n, g = ts.geometry, p = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
     var L = Q.L, M = Q.M, N = Q.N, N0 = W.N0, i, j, k, i3, s;
     for (i = 0; i < n; i++) {
@@ -547,7 +547,7 @@
       for (i = 0; i < ag.length; i += 2) if (ag[i] < n) { var vi = ag[i] * 3, a3 = ag[i + 1] * 3; M[vi] = F[a3]; M[vi + 1] = F[a3 + 1]; M[vi + 2] = F[a3 + 2]; }
     }
     var me = ts.matrixWorld.elements, ol = Math.sqrt(me[0] * me[0] + me[1] * me[1] + me[2] * me[2]) || 1, o1 = 1 / ol;
-    var r0 = me[0] * o1, r1 = me[1] * o1, r2 = me[2] * o1, r3 = me[4] * o1, r4 = me[5] * o1, r5 = me[6] * o1, r6 = me[8] * o1, r7 = me[9] * o1, r8 = me[10] * o1, tx = me[12] * o1, ty = me[13] * o1, tz = me[14] * o1;
+    var r0 = me[0] * o1, r1 = me[1] * o1, r2 = me[2] * o1, r3 = me[4] * o1, r4 = me[5] * o1, r5 = me[6] * o1, r6 = me[8] * o1, r7 = me[9] * o1, r8 = me[10] * o1, tx = me[12] * o1, ty = me[13] * o1, tz = me[14] * o1, gy = zemin === undefined || zemin === null ? -1e9 : zemin * o1 + 0.003;
     var Tn = Q.T, To = Q.To;
     To.set(Tn);
     for (i = 0; i < n * 3; i += 3) {
@@ -574,7 +574,7 @@
     Q.m4.fromArray(C, W.kok * 16); Q.m5.set(r0, r3, r6, tx, r1, r4, r7, ty, r2, r5, r8, tz, 0, 0, 0, 1); Q.ekR.multiplyMatrices(Q.m5, Q.m4);
     var X = Q.X, V = Q.V, sicra = 0;
     for (i = 12; i < 15; i++) sicra += Math.abs(Q.ekR.elements[i] - Q.kR.elements[i]);
-    if (Q.ilk || sicra > 0.7) { X.set(Tn); To.set(Tn); V.fill(0); for (k = 0; k < W.bacak.length; k++) Q.bacO[k].set(Q.bac[k]); Q.ilk = false; kumasAdim(Q, 0.05, 3); }
+    if (Q.ilk || sicra > 0.7) { X.set(Tn); To.set(Tn); V.fill(0); for (k = 0; k < W.bacak.length; k++) Q.bacO[k].set(Q.bac[k]); Q.ilk = false; kumasAdim(Q, 0.05, 3, gy); }
     else {
       Q.m4.copy(Q.kR).invert().premultiply(Q.ekR);
       var t = Q.m4.elements, sb = W.serb, tasi = 0.7;
@@ -582,7 +582,7 @@
         i = sb[j] * 3; x = X[i]; y = X[i + 1]; z = X[i + 2];
         X[i] += tasi * (t[0] * x + t[4] * y + t[8] * z + t[12] - x); X[i + 1] += tasi * (t[1] * x + t[5] * y + t[9] * z + t[13] - y); X[i + 2] += tasi * (t[2] * x + t[6] * y + t[10] * z + t[14] - z);
       }
-      if (dt > 0) kumasAdim(Q, dt, kaba ? 1 : Math.max(1, Math.min(3, Math.ceil(dt * 55 - 0.02))));
+      if (dt > 0) kumasAdim(Q, dt, kaba ? 1 : Math.max(1, Math.min(3, Math.ceil(dt * 55 - 0.02))), gy);
     }
     var S = Q.S, KB = W.KB, KL = W.KL, DM = W.DM;
     for (i = 0; i < n; i++) {
@@ -599,6 +599,10 @@
       s = 0.5 / (KB[i + 1] - KB[i]);
       ax = 0.5 * S[i3] + s * ax; ay = 0.5 * S[i3 + 1] + s * ay; az = 0.5 * S[i3 + 2] + s * az;
       M2[i3] = M[i3] + r0 * ax + r1 * ay + r2 * az; M2[i3 + 1] = M[i3 + 1] + r3 * ax + r4 * ay + r5 * az; M2[i3 + 2] = M[i3 + 2] + r6 * ax + r7 * ay + r8 * az;
+    }
+    if (gy > -1e8) for (i = 0; i < n * 3; i += 3) {
+      s = gy - (r1 * M2[i] + r4 * M2[i + 1] + r7 * M2[i + 2] + ty);
+      if (s > 0) { M2[i] += r1 * s; M2[i + 1] += r4 * s; M2[i + 2] += r7 * s; }
     }
     var dz = g.attributes.duzelt.array, dn = g.attributes.duzN.array, U = W.U, es = W.es;
     for (i = 0; i < n * 3; i++) { dz[i] = M2[i] - L[i]; dn[i] = 0; }
@@ -660,7 +664,7 @@
       X[a] += dx * f; X[a + 1] += dy * f; X[a + 2] += dz * f;
     }
   }
-  function kumasAdim(Q, dt, m) {
+  function kumasAdim(Q, dt, m, gy) {
     var W = Q.W, X = Q.X, V = Q.V, P = Q.P, Tn = Q.T, To = Q.To, N = Q.N, DM = W.DM, KR = W.KR, C = W.C, sb = W.serb, ns = sb.length, sa = W.sabit, h = dt / m, s, i, j, q, it;
     var sur = Math.exp(-3.2 * h) * h, gh = KUMAS_G * h * h, ih = 1 / h;
     for (s = 1; s <= m; s++) {
@@ -691,6 +695,7 @@
       }
       for (j = 0; j < ns; j++) {
         q = sb[j] * 3;
+        if (X[q + 1] < gy) { X[q + 1] = gy; X[q] += 0.5 * (P[q] - X[q]); X[q + 2] += 0.5 * (P[q + 2] - X[q + 2]); }
         V[q] = (X[q] - P[q]) * ih; V[q + 1] = (X[q + 1] - P[q + 1]) * ih; V[q + 2] = (X[q + 2] - P[q + 2]) * ih;
       }
     }
@@ -1338,8 +1343,8 @@
     sk.update();
     var d = kemikMatris(G2);
     if (!u && d) mushGuncelle(G2);
-    if (u) kumasGuncelle(u, Z.C, Z.dq, dt, kaba);
-    if (a) kumasGuncelle(a, Z.C, Z.dq, dt, kaba);
+    if (u) kumasGuncelle(u, Z.C, Z.dq, dt, kaba, M.zemin);
+    if (a) kumasGuncelle(a, Z.C, Z.dq, dt, kaba, M.zemin);
   };
   MP.kirp = function (v) {
     var i = Math.max(0, Math.min(4, Math.round(v * 4)));

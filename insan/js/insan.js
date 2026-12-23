@@ -141,6 +141,7 @@
 
     var OMUZ_TABLO = [[-180, 15], [-150, 30], [-120, 50], [-90, 60], [-60, 85], [-45, 110], [-30, 140], [-15, 170], [0, 180], [90, 180], [120, 165], [135, 130], [150, 100], [165, 60], [180, 15]];
     var OMUZ_BURGU = [[0, -65, 75], [60, -80, 72], [90, -90, 70], [110, -90, 65]];
+    var BURGU_ALT = OMUZ_BURGU.map(function (r) { return [r[0], r[1]]; }), BURGU_UST = OMUZ_BURGU.map(function (r) { return [r[0], r[2]]; });
     var KALCA_TABLO = [[-180, 10], [-150, 25], [-120, 28], [-90, 30], [-60, 32], [-30, 40], [0, 45], [30, 65], [60, 95], [90, 120], [120, 100], [135, 70], [150, 30], [165, 15], [180, 10]];
 
     ['Sol', 'Sag'].forEach(function (y) {
@@ -166,8 +167,8 @@
 
       var oSekil = { tablo: OMUZ_TABLO };
       function omuzBurgu(th) {
-        var lo = tablo(OMUZ_BURGU.map(function (r) { return [r[0], r[1]]; }), Math.min(th, 110));
-        var hi = tablo(OMUZ_BURGU.map(function (r) { return [r[0], r[2]]; }), Math.min(th, 110));
+        var lo = tablo(BURGU_ALT, Math.min(th, 110));
+        var hi = tablo(BURGU_UST, Math.min(th, 110));
         if (th > 110) {
           var u = yumusak((th - 110) / 70);
           lo = lerp(lo, 0, u); hi = lerp(hi, 60, u);
