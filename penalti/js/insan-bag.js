@@ -306,14 +306,34 @@
   };
 
   PN.kumasDt = 0;
+  const bekler = [], kalcaY = new T.Vector3(), gorusM = new T.Matrix4(), gorus = new T.Frustum(), govdeK = new T.Sphere(new T.Vector3(), 1.35);
+  let kareNo = 0, sureT = 0, sureN = 0, yavas = false;
   PN.insanEsitle = function () {
-    const dt = Math.min(0.066, PN.kumasDt);
+    const t0 = performance.now(), dt = Math.min(0.066, PN.kumasDt), kam = PN.stadyum && PN.stadyum.camera;
     PN.kumasDt = 0;
+    kareNo++;
+    if (kam) { kam.updateMatrixWorld(); gorus.setFromProjectionMatrix(gorusM.multiplyMatrices(kam.projectionMatrix, gorusM.copy(kam.matrixWorld).invert())); }
     for (let i = 0; i < listeler.length; i++) {
       const O = listeler[i];
       O.esitle();
-      if (O.kok.visible) O.insan.kumasIlerlet(dt);
+      if (!O.kok.visible) continue;
+      const b = bekler[i] || (bekler[i] = { dt: 0, gizli: false });
+      b.dt = Math.min(0.066, b.dt + dt);
+      let kaba = 0;
+      if (kam) {
+        O.insan.iskelet.kemik.kalca.getWorldPosition(kalcaY);
+        govdeK.center.copy(kalcaY);
+        if (!gorus.intersectsSphere(govdeK)) { b.gizli = true; continue; }
+        if (kalcaY.distanceTo(kam.position) * Math.tan(kam.fov * Math.PI / 360) > 3.2) kaba = 2;
+      }
+      if (yavas && !kaba) kaba = 1;
+      if (b.gizli) { b.gizli = false; O.insan.kumasTaze(); } else if (kaba && dt > 0 && (kareNo + i) % 2) continue;
+      O.insan.kumasIlerlet(b.dt, kaba);
+      b.dt = 0;
     }
+    sureT += performance.now() - t0;
+    if (++sureN >= 60) { yavas = sureT / sureN > (yavas ? 2.6 : 6.5); sureT = sureN = 0; }
+    PN.kumasYavas = yavas;
   };
   const eskiStadyum = PN.Stadyum;
   PN.Stadyum = function (kanvas) {

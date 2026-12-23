@@ -16,53 +16,74 @@
   PN.kaleArka = function (y) { return KALE.altArkaZ + y * ((KALE.ustArkaZ - KALE.altArkaZ) / KALE.ustArkaY); };
 
   function cimDokusu() {
-    const c = tuval(2048, 1024), g = c.getContext('2d');
-    const W = SAHA.x1 - SAHA.x0, H = SAHA.z1 - SAHA.z0, sx = c.width / W, sz = c.height / H, R = rastgele(11);
-    for (let i = -2; i < 7; i++) {
-      g.fillStyle = (i & 1) ? '#2c7431' : '#368539';
-      g.fillRect(0, Math.floor((i * 5.5 - SAHA.z0) * sz), c.width, Math.ceil(5.5 * sz) + 1);
-    }
-    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-    for (let k = 0; k < d.length; k += 4) { const n = (R() - 0.5) * 18; d[k] += n * 0.6; d[k + 1] += n; d[k + 2] += n * 0.4; }
-    g.putImageData(im, 0, 0);
-    g.setTransform(sx, 0, 0, sz, -SAHA.x0 * sx, -SAHA.z0 * sz);
-    const yama = function (x, z, rx, rz, a) {
-      g.save(); g.translate(x, z); g.scale(rx, rz);
-      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-      gr.addColorStop(0, 'rgba(120,104,60,' + a + ')'); gr.addColorStop(1, 'rgba(120,104,60,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
-    };
-    yama(0, 11.2, 1.1, 1.5, 0.55);
-    yama(0, 1.1, 3.2, 1.3, 0.32);
-    yama(-0.6, 0.6, 1.4, 0.8, 0.25);
-    yama(0.7, 0.7, 1.2, 0.8, 0.25);
-    g.strokeStyle = 'rgba(246,248,240,0.94)'; g.fillStyle = 'rgba(246,248,240,0.94)';
-    g.lineWidth = 0.12;
-    g.beginPath();
-    g.moveTo(-34, 0); g.lineTo(34, 0);
-    g.rect(-9.16, 0, 18.32, 5.5);
-    g.rect(-20.16, 0, 40.32, 16.5);
-    g.stroke();
-    g.beginPath(); g.arc(0, 11, 9.15, 0.6435, Math.PI - 0.6435); g.stroke();
-    g.beginPath(); g.arc(0, 11, 0.13, 0, Math.PI * 2); g.fill();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    return doku(c);
-  }
-
-  function detayDokusu() {
-    const N = 256, c = tuval(N, N), g = c.getContext('2d'), R = rastgele(5);
-    g.fillStyle = '#7f7f7f'; g.fillRect(0, 0, N, N);
-    g.lineWidth = 1.2; g.lineCap = 'round';
-    for (let i = 0; i < 3400; i++) {
-      const x = R() * N, y = R() * N, l = 3 + R() * 7, e = (R() - 0.5) * 2.4, v = Math.floor(70 + R() * 120);
-      g.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
-      for (let ox = -N; ox <= N; ox += N) for (let oy = -N; oy <= N; oy += N) {
-        if (x + ox < -10 || x + ox > N + 10 || y + oy < -10 || y + oy > N + 10) continue;
-        g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + e, y + oy - l); g.stroke();
+    const N = 512, c = tuval(N, N), g = c.getContext('2d'), R = rastgele(5), SAY = 6400;
+    g.fillStyle = 'rgb(46,60,0)'; g.fillRect(0, 0, N, N);
+    g.lineCap = 'round';
+    for (let i = 0; i < SAY; i++) {
+      const k = i / SAY, x = R() * N, z = R() * N, a = (R() - 0.5) * 1.7 + (R() < 0.12 ? (R() - 0.5) * 3 : 0), L = 11 + R() * 19;
+      const dx = Math.sin(a) * L, dz = -Math.cos(a) * L, v = 34 + k * 92 + R() * 74, h = R() < 0.1 ? 150 + R() * 90 : R() * 90, en = 1.5 + R() * 1.7;
+      for (let ox = -N; ox <= N; ox += N) for (let oz = -N; oz <= N; oz += N) {
+        const px = x + ox, pz = z + oz;
+        if (px < -34 || px > N + 34 || pz < -34 || pz > N + 34) continue;
+        g.lineWidth = en; g.strokeStyle = 'rgb(' + Math.floor(v * 0.78) + ',' + Math.floor(h) + ',0)';
+        g.beginPath(); g.moveTo(px, pz); g.quadraticCurveTo(px + dx * 0.4, pz + dz * 0.6, px + dx, pz + dz); g.stroke();
+        g.lineWidth = en * 0.45; g.strokeStyle = 'rgb(' + Math.floor(Math.min(255, v * 1.18)) + ',' + Math.floor(h) + ',0)';
+        g.beginPath(); g.moveTo(px + 0.5, pz); g.quadraticCurveTo(px + 0.5 + dx * 0.4, pz + dz * 0.6, px + 0.5 + dx * 0.9, pz + dz * 0.9); g.stroke();
       }
     }
-    const t = doku(c, false); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+    const im = g.getImageData(0, 0, N, N), d = im.data, kat = [4, 9, 21].map(function (n) { const a = []; for (let i = 0; i < n * n; i++) a.push(R()); return { n: n, a: a }; }), gen = [0.55, 0.3, 0.15];
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      let t = 0;
+      for (let q = 0; q < 3; q++) {
+        const n = kat[q].n, a = kat[q].a, fx = x / N * n, fz = z / N * n, ix = Math.floor(fx), iz = Math.floor(fz);
+        let u = fx - ix, w = fz - iz; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w);
+        const x1 = (ix + 1) % n, z1 = (iz + 1) % n;
+        t += gen[q] * ((a[iz * n + ix] * (1 - u) + a[iz * n + x1] * u) * (1 - w) + (a[z1 * n + ix] * (1 - u) + a[z1 * n + x1] * u) * w);
+      }
+      d[(z * N + x) * 4 + 2] = t * 255;
+    }
+    let top = 0;
+    for (let k = 0; k < d.length; k += 4) top += d[k];
+    g.putImageData(im, 0, 0);
+    const t = doku(c, false); t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.userData = { orta: top / (d.length / 4) / 255 };
+    return t;
   }
+  const CIM_KAFA = [
+    'uniform sampler2D uCim; uniform float uOrta; varying vec3 vDunya;',
+    'float kut(float d, float w, float p) { return clamp((min(d + p * 0.5, w) - max(d - p * 0.5, -w)) / p, 0.0, 1.0); }',
+    ''
+  ].join('\n');
+  const CIM_GOVDE = [
+    '#include <map_fragment>',
+    'vec2 P = vDunya.xz; vec2 px = max(fwidth(P), vec2(1e-4));',
+    'vec3 d1 = texture2D(uCim, P * 1.75).rgb;',
+    'vec3 d2 = texture2D(uCim, vec2(0.80 * P.x + 0.60 * P.y, 0.80 * P.y - 0.60 * P.x) * 0.41 + 0.31, 2.4).rgb;',
+    'vec3 d3 = texture2D(uCim, P * 0.067 + 0.17).rgb;',
+    'float bl = mix(d1.r, d2.r, 0.3) / uOrta;',
+    'float sz = sin(P.y * 1.14239733), kz = 0.07 + px.y * 1.6;',
+    'float ser = smoothstep(-kz, kz, sz + (d2.r - uOrta) * 0.35);',
+    'float sx = smoothstep(-0.12, 0.12, sin(P.x * 0.57119866 + 0.8));',
+    'vec3 cim = mix(vec3(0.043, 0.112, 0.018), vec3(0.074, 0.171, 0.028), ser) * (0.955 + 0.09 * sx);',
+    'cim *= mix(1.0, bl, 0.66) * (0.86 + 0.28 * d3.b);',
+    'cim = mix(cim, cim * vec3(1.5, 1.06, 0.8), clamp(d1.g * 0.62 + (d3.b - 0.5) * 0.5, 0.0, 1.0));',
+    'float y1 = 1.0 - length((P - vec2(0.05, 11.35)) / vec2(0.95, 1.35)), y2 = 1.0 - length((P - vec2(0.0, 0.75)) / vec2(3.7, 1.35)), y3 = 1.0 - length((P - vec2(-0.75, 12.6)) / vec2(0.7, 1.3));',
+    'float as = max(max(y1, y2 * 0.95), y3 * 0.7);',
+    'as = smoothstep(0.18, 0.95, as + (d2.b - 0.5) * 0.75 + (0.5 - d1.r / uOrta * 0.5) * 0.35);',
+    'cim = mix(cim, vec3(0.150, 0.104, 0.046) * (0.55 + 0.5 * bl), as * 0.62);',
+    'float ax = abs(P.x), ic = step(0.0, P.y), L = kut(P.y, 0.06, px.y);',
+    'L = max(L, kut(P.y - 5.5, 0.06, px.y) * step(ax, 9.22));',
+    'L = max(L, kut(ax - 9.16, 0.06, px.x) * ic * step(P.y, 5.56));',
+    'L = max(L, kut(P.y - 16.5, 0.06, px.y) * step(ax, 20.22));',
+    'L = max(L, kut(ax - 20.16, 0.06, px.x) * ic * step(P.y, 16.56));',
+    'float rr = length(P - vec2(0.0, 11.0)), pr = max(fwidth(rr), 1e-4);',
+    'L = max(L, kut(rr - 9.15, 0.06, pr) * step(16.5, P.y));',
+    'L = max(L, clamp((0.115 + (d1.r - uOrta) * 0.02 - rr) / pr + 0.5, 0.0, 1.0));',
+    'cim = mix(cim, vec3(0.80, 0.82, 0.76) * (0.62 + 0.34 * bl), L * clamp(0.62 + 0.36 * bl, 0.0, 0.97));',
+    'cim *= 1.08 - 0.34 * smoothstep(6.0, 30.0, length(P - vec2(0.0, 7.0)));',
+    'cim *= 1.0 - 0.5 * smoothstep(-3.5, -4.7, P.y);',
+    'diffuseColor.rgb = cim;'
+  ].join('\n');
 
   function fileDokusu() {
     const c = tuval(64, 64), g = c.getContext('2d');
@@ -134,63 +155,47 @@
   PN.TEN = TEN; PN.SAC = SAC;
   const KOYU = ['#26324f', '#3a2f2a', '#2d3a2e', '#4a4f5a', '#5a2633', '#1e2a3a', '#3b3b44'];
 
-  function insanCiz(g, x, y, o, kol) {
-    g.save(); g.translate(x, y);
-    const gr = g.createLinearGradient(0, 46, 0, 102);
-    gr.addColorStop(0, o.govdeA); gr.addColorStop(1, o.govdeB);
-    if (kol === 1) {
-      g.strokeStyle = o.kolRenk; g.lineWidth = 8; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(17, 58); g.lineTo(9, o.atki ? 18 : 12); g.stroke();
-      g.beginPath(); g.moveTo(47, 58); g.lineTo(55, o.atki ? 18 : 12); g.stroke();
-      g.fillStyle = o.ten;
-      g.beginPath(); g.arc(9, o.atki ? 16 : 10, 4.6, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.arc(55, o.atki ? 16 : 10, 4.6, 0, Math.PI * 2); g.fill();
-      if (o.atki) {
-        for (let i = 0; i < 8; i++) { g.fillStyle = (i & 1) ? o.atkiB : o.atkiA; g.fillRect(6 + i * 6.5, 11, 6.6, 9); }
-      }
+  const SEY = { w: 96, h: 128, sutun: 16, satir: 6, en: 0.9, boy: 1.2 }, ATKILI = [3, 9, 14, 15];
+  function kabaAtlas() {
+    const c = tuval(SEY.w * SEY.sutun, SEY.h * SEY.satir), g = c.getContext('2d');
+    for (let r = 0; r < SEY.satir; r++) for (let v = 0; v < SEY.sutun; v++) {
+      const x = v * SEY.w + 48, y = r * SEY.h, kol = r > 2;
+      g.lineCap = 'round'; g.lineWidth = 11; g.strokeStyle = '#00c800';
+      [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(x + s * 20, y + 88); g.lineTo(x + s * (kol ? 34 : 25), y + (kol ? 40 : 128)); g.stroke(); });
+      const gr = g.createLinearGradient(0, y + 78, 0, y + 128); gr.addColorStop(0, '#00f000'); gr.addColorStop(1, '#009600');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x - 23, y + 128); g.lineTo(x - 23, y + 92); g.quadraticCurveTo(x - 22, y + 82, x - 8, y + 79); g.lineTo(x + 8, y + 79); g.quadraticCurveTo(x + 22, y + 82, x + 23, y + 92); g.lineTo(x + 23, y + 128); g.fill();
+      g.fillStyle = '#c80000'; g.fillRect(x - 5, y + 70, 10, 12);
+      g.fillStyle = '#e60000'; g.beginPath(); g.ellipse(x, y + 61, 9.5, 12.5, 0, 0, Math.PI * 2); g.fill();
+      if (kol) [-1, 1].forEach(function (s) { g.beginPath(); g.arc(x + s * 35, y + 34, 5.5, 0, Math.PI * 2); g.fill(); });
+      g.fillStyle = '#0000d2'; g.beginPath(); g.ellipse(x, y + 56, 10.5, 9.5, 0, Math.PI, Math.PI * 2); g.fill();
     }
-    g.fillStyle = gr;
-    g.beginPath();
-    g.moveTo(11, 104); g.lineTo(11, 63); g.quadraticCurveTo(11, 49, 24, 47); g.lineTo(40, 47); g.quadraticCurveTo(53, 49, 53, 63); g.lineTo(53, 104); g.closePath(); g.fill();
-    if (kol === 0) {
-      g.fillStyle = o.kolRenk;
-      g.beginPath(); g.moveTo(6, 102); g.lineTo(6, 64); g.quadraticCurveTo(6, 53, 14, 52); g.lineTo(15, 102); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(58, 102); g.lineTo(58, 64); g.quadraticCurveTo(58, 53, 50, 52); g.lineTo(49, 102); g.closePath(); g.fill();
-    }
-    if (o.boyun) { g.fillStyle = o.atkiA; g.fillRect(19, 45, 26, 6); g.fillStyle = o.atkiB; g.fillRect(19, 49, 26, 3); }
-    g.fillStyle = o.ten; g.fillRect(28, 38, 8, 10);
-    g.beginPath(); g.ellipse(32, 33, 10.5, 12.2, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(0,0,0,0.12)'; g.beginPath(); g.ellipse(35, 36, 7, 9, 0, 0, Math.PI * 2); g.fill();
-    if (o.bere) {
-      g.fillStyle = o.bere; g.beginPath(); g.ellipse(32, 27, 11.4, 9.5, 0, Math.PI, 0); g.fill(); g.fillRect(20.6, 26, 22.8, 4);
-      g.fillStyle = o.atkiB; g.beginPath(); g.arc(32, 16.5, 3.4, 0, Math.PI * 2); g.fill();
-    } else if (o.sac) {
-      g.fillStyle = o.sac; g.beginPath(); g.ellipse(32, 28, 11.2, 9.6, 0, Math.PI * 1.02, Math.PI * 1.98); g.fill();
-      g.fillRect(21, 26, 22, 3);
-    }
-    g.restore();
+    return g.getImageData(0, 0, c.width, c.height).data;
   }
-
-  function seyirciAtlasi(renk, tohum) {
-    const c = tuval(1024, 1024), g = c.getContext('2d'), R = rastgele(tohum || 1);
-    const sec = function (a) { return a[Math.floor(R() * a.length)]; };
-    for (let v = 0; v < 80; v++) {
-      const p = R();
-      let gv = p < 0.5 ? renk.ana : p < 0.68 ? renk.ikinci : p < 0.78 ? (R() < 0.5 ? '#ececec' : '#1d1d24') : sec(KOYU);
-      const o = {
-        govdeA: gv, govdeB: karart(gv, 0.62), kolRenk: karart(gv, 0.82), ten: sec(TEN),
-        sac: R() < 0.85 ? sec(SAC) : null, bere: R() < 0.16 ? (R() < 0.6 ? renk.ana : renk.ikinci) : null,
-        atkiA: renk.ana, atkiB: renk.ikinci, atki: R() < 0.45, boyun: R() < 0.3
-      };
-      for (let k = 0; k < 2; k++) {
-        const cell = v + k * 80, cx = (cell % 16) * 64, cy = Math.floor(cell / 16) * 102;
-        insanCiz(g, cx, cy, o, k);
-      }
-    }
-    const t = doku(c);
-    t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
+  function atlasDokusu(veri) {
+    const t = new T.DataTexture(new Uint8Array(veri.buffer), SEY.w * SEY.sutun, SEY.h * SEY.satir, T.RGBAFormat);
+    t.encoding = T.sRGBEncoding; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return t;
   }
+  PN.seyirciSoz = new Promise(function (tamam) {
+    const im = new Image();
+    im.onload = function () {
+      try {
+        const c = tuval(im.width, im.height), g = c.getContext('2d');
+        g.drawImage(im, 0, 0);
+        const p = g.getImageData(0, 0, c.width, c.height).data;
+        for (let k = 0; k < p.length; k += 4) {
+          const a = p[k + 3], s = p[k];
+          p[k] = p[k + 1] = p[k + 2] = 0;
+          if (a < 40) { p[k + 3] = 0; continue; }
+          p[k + (a > 212 ? 1 : a > 127 ? 0 : 2)] = s; p[k + 3] = 255;
+        }
+        PN.seyirciVeri = p;
+      } catch (e) {}
+      tamam();
+    };
+    im.onerror = function () { tamam(); };
+    im.src = 'img/seyirci.webp?v=1';
+  });
 
   function karart(hex, k) {
     const c = new T.Color(hex);
@@ -221,16 +226,26 @@
     return doku(c);
   }
 
+  function parlaklik(r) { const c = new T.Color(r); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b + 0.05; }
+  function zitlik(a, b) { const x = parlaklik(a), y = parlaklik(b); return x > y ? x / y : y / x; }
+  function yaziRengi(zemin, istenen) {
+    if (zitlik(zemin, istenen) >= 2.6) return istenen;
+    return zitlik(zemin, '#ffffff') >= 2.6 ? '#ffffff' : '#10131f';
+  }
   function pankartDokusu(yazi, renk) {
-    const c = tuval(2048, 64), g = c.getContext('2d');
-    const parca = 512;
+    const c = tuval(2048, 128), g = c.getContext('2d'), parca = 512;
     for (let i = 0; i < 4; i++) {
-      const x = i * parca, ana = (i & 1) ? renk.ikinci : renk.ana, yz = (i & 1) ? renk.ana : renk.ikinci;
-      g.fillStyle = ana; g.fillRect(x, 0, parca, 64);
+      const x = i * parca, ana = (i & 1) ? renk.ikinci : renk.ana, yz = yaziRengi(ana, (i & 1) ? renk.ana : renk.ikinci), yaz = i === 1 ? 'RIDS GAMES' : yazi;
+      g.fillStyle = ana; g.fillRect(x, 0, parca, 128);
       g.fillStyle = yz; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '800 40px "Baloo 2", "Arial Black", system-ui, sans-serif';
-      g.fillText(i === 1 ? 'RIDS GAMES' : yazi, x + parca / 2, 35);
+      g.font = '800 84px "Baloo 2", "Arial Black", system-ui, sans-serif';
+      const en = g.measureText(yaz).width;
+      if (en > parca - 60) g.font = '800 ' + Math.floor(84 * (parca - 60) / en) + 'px "Baloo 2", "Arial Black", system-ui, sans-serif';
+      g.fillText(yaz, x + parca / 2, 70);
     }
+    const kat = g.createLinearGradient(0, 0, 0, 128); kat.addColorStop(0, 'rgba(255,255,255,0.10)'); kat.addColorStop(0.5, 'rgba(0,0,0,0)'); kat.addColorStop(1, 'rgba(0,0,0,0.28)');
+    g.fillStyle = kat; g.fillRect(0, 0, 2048, 128);
+    for (let x = 0; x < 2048; x += 128) { const k = g.createLinearGradient(x, 0, x + 128, 0); k.addColorStop(0, 'rgba(0,0,0,0.16)'); k.addColorStop(0.12, 'rgba(255,255,255,0.05)'); k.addColorStop(0.8, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = k; g.fillRect(x, 0, 128, 128); }
     const t = doku(c); t.wrapS = T.RepeatWrapping; return t;
   }
 
@@ -285,12 +300,12 @@
     scene.add(arka);
     S.isik = ana;
 
-    const detay = detayDokusu();
-    const cimT = cimDokusu(); cimT.anisotropy = maxAni;
-    const cimM = new T.MeshStandardMaterial({ map: cimT, roughness: 0.94, metalness: 0 });
+    const cimT = cimDokusu(); cimT.anisotropy = Math.min(8, maxAni);
+    const cimM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0 });
     cimM.onBeforeCompile = function (sh) {
-      sh.uniforms.uDetay = { value: detay };
-      sh.fragmentShader = 'uniform sampler2D uDetay;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float dn = texture2D(uDetay, vUv * vec2(58.0, 36.0)).r; float dn2 = texture2D(uDetay, vUv * vec2(9.0, 5.6)).r; diffuseColor.rgb *= (0.78 + 0.44 * dn) * (0.92 + 0.16 * dn2);');
+      sh.uniforms.uCim = { value: cimT }; sh.uniforms.uOrta = { value: cimT.userData.orta };
+      sh.vertexShader = 'varying vec3 vDunya;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDunya = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = CIM_KAFA + sh.fragmentShader.replace('#include <map_fragment>', CIM_GOVDE);
     };
     const cim = new T.Mesh(new T.PlaneGeometry(SAHA.x1 - SAHA.x0, SAHA.z1 - SAHA.z0), cimM);
     cim.rotation.x = -Math.PI / 2;
@@ -428,7 +443,7 @@
       return b;
     }
     tribun(-38, 38, -8, 1.5, 26, 0.8, 0.4, '#1c2440', 1.0, 0.62);
-    const onDuvar = new T.Mesh(new T.BoxGeometry(76, 1.5, 0.3), beton); onDuvar.position.set(0, 0.75, -7.85); scene.add(onDuvar);
+    const onDuvar = new T.Mesh(new T.BoxGeometry(76, 1.92, 0.3), beton); onDuvar.position.set(0, 0.96, -7.85); scene.add(onDuvar);
     const arkaDuvar = new T.Mesh(new T.BoxGeometry(76, 3.2, 0.4), koyuM); arkaDuvar.position.set(0, 13.0, -28.9); scene.add(arkaDuvar);
     const tavan = new T.Mesh(new T.BoxGeometry(80, 0.4, 5.2), koyuM); tavan.position.set(0, 13.4, -26.4); scene.add(tavan);
     tribun(-40, 40, -24.2, 14.6, 22, 0.86, 0.56, '#1a2238', 0.86, 0.6);
@@ -441,7 +456,7 @@
     ], 2048, 64);
     led2T.repeat.set(3, 1); led2T.anisotropy = maxAni;
     const led2 = new T.Mesh(new T.PlaneGeometry(80, 1.3), new T.MeshBasicMaterial({ map: led2T, toneMapped: false }));
-    led2.position.set(0, 13.6, -23.83); scene.add(led2);
+    led2.position.set(0, 13.62, -23.72); scene.add(led2);
     const arkaUst = new T.Mesh(new T.BoxGeometry(84, 8, 0.6), koyuM); arkaUst.position.set(0, 30.5, -43.4); scene.add(arkaUst);
     [-1, 1].forEach(function (s) {
       const g = new T.BufferGeometry();
@@ -471,57 +486,69 @@
     });
 
     const atlasRenk = { ana: '#d81e2c', ikinci: '#ffffff' };
-    let atlas = seyirciAtlasi(atlasRenk, 3);
+    const atlas = atlasDokusu(PN.seyirciVeri || kabaAtlas());
+    atlas.anisotropy = 2;
     const kalabalikG = new T.InstancedBufferGeometry();
     const taban = new T.PlaneGeometry(1, 1); taban.translate(0, 0.5, 0);
     kalabalikG.index = taban.index;
     kalabalikG.setAttribute('position', taban.attributes.position);
     kalabalikG.setAttribute('uv', taban.attributes.uv);
-    const kp = [], kd = [], R1 = rastgele(77);
-    tribunler.forEach(function (t, ti) {
+    const kp = [], kd = [], kr = [], R1 = rastgele(77);
+    const agirlik = function (a) { let t = R1(), i = 0; while (i < a.length - 1 && t > a[i]) { t -= a[i]; i++; } return i; };
+    tribunler.forEach(function (t) {
       const n = t.siralar.length;
       t.siralar.forEach(function (s, i) {
         const isk = t.isikA + (t.isikB - t.isikA) * (i / (n - 1));
-        for (let x = t.x0 + 0.4; x < t.x1 - 0.3; x += 0.6 + R1() * 0.08) {
-          if (R1() < 0.035) continue;
-          kp.push(x + (R1() - 0.5) * 0.12, s.y - 0.06 + R1() * 0.05, s.z + (R1() - 0.5) * 0.1);
-          kd.push(Math.floor(R1() * 80), R1(), isk * (0.82 + R1() * 0.3), 0.92 + R1() * 0.16);
+        for (let x = t.x0 + 0.4; x < t.x1 - 0.3; x += 0.52 + R1() * 0.08) {
+          if (R1() < 0.03) continue;
+          const v = Math.floor(R1() * SEY.sutun), atki = ATKILI.indexOf(v) >= 0;
+          kp.push(x + (R1() - 0.5) * 0.12, s.y + 0.3 + R1() * 0.1, s.z + (R1() - 0.5) * 0.16);
+          kd.push(v, R1(), isk * (0.84 + R1() * 0.28), 0.95 + R1() * 0.1);
+          kr.push(agirlik([0.24, 0.26, 0.2, 0.12, 0.1, 0.08]), atki ? 0 : agirlik([0.5, 0.17, 0.05, 0.05, 0.05, 0.04, 0.03, 0.03, 0.03, 0.03, 0.02]), atki ? 7 : Math.floor(R1() * 7), R1() < 0.5 ? 1 : -1);
         }
       });
     });
     kalabalikG.setAttribute('aPos', new T.InstancedBufferAttribute(new Float32Array(kp), 3));
     kalabalikG.setAttribute('aDat', new T.InstancedBufferAttribute(new Float32Array(kd), 4));
+    kalabalikG.setAttribute('aRen', new T.InstancedBufferAttribute(new Float32Array(kr), 4));
     kalabalikG.instanceCount = kp.length / 3;
+    const palet = function (a) { return a.map(function (r) { return new T.Color(r); }); };
+    const formaP = palet([atlasRenk.ana, atlasRenk.ikinci, '#dcdcdc', '#1d1d24'].concat(KOYU)), sacP = palet(SAC.concat([atlasRenk.ikinci]));
+    const glb = renderer.getContext(), cokOrnek = renderer.capabilities.isWebGL2 && glb.getParameter(glb.SAMPLES) > 1;
     const kalabalikM = new T.ShaderMaterial({
-      uniforms: { uMap: { value: atlas }, uTime: { value: 0 }, uEx: { value: 0.15 }, uFogC: { value: sisRenk }, uFogD: { value: 0.0075 }, uIsik: { value: 1.0 } },
+      alphaToCoverage: cokOrnek,
+      uniforms: { uMap: { value: atlas }, uTime: { value: 0 }, uEx: { value: 0.15 }, uUz: { value: 0 }, uFogC: { value: sisRenk }, uFogD: { value: 0.0075 }, uIsik: { value: 0.92 }, uTen: { value: palet(TEN) }, uForma: { value: formaP }, uSac: { value: sacP } },
       vertexShader: [
-        'attribute vec3 aPos; attribute vec4 aDat;',
-        'uniform float uTime; uniform float uEx; uniform float uFogD;',
-        'varying vec2 vUv; varying float vSh; varying float vFog;',
+        'attribute vec3 aPos; attribute vec4 aDat; attribute vec4 aRen;',
+        'uniform float uTime; uniform float uEx; uniform float uUz; uniform float uFogD; uniform vec3 uTen[6]; uniform vec3 uForma[11]; uniform vec3 uSac[8];',
+        'varying vec2 vUv; varying float vSh; varying float vFog; varying float vY; varying vec3 vT; varying vec3 vF; varying vec3 vS;',
         'void main(){',
-        ' float sd = aDat.y;',
-        ' float up = step(sd, uEx * 1.12 - 0.08);',
-        ' float cell = aDat.x + up * 80.0;',
-        ' float col = mod(cell, 16.0); float row = floor(cell / 16.0);',
-        ' vUv = vec2((col + uv.x) / 16.0, 1.0 - (row + 1.0 - uv.y) * 0.099609375);',
-        ' float jump = max(0.0, sin(uTime * (5.5 + sd * 3.0) + sd * 50.0)) * uEx * (0.12 + 0.26 * sd);',
-        ' float idle = sin(uTime * (1.1 + sd) + sd * 31.0) * 0.03;',
-        ' vec3 p = aPos + vec3(position.x * 0.64 * aDat.w + idle, position.y * 1.02 * aDat.w + jump, 0.0);',
+        ' float sd = aDat.y, s2 = fract(sd * 17.31), s3 = fract(sd * 71.7);',
+        ' float k = smoothstep(0.0, 0.07, uEx * 1.14 - 0.1 - sd), up = step(0.5, k);',
+        ' float satir = step(s2, 0.1 + uEx * 0.5) * (1.0 + step(0.0, sin(uTime * (15.0 + 6.0 * s3) + sd * 90.0)));',
+        ' satir = mix(satir, 3.0 + step(0.55, s3), up);',
+        ' satir = mix(satir, 5.0, (1.0 - up) * step(s2, uUz));',
+        ' vUv = vec2((aDat.x + 0.5 + (uv.x - 0.5) * aRen.w * 0.985) / ' + SEY.sutun.toFixed(1) + ', (satir + 0.994 - uv.y * 0.955) / ' + SEY.satir.toFixed(1) + ');',
+        ' float jump = up * max(0.0, sin(uTime * (5.5 + sd * 3.0) + sd * 50.0)) * uEx * (0.08 + 0.24 * s3);',
+        ' float idle = sin(uTime * (1.1 + sd) + sd * 31.0) * 0.02;',
+        ' vec3 p = aPos + vec3(position.x * ' + SEY.en.toFixed(3) + ' * aDat.w + idle * position.y, position.y * ' + (SEY.boy * 0.955).toFixed(3) + ' * aDat.w + jump + k * 0.16, 0.0);',
         ' vec4 mv = modelViewMatrix * vec4(p, 1.0);',
         ' gl_Position = projectionMatrix * mv;',
-        ' vSh = aDat.z;',
+        ' vSh = aDat.z; vY = position.y;',
+        ' vT = uTen[int(aRen.x + 0.5)]; vF = uForma[int(aRen.y + 0.5)]; vS = uSac[int(aRen.z + 0.5)];',
         ' float d = length(mv.xyz);',
         ' vFog = 1.0 - exp(-uFogD * uFogD * d * d);',
         '}'
       ].join('\n'),
       fragmentShader: [
         'uniform sampler2D uMap; uniform vec3 uFogC; uniform float uIsik;',
-        'varying vec2 vUv; varying float vSh; varying float vFog;',
+        'varying vec2 vUv; varying float vSh; varying float vFog; varying float vY; varying vec3 vT; varying vec3 vF; varying vec3 vS;',
         'void main(){',
         ' vec4 c = texture2D(uMap, vUv);',
-        ' if (c.a < 0.5) discard;',
-        ' vec3 col = c.rgb * vSh * uIsik;',
-        ' gl_FragColor = vec4(mix(col, uFogC, vFog), 1.0);',
+        cokOrnek ? ' float a = clamp((c.a - 0.45) * 2.0 + 0.5, 0.0, 1.0); if (a < 0.12) discard;' : ' float a = 1.0; if (c.a < 0.5) discard;',
+        ' vec3 m = c.rgb / max(c.a, 0.05);',
+        ' vec3 col = (m.r * vT + m.g * vF + m.b * vS) * vSh * uIsik * (0.34 + 0.66 * smoothstep(0.02, 0.5, vY));',
+        ' gl_FragColor = vec4(mix(col, uFogC, vFog), a);',
         '#include <tonemapping_fragment>',
         '#include <encodings_fragment>',
         '}'
@@ -581,8 +608,8 @@
     });
 
     const pankartM = new T.MeshBasicMaterial({ map: null, toneMapped: true, color: '#c8c8c8' });
-    const pankart = new T.Mesh(new T.PlaneGeometry(76, 1.25), pankartM);
-    pankart.position.set(0, 0.78, -7.68);
+    const pankart = new T.Mesh(new T.PlaneGeometry(76, 1.0), pankartM);
+    pankart.position.set(0, 1.36, -7.68);
     scene.add(pankart);
 
     const yumT = yumusakDokusu();
@@ -631,8 +658,8 @@
     for (let i = 0; i < KONFETI; i++) konfetiler.push({ ya: 9, x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0, f: Math.random() * 6 });
     let konfetiAcik = false;
 
-    let coskuHedef = 0.12, cosku = 0.12, zaman = 0;
-    S.cosku = function (v) { coskuHedef = v; };
+    let coskuHedef = 0.12, cosku = 0.12, uzHedef = 0, uz = 0, zaman = 0;
+    S.cosku = function (v) { coskuHedef = v; uzHedef = v < 0.1 ? 0.62 : 0; };
     S.coskuAni = function (v) { cosku = v; coskuHedef = Math.min(coskuHedef, v); };
     S.mesale = function (sure) {
       const t = tribunler[0];
@@ -655,10 +682,7 @@
     };
     S.takimlar = function (ev) {
       atlasRenk.ana = ev.ana; atlasRenk.ikinci = ev.ikinci;
-      const yeni = seyirciAtlasi(atlasRenk, 3 + Math.floor(Math.random() * 1000));
-      kalabalikM.uniforms.uMap.value = yeni;
-      if (atlas) atlas.dispose();
-      atlas = yeni;
+      formaP[0].set(ev.ana); formaP[1].set(ev.ikinci); sacP[7].set(ev.ikinci);
       const bt = bayrakDokusu(ev);
       bayrakM.forEach(function (m) { if (m.uniforms.uMap.value) m.uniforms.uMap.value.dispose(); m.uniforms.uMap.value = bt; });
       const pt = pankartDokusu(ev.adBuyuk, ev); pt.repeat.set(6, 1); pt.anisotropy = maxAni;
@@ -671,7 +695,8 @@
       zaman += dt;
       cosku += (coskuHedef - cosku) * Math.min(1, dt * 1.6);
       kalabalikM.uniforms.uTime.value = zaman;
-      kalabalikM.uniforms.uEx.value = cosku;
+      uz += (uzHedef - uz) * Math.min(1, dt * 2.2);
+      kalabalikM.uniforms.uEx.value = cosku; kalabalikM.uniforms.uUz.value = uz;
       bayrakM.forEach(function (m) { m.uniforms.uTime.value = zaman; });
       ledT.offset.x = (zaman * 0.018) % 1;
       led2T.offset.x = (-zaman * 0.012) % 1;

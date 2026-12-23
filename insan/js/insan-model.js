@@ -267,7 +267,8 @@
         '  if (bolgeA.z > 0.5) { vec3 q = vec3(abs(vBag.x), vBag.y, vBag.z) - bilekP; float t = dot(q, bilekY); if (t > -0.052 && dot(q, q) < 0.06) { uvB = hucreB(t < 0.0 ? 12.0 : 11.0); bolgeR = 0.82; } }',
         '}',
         'diffuseColor *= texture2D(map, uvB);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = bolgeR;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = bolgeR;')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.46, 1.08, 0.86), vBolge * smoothstep(0.0, 0.16, diffuseColor.r - diffuseColor.b));');
   }
   var KOL_AD = /^(kol|on|el|basparmak|isaret|orta|yuzuk|serce|omuzBasi)/;
   var KUMAS_G = 9.8;
@@ -325,7 +326,7 @@
     for (i = 0; i < ken.length; i += 2) {
       var va = ken[i], vb = ken[i + 1];
       if (!DM[va] && !DM[vb]) continue;
-      var bo = Math.sqrt(Math.pow(p[va * 3] - p[vb * 3], 2) + Math.pow(p[va * 3 + 1] - p[vb * 3 + 1], 2) + Math.pow(p[va * 3 + 2] - p[vb * 3 + 2], 2));
+      var bo = 1e-12 + Math.pow(p[va * 3] - p[vb * 3], 2) + Math.pow(p[va * 3 + 1] - p[vb * 3 + 1], 2) + Math.pow(p[va * 3 + 2] - p[vb * 3 + 2], 2);
       if (DM[va] && DM[vb]) { kk.push(va * 3, vb * 3); KU.push(bo); } else { k1.push((DM[va] ? va : vb) * 3, (DM[va] ? vb : va) * 3); K1.push(bo); }
     }
     var CV = [], CR = [];
@@ -358,7 +359,7 @@
       mz: W.mush ? { L: new Float32Array(W.mush.na * 3), Ld: new Float32Array(W.mush.na * 3), F: new Float32Array(W.mush.na * 3) } : null
     };
   }
-  function kumasGuncelle(ts, C, DQ, dt) {
+  function kumasGuncelle(ts, C, DQ, dt, kaba) {
     var Q = ts.userData.kumas, W = Q.W, n = W.n, g = ts.geometry, p = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
     var L = Q.L, M = Q.M, N = Q.N, N0 = W.N0, i, j, k, i3, s;
     for (i = 0; i < n; i++) {
@@ -378,7 +379,7 @@
       L[i3] = ox; L[i3 + 1] = oy; L[i3 + 2] = oz; N[i3] = nx; N[i3 + 1] = ny; N[i3 + 2] = nz;
     }
     M.set(L);
-    if (W.mush) {
+    if (W.mush && kaba !== 2) {
       var D = W.mush, F = mushHesap(D, C, DQ, p, si, sw, Q.mz), ag = D.ag;
       for (i = 0; i < ag.length; i += 2) if (ag[i] < n) { var vi = ag[i] * 3, a3 = ag[i + 1] * 3; M[vi] = F[a3]; M[vi + 1] = F[a3 + 1]; M[vi + 2] = F[a3 + 2]; }
     }
@@ -418,7 +419,7 @@
         i = sb[j] * 3; x = X[i]; y = X[i + 1]; z = X[i + 2];
         X[i] += tasi * (t[0] * x + t[4] * y + t[8] * z + t[12] - x); X[i + 1] += tasi * (t[1] * x + t[5] * y + t[9] * z + t[13] - y); X[i + 2] += tasi * (t[2] * x + t[6] * y + t[10] * z + t[14] - z);
       }
-      if (dt > 0) kumasAdim(Q, dt, Math.max(1, Math.min(3, Math.ceil(dt * 55 - 0.02))));
+      if (dt > 0) kumasAdim(Q, dt, kaba ? 1 : Math.max(1, Math.min(3, Math.ceil(dt * 55 - 0.02))));
     }
     var S = Q.S, KB = W.KB, KL = W.KL, DM = W.DM;
     for (i = 0; i < n; i++) {
@@ -485,16 +486,14 @@
     var k, a, b, dx, dy, dz, d, f, n = KU.length;
     for (k = 0; k < n; k++) {
       a = ka[k + k]; b = ka[k + k + 1]; dx = X[b] - X[a]; dy = X[b + 1] - X[a + 1]; dz = X[b + 2] - X[a + 2];
-      d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9; f = 0.5 * (d - KU[k]) / d;
-      if (f < 0) f *= 0.35;
+      d = KU[k]; f = 0.5 - d / (dx * dx + dy * dy + dz * dz + d); f = 0.675 * f + 0.325 * Math.abs(f);
       dx *= f; dy *= f; dz *= f;
       X[a] += dx; X[a + 1] += dy; X[a + 2] += dz; X[b] -= dx; X[b + 1] -= dy; X[b + 2] -= dz;
     }
     n = K1.length;
     for (k = 0; k < n; k++) {
       a = k1[k + k]; b = k1[k + k + 1]; dx = X[b] - X[a]; dy = X[b + 1] - X[a + 1]; dz = X[b + 2] - X[a + 2];
-      d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9; f = (d - K1[k]) / d;
-      if (f < 0) f *= 0.35;
+      d = K1[k]; f = 1 - 2 * d / (dx * dx + dy * dy + dz * dz + d); f = 0.675 * f + 0.325 * Math.abs(f);
       X[a] += dx * f; X[a + 1] += dy * f; X[a + 2] += dz * f;
     }
   }
@@ -1155,15 +1154,20 @@
     M.govde.userData.mush.son.fill(9);
     if (G.sac[kit.sacStil]) { M.sacM = new T.Mesh(sacGeo(kit.sacStil), M.mat); M.sacM.castShadow = true; M.iskelet.kemik.bas.add(M.sacM); }
   };
-  MP.kumasIlerlet = function (dt) {
+  MP.kumasTaze = function () {
+    var u = this.ust[this.kit.ust], a = this.alt[this.kit.alt];
+    if (u) u.userData.kumas.ilk = true;
+    if (a) a.userData.kumas.ilk = true;
+  };
+  MP.kumasIlerlet = function (dt, kaba) {
     var M = this, G2 = M.govde, sk = G2.skeleton, Z = G2.userData.mush, u = M.ust[M.kit.ust], a = M.alt[M.kit.alt];
     M.kok.updateWorldMatrix(true, true);
     G2.bindMatrixInverse.copy(G2.matrixWorld).invert();
     sk.update();
     var d = kemikMatris(G2);
     if (!u && d) mushGuncelle(G2);
-    if (u) kumasGuncelle(u, Z.C, Z.dq, dt);
-    if (a) kumasGuncelle(a, Z.C, Z.dq, dt);
+    if (u) kumasGuncelle(u, Z.C, Z.dq, dt, kaba);
+    if (a) kumasGuncelle(a, Z.C, Z.dq, dt, kaba);
   };
   MP.kirp = function (v) {
     var i = Math.max(0, Math.min(4, Math.round(v * 4)));
